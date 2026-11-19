@@ -1,0 +1,139 @@
+# Base-dataset preparation config
+# Project: Evaluating Hallucination Detectors under Controlled Changes to Retrieved Evidence
+# Stage 1 (member A): shared base dataset only. No perturbations, no detectors, no thresholds.
+#
+# Everything that determines WHICH responses get selected lives in this file.
+# Changing any value here changes the dataset; re-run prepare + validate after any edit.
+
+dataset:
+  name: RAGTruth
+  # Official upstream repository and the exact commit the raw files were taken from.
+  repo_url: https://github.com/ParticleMedia/RAGTruth
+  commit: c103204b9ce28d6bbad859304bf30de72b8ed8fe
+  commit_date: "2024-12-02T21:28:33Z"
+  license: MIT
+  paper: https://arxiv.org/abs/2401.00396
+  # Direct download URLs (raw file contents pinned to the commit above).
+  downloads:
+    response_jsonl: https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/response.jsonl
+    source_info_jsonl: https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/source_info.jsonl
+    readme: https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/README.md
+
+paths:
+  raw_dir: data/raw/ragtruth
+  response_jsonl: data/raw/ragtruth/response.jsonl
+  source_info_jsonl: data/raw/ragtruth/source_info.jsonl
+  processed_dir: data/processed
+  review_dir: data/review
+  reports_dir: reports
+
+# Which official records are even considered.
+scope:
+  task_type: QA              # RAGTruth task_type to keep; QA only for this project
+  source_corpus: MARCO       # informational: all RAGTruth QA sources come from MARCO
+
+# Official split -> project split. Dev comes from official train; test from official test.
+# Official test examples are never used for development, and training examples are
+# never reassigned to test.
+split_mapping:
+  train: dev
+  test: test
+
+targets:
+  dev: 200
+  test: 300
+  # If an eligible pool cannot meet its target, prepare_base_data.py writes a feasibility
+  # report and exits nonzero instead of silently reducing the target.
+  allow_shortfall: false
+
+sampling:
+  seed: 42
+  method: uniform_without_replacement
+  # Candidates are sorted by a stable key built from official identifiers before sampling,
+  # so selection does not depend on file iteration order.
+  sort_key: [source_id_numeric, official_response_id_numeric]
+  # Deliberately absent: per-model quotas, per-source quotas, class rebalancing.
+
+eligibility:
+  require_nonempty_answer: true        # response text must be nonempty after strip()
+  require_nonempty_evidence: true      # source_info.passages must be nonempty after strip()
+  require_source_link: true            # response.source_id must resolve in source_info.jsonl
+  require_known_split: true            # response.split must be one of split_mapping keys
+  require_question: true               # source_info.question must be present and nonempty
+  # Rules intentionally NOT applied (see reports/data_prep_report.md for rationale):
+  #   - no answer-length cutoff
+  #   - no filtering on response `quality` (incorrect_refusal / truncated are retained)
+  #   - no filtering on hallucination status
+  #   - no filtering on ease of perturbation or on any detector score
+  # Long examples are flagged in the report, not dropped.
+  flag_answer_chars_above: 2000
+  flag_evidence_chars_above: 2600
+
+leakage:
+  # Leakage is checked at the level of canonical source CONTENT, not just source_id, so
+  # identical content published under two different source_ids is caught.
+  group_on: [question, passages]
+  forbid_group_across_splits: true
+  # If a content group ever spans official train and test, every response in that group is
+  # excluded from both eligible pools and the counts are reported.
+  exclude_cross_split_groups: true
+
+evidence:
+  # RAGTruth QA stores retrieved evidence as ONE string (source_info.passages), distinct
+  # from source_info.prompt, which additionally contains task instructions. We store the
+  # passages string verbatim as a single evidence item and do NOT split it into chunks.
+  field: source_info.passages
+  store_as: single_item
+  exclude_prompt_instructions: true
+  # The passages string contains official "passage N:" markers. We record their character
+  # offsets as derived metadata so that members B and C can insert passages at official
+  # document boundaries without re-parsing, and without anyone having pre-committed to a
+  # detector chunking scheme at this stage.
+  record_official_passage_offsets: true
+  passage_marker_regex: '(?im)^passage\s*(\d+)\s*:'
+
+annotations:
+  # Official RAGTruth span annotations are reference metadata only. They are NOT human
+  # labels for our evidence variants.
+  preserve_raw_labels: true
+  # Mapping to a binary indicator. Justified because the count of QA responses with a
+  # nonempty `labels` list (1724) reproduces the official README's "Hallucination
+  # Responses" figure for Question Answering exactly, so an empty list means "annotated,
+  # no hallucination span found", not "not annotated".
+  has_hallucination_rule: nonempty_labels
+
+hashing:
+  algorithm: sha256
+  encoding: utf-8
+  # Structured values are serialized with json.dumps(..., ensure_ascii=False,
+  # sort_keys=True, separators=(",", ":")) before hashing. Evidence order is preserved
+  # because the evidence value is a JSON array.
+  json_serialization: 'json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))'
+
+outputs:
+  base_dev: data/processed/base_dev.jsonl
+  base_test: data/processed/base_test.jsonl
+  original_dev: data/processed/original_dev.jsonl
+  original_test: data/processed/original_test.jsonl
+  manifest: data/processed/selection_manifest.json
+  review_csv: data/review/original_annotation.csv
+  report: reports/data_prep_report.md
+
+review_csv:
+  # Official hallucination annotations are withheld from the human review export so that
+  # annotators judge grounding independently.
+  hide_official_annotations: true
+  annotation_columns:
+    - annotator_1_label
+    - annotator_1_notes
+    - annotator_2_label
+    - annotator_2_notes
+    - adjudicated_label
+    - adjudication_notes
+  # Allowed values for the label columns, for the annotation guideline. Enforced only as
+  # documentation at this stage; the exported columns are empty.
+  label_options: [supported, contradicted, insufficient, conflict]
+  evidence_render:
+    # Human-readable rendering only. The canonical evidence text lives in the JSONL files.
+    passage_header: "===== passage {n} ====="
+    passage_separator: "\n\n"

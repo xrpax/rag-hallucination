@@ -1,0 +1,24 @@
+# ---- Pre-existing planning documents (kept local, not published) ----
+# The proposal PDFs, course handout, and the HTML guides that predate this repo.
+project_proposal.pdf
+proposal_paxpan.pdf
+proposal_overview.html
+proposal_build_guide.html
+group-7_feedback.html
+
+# ---- Raw corpus ----
+# 36 MB, and reproducible from a pinned commit via scripts/download_ragtruth.sh
+data/raw/
+
+# ---- Environments and caches ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- macOS ----
+.DS_Store
+
+# Note: data/processed/ and data/review/ ARE tracked (~3 MB). The point of the repo is
+# that teammates and graders can see the exact dataset under review.
+# reports/handoff_page.html is tracked: it was authored for this repo, not a prior doc.

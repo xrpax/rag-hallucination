@@ -1,0 +1,535 @@
+<title>RAGTruth Base Dataset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#f6f8f8;
+  --paper:#ffffff;
+  --ink:#16212b;
+  --ink-soft:#43555f;
+  --muted:#6b7d86;
+  --line:#dde6e8;
+  --line-strong:#c3d2d5;
+  --accent:#0f6b74;
+  --accent-soft:#e5f1f1;
+  --accent-line:#a8cdcf;
+  --good:#1d7a4f;
+  --good-soft:#e7f4ec;
+  --good-line:#a9d4ba;
+  --warn:#8a5a12;
+  --warn-soft:#fbf1df;
+  --warn-line:#e4c891;
+  --code-bg:#f0f4f4;
+  --shadow:0 1px 2px rgba(22,33,43,.05), 0 8px 24px -18px rgba(22,33,43,.4);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0e1519;
+    --paper:#141e23;
+    --ink:#dfe9ec;
+    --ink-soft:#aebdc3;
+    --muted:#8599a1;
+    --line:#243239;
+    --line-strong:#33454d;
+    --accent:#5bb4bb;
+    --accent-soft:#132a2d;
+    --accent-line:#2b5459;
+    --good:#67bd8d;
+    --good-soft:#132620;
+    --good-line:#2d5742;
+    --warn:#d9a95f;
+    --warn-soft:#2a2113;
+    --warn-line:#564220;
+    --code-bg:#101a1f;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0e1519;
+  --paper:#141e23;
+  --ink:#dfe9ec;
+  --ink-soft:#aebdc3;
+  --muted:#8599a1;
+  --line:#243239;
+  --line-strong:#33454d;
+  --accent:#5bb4bb;
+  --accent-soft:#132a2d;
+  --accent-line:#2b5459;
+  --good:#67bd8d;
+  --good-soft:#132620;
+  --good-line:#2d5742;
+  --warn:#d9a95f;
+  --warn-soft:#2a2113;
+  --warn-line:#564220;
+  --code-bg:#101a1f;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  font-size:16.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+.col{max-width:72ch}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+  margin-bottom:48px;
+}
+.header-inner{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 14px;
+}
+h1{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-weight:600;font-size:clamp(30px,4.4vw,44px);line-height:1.12;
+  margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em;
+}
+.standfirst{font-size:18px;color:var(--ink-soft);margin:0;max-width:62ch}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:12.5px;padding:5px 11px;border-radius:3px;
+  border:1px solid var(--line-strong);color:var(--ink-soft);background:var(--ground);
+}
+.chip.ok{color:var(--good);background:var(--good-soft);border-color:var(--good-line)}
+.chip.todo{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+
+/* ---------- stat band ---------- */
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:4px;overflow:hidden;margin-bottom:56px;
+}
+.stat{background:var(--paper);padding:18px 20px}
+.stat .n{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:27px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;
+  line-height:1.1;
+}
+.stat .n.good{color:var(--good)}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+
+/* ---------- sections ---------- */
+section{margin-bottom:56px;scroll-margin-top:24px}
+h2{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-weight:600;font-size:25px;line-height:1.2;margin:0 0 6px;
+  letter-spacing:-.01em;text-wrap:balance;
+  display:flex;gap:13px;align-items:baseline;
+}
+h2 .num{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:13px;font-weight:500;color:var(--accent);
+  flex:none;padding-top:2px;
+}
+h3{
+  font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:16px;
+  margin:30px 0 8px;color:var(--ink);
+}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px;max-width:70ch}
+p{margin:0 0 15px}
+.col p:last-child{margin-bottom:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+strong{font-weight:600}
+code{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.875em;
+  background:var(--code-bg);padding:1.5px 5px;border-radius:3px;
+  border:1px solid var(--line);
+}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{
+  background:var(--ground);font-weight:600;font-size:12px;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:600;background:var(--accent-soft)}
+td .mono,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.hash{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted);word-break:break-all}
+.zero{color:var(--good);font-weight:600}
+
+/* ---------- code blocks ---------- */
+pre{
+  background:var(--code-bg);border:1px solid var(--line);border-radius:4px;
+  padding:16px 18px;overflow-x:auto;margin:0 0 16px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;line-height:1.7;
+}
+pre code{background:none;border:none;padding:0;font-size:inherit}
+pre .c{color:var(--muted)}
+pre .k{color:var(--accent);font-weight:500}
+
+/* ---------- callouts ---------- */
+.contract{
+  background:var(--paper);border:1px solid var(--accent-line);
+  border-left:3px solid var(--accent);border-radius:4px;
+  padding:22px 24px;box-shadow:var(--shadow);
+}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.rules li{display:flex;gap:13px;align-items:flex-start;font-size:15px}
+.rules .mark{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;font-weight:600;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
+  border-radius:3px;padding:2px 7px;flex:none;margin-top:2px;
+}
+.decision{
+  background:var(--paper);border:1px solid var(--line);
+  border-top:3px solid var(--warn);border-radius:4px;padding:20px 22px;
+}
+.decision h3{margin-top:0;display:flex;gap:10px;align-items:baseline}
+.decision h3 .tag{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--warn);
+  background:var(--warn-soft);border:1px solid var(--warn-line);
+  border-radius:3px;padding:2px 7px;flex:none;
+}
+.decision p{font-size:15px;color:var(--ink-soft)}
+.decision p:last-child{margin-bottom:0}
+.decisions{display:grid;gap:16px}
+.rec{
+  color:var(--good);font-weight:600;font-size:13.5px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+}
+.verdict{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--good-soft);border:1px solid var(--good-line);
+  border-radius:4px;padding:16px 20px;margin-bottom:22px;
+}
+.verdict .big{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;
+  color:var(--good);font-size:15px;flex:none;
+}
+.verdict .t{font-size:14.5px;color:var(--ink-soft)}
+.note{
+  border-left:2px solid var(--line-strong);padding:2px 0 2px 16px;
+  color:var(--muted);font-size:14.5px;margin:18px 0;
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.two{grid-template-columns:1fr}.header-inner{padding:32px 20px 28px}}
+footer{
+  border-top:1px solid var(--line);margin-top:8px;padding-top:22px;
+  color:var(--muted);font-size:13.5px;
+}
+</style>
+
+<header>
+  <div class="header-inner">
+    <p class="eyebrow">CMSC 35200 · Stage 1 · Member A</p>
+    <h1>The shared base dataset is ready</h1>
+    <p class="standfirst">500 RAGTruth QA responses — answers and retrieved evidence, stored byte-identical to the official corpus — for B and C to build the irrelevant and contradictory evidence conditions on.</p>
+    <div class="chips">
+      <span class="chip ok">49/49 checks passed</span>
+      <span class="chip ok">37/37 tests passed</span>
+      <span class="chip ok">rebuild reproduces digests</span>
+      <span class="chip">RAGTruth @ c103204b</span>
+      <span class="chip">seed 42</span>
+      <span class="chip todo">2 decisions open</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><div class="n">200</div><div class="l">dev responses<br>170 unique sources</div></div>
+    <div class="stat"><div class="n">300</div><div class="l">test responses<br>140 unique sources</div></div>
+    <div class="stat"><div class="n good">0</div><div class="l">sources shared<br>between splits</div></div>
+    <div class="stat"><div class="n good">0</div><div class="l">text modifications<br>to answers or evidence</div></div>
+    <div class="stat"><div class="n">5,934</div><div class="l">QA responses<br>eligible pool: 5,934</div></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <section id="handoff">
+    <h2><span class="num">01</span> What B and C build on</h2>
+    <p class="sub">The one thing that matters most: start from these two files, and never touch the answer text.</p>
+
+    <div class="contract">
+      <p style="margin-top:0"><strong>Input —</strong> <code>data/processed/base_dev.jsonl</code> and <code>data/processed/base_test.jsonl</code>. Don't re-derive the selection from the raw corpus, and don't edit these files.</p>
+      <p><strong>Preserve unchanged on every record you emit:</strong><br>
+      <span class="mono">answer_id · source_id · source_group_id · split · question · answer</span> and the original evidence text.</p>
+      <p style="margin-bottom:18px"><strong>Output —</strong> write your condition to a separate file: <code>irrelevant_{dev,test}.jsonl</code> (B) and <code>contradictory_{dev,test}.jsonl</code> (C).</p>
+
+      <ul class="rules">
+        <li><span class="mark">01</span><div><strong>Never modify the answer.</strong> The entire design rests on the answer being byte-identical across conditions. Copy <code>answer_sha256</code> from the base record and assert it still matches after your transformation.</div></li>
+        <li><span class="mark">02</span><div><strong>Insert at real document boundaries.</strong> Each record carries <code>official_passage_offsets</code> — character offsets of the official <code>passage N:</code> markers. Use them instead of re-parsing the evidence string.</div></li>
+        <li><span class="mark">03</span><div><strong>Keep the trace back to the original.</strong> Copy the base <code>pair_sha256</code> into <code>base_pair_sha256</code>, and recompute <code>evidence_sha256</code> over <em>your</em> evidence using <code>sha256_json</code> from <code>src/common.py</code>, so hashing stays identical across all three of us.</div></li>
+      </ul>
+    </div>
+
+    <h3>The record shape to emit</h3>
+    <pre><code>{
+  <span class="k">"answer_id"</span>: "ragtruth-qa-16056",
+  <span class="k">"condition"</span>: "irrelevant",
+  <span class="k">"evidence"</span>: [ <span class="c">/* the perturbed evidence */</span> ],
+  <span class="k">"human_label"</span>: null,
+  <span class="k">"annotation_status"</span>: "pending",
+  <span class="k">"perturbation"</span>: {
+    <span class="k">"added_text"</span>: "...",           <span class="c">// exactly what was inserted</span>
+    <span class="k">"removed_text"</span>: null,          <span class="c">// exactly what was deleted, if anything</span>
+    <span class="k">"insert_position"</span>: 2,          <span class="c">// where, in official passage terms</span>
+    <span class="k">"source_of_added_text"</span>: "...", <span class="c">// provenance of inserted material</span>
+    <span class="k">"target_claim"</span>: "...",         <span class="c">// for contradictions: the claim negated</span>
+    <span class="k">"seed"</span>: 42
+  },
+  <span class="k">"base_pair_sha256"</span>: "&lt;copied from the base record&gt;",
+  <span class="k">"evidence_sha256"</span>: "&lt;recomputed over YOUR evidence&gt;"
+}</code></pre>
+
+    <div class="note">The annotation guideline — what counts as <span class="mono">supported</span> / <span class="mono">contradicted</span> / <span class="mono">insufficient</span> / <span class="mono">conflict</span> — is <strong>not written yet</strong>. It's a prerequisite before annotation starts, and it needs one worked example per label.</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="contents">
+    <h2><span class="num">02</span> What's in the dataset</h2>
+    <p class="sub">RAGTruth QA only — real RAG answers from six models over MARCO passages, with official word-level hallucination annotations retained as reference metadata.</p>
+
+    <div class="scroll" style="margin-bottom:24px">
+      <table>
+        <thead><tr><th>File</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">base_dev.jsonl</td><td>200 canonical dev records</td></tr>
+          <tr><td class="mono">base_test.jsonl</td><td>300 canonical test records</td></tr>
+          <tr><td class="mono">original_{dev,test}.jsonl</td><td>the same records, condition <span class="mono">original</span> — member A's condition</td></tr>
+          <tr><td class="mono">selection_manifest.json</td><td>provenance: checksums, seed, config, every selected ID, distributions</td></tr>
+          <tr><td class="mono">review/original_annotation.csv</td><td>500-row blank annotation sheet, official labels withheld</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Record schema</h3>
+    <pre><code>{
+  <span class="k">"answer_id"</span>: "ragtruth-qa-16056",      <span class="c">// stable: derived from the official response id</span>
+  <span class="k">"official_response_id"</span>: "16056",
+  <span class="k">"source_id"</span>: "12167",
+  <span class="k">"source_group_id"</span>: "grp-884f3146f1eaae7b", <span class="c">// content hash, for leakage checks</span>
+  <span class="k">"split"</span>: "test",  <span class="k">"official_split"</span>: "test",
+  <span class="k">"question"</span>: "how to do the skill moves on fifa 16 for xbox one",
+  <span class="k">"answer"</span>: "&lt;exact original generated answer&gt;",
+  <span class="k">"evidence"</span>: [{"evidence_id": "12167:passages", "text": "&lt;exact passages&gt;"}],
+  <span class="k">"generating_model"</span>: "gpt-4-0613",
+  <span class="k">"official_annotations"</span>: { "labels": [ <span class="c">/* official spans, verbatim */</span> ],
+                            "quality": "good", "n_spans": 1, ... },
+  <span class="k">"official_has_hallucination"</span>: true,
+  <span class="k">"answer_sha256"</span>: "...", <span class="k">"evidence_sha256"</span>: "...", <span class="k">"pair_sha256"</span>: "...",
+  <span class="k">"answer_char_count"</span>: 294, <span class="k">"evidence_char_count"</span>: 865,
+  <span class="k">"official_passage_offsets"</span>: [{"index": 1, "marker": "passage 1:",
+                                "marker_start": 0, "text_start": 10, "text_end": 304}, ...]
+}</code></pre>
+
+    <h3>Why evidence is one item, not three</h3>
+    <div class="col">
+      <p>RAGTruth QA supplies evidence as a single string, so it's stored as a single evidence item, verbatim — no chunking decision baked in at this stage. But that string does contain official <code>passage N:</code> markers (exactly 3 per source, sequential, first always at position 0 — verified across all 989 QA sources), so each record carries their offsets as derived metadata. You get real document boundaries without anyone having pre-committed the detectors to a chunking scheme.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="selection">
+    <h2><span class="num">03</span> How the 500 were selected</h2>
+    <p class="sub">Official train → our dev; official test → our test. No official test example was used for development, and no training example was reassigned to test.</p>
+
+    <div class="scroll" style="margin-bottom:26px">
+      <table>
+        <thead><tr><th>Eligibility outcome</th><th class="n">Count</th></tr></thead>
+        <tbody>
+          <tr><td>Responses in <span class="mono">response.jsonl</span></td><td class="n">17,790</td></tr>
+          <tr><td>Excluded — not QA (Summary / Data2txt)</td><td class="n">11,856</td></tr>
+          <tr><td>QA responses considered</td><td class="n">5,934</td></tr>
+          <tr><td>Excluded — empty answer</td><td class="n zero">0</td></tr>
+          <tr><td>Excluded — empty evidence</td><td class="n zero">0</td></tr>
+          <tr><td>Excluded — empty question</td><td class="n zero">0</td></tr>
+          <tr><td>Excluded — unresolvable source link</td><td class="n zero">0</td></tr>
+          <tr><td>Excluded — source content straddling train and test</td><td class="n zero">0</td></tr>
+          <tr class="total"><td>Eligible — dev pool (official train)</td><td class="n">5,034</td></tr>
+          <tr class="total"><td>Eligible — test pool (official test)</td><td class="n">900</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3 style="margin-top:0">Rules applied</h3>
+        <div class="col"><p style="font-size:15px">QA task type · nonempty answer · nonempty evidence · nonempty question · resolvable source link · known official split · source content group not straddling splits.</p></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Rules deliberately <em>not</em> applied</h3>
+        <div class="col"><p style="font-size:15px">No answer-length cutoff. No filtering on response <span class="mono">quality</span>. No filtering on hallucination status, ease of perturbation, or any detector score. Lengths are recorded, not filtered — zero selected records even hit the flag thresholds.</p></div>
+      </div>
+    </div>
+
+    <h3>Sampling</h3>
+    <div class="col">
+      <p>Uniform without replacement, seed 42, independently per pool. Candidates are sorted by <span class="mono">(source_id, official_response_id)</span> with numeric IDs compared numerically <em>before</em> sampling, so the result never depends on the order records appear in the raw files — a test shuffles the input and asserts the selection is unchanged. No per-model quota, no per-source quota, no class rebalancing, and no re-drawing in search of a nicer balance.</p>
+    </div>
+
+    <div class="note">Because sampling is uniform over responses and each source has six, a source can contribute several responses: dev reaches 3 at most, test reaches 5 (the official QA test split has only 150 sources). Observations are therefore <strong>clustered by source</strong> — which is exactly why the analysis plan calls for bootstrap resampling grouped by <span class="mono">source_id</span>. Per-item intervals computed as if observations were independent would be too narrow.</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="distributions">
+    <h2><span class="num">04</span> What the sample looks like</h2>
+    <p class="sub">Official annotations are reference metadata only — never human labels for our evidence variants, and never copied into <span class="mono">human_label</span>.</p>
+
+    <h3 style="margin-top:0">Official annotation status, before and after sampling</h3>
+    <div class="scroll" style="margin-bottom:26px">
+      <table>
+        <thead><tr><th>Pool</th><th class="n">Hallucinated before</th><th class="n">Rate</th><th class="n">Hallucinated after</th><th class="n">Rate</th></tr></thead>
+        <tbody>
+          <tr><td>dev (official train)</td><td class="n">1,564 / 5,034</td><td class="n">31.1%</td><td class="n">57 / 200</td><td class="n">28.5%</td></tr>
+          <tr><td>test (official test)</td><td class="n">160 / 900</td><td class="n">17.8%</td><td class="n">58 / 300</td><td class="n">19.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col"><p>Both selected rates sit close to their pool rates, as uniform sampling predicts, and <strong>neither split is single-class</strong>. Official span types across the 500: Evident Baseless Info 105, Subtle Baseless Info 66, Evident Conflict 23, Subtle Conflict 3.</p></div>
+
+    <h3>Length, in characters</h3>
+    <div class="scroll" style="margin-bottom:26px">
+      <table>
+        <thead><tr><th>Split</th><th>Field</th><th class="n">min</th><th class="n">p50</th><th class="n">p90</th><th class="n">p99</th><th class="n">max</th><th class="n">mean</th></tr></thead>
+        <tbody>
+          <tr><td>dev</td><td>answer</td><td class="n">41</td><td class="n">665</td><td class="n">1,166</td><td class="n">1,585</td><td class="n">1,639</td><td class="n">711.6</td></tr>
+          <tr><td>dev</td><td>evidence</td><td class="n">527</td><td class="n">1,422</td><td class="n">1,967</td><td class="n">2,205</td><td class="n">2,462</td><td class="n">1,375.4</td></tr>
+          <tr><td>test</td><td>answer</td><td class="n">41</td><td class="n">647</td><td class="n">1,093</td><td class="n">1,710</td><td class="n">1,920</td><td class="n">663.5</td></tr>
+          <tr><td>test</td><td>evidence</td><td class="n">739</td><td class="n">1,243</td><td class="n">1,935</td><td class="n">2,347</td><td class="n">2,405</td><td class="n">1,351.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Leakage and duplicate checks</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Check</th><th class="n">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Distinct QA source contents (question + passages)</td><td class="n">989 / 989</td></tr>
+          <tr><td>Duplicate content under different source IDs</td><td class="n zero">0</td></tr>
+          <tr><td>Content groups spanning official train and test</td><td class="n zero">0</td></tr>
+          <tr><td><span class="mono">source_id</span> shared between dev and test</td><td class="n zero">0</td></tr>
+          <tr><td><span class="mono">source_group_id</span> shared between dev and test</td><td class="n zero">0</td></tr>
+          <tr><td>Identical evidence content across splits</td><td class="n zero">0</td></tr>
+          <tr><td>Identical answer–evidence pair anywhere</td><td class="n zero">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">Leakage is checked on canonical source <em>content</em>, not just on <span class="mono">source_id</span>, so identical content republished under a second ID would collapse into one group and be caught. No such duplicates exist in this corpus — but the check is in place and unit-tested with a synthetic duplicate.</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="decisions">
+    <h2><span class="num">05</span> Two decisions before the sweep</h2>
+    <p class="sub">Both affect results. Neither could be settled without the team, and both are cheap to act on now and expensive to revisit later.</p>
+
+    <div class="decisions">
+      <div class="decision">
+        <h3><span class="tag">Decision 1</span> Refusal answers — 13.6% of the dataset</h3>
+        <p>17 selected records are the exact refusal <span class="mono">"Unable to answer based on given passages."</span>, and 51 more contain that string inside a longer answer — <strong>68 of 500 records</strong>.</p>
+        <p>This matters for our design specifically. We hold the answer fixed and perturb the evidence, but for a refusal the conditions don't mean what they mean elsewhere: removing support from an answer that asserts nothing is close to a no-op, and contradictory evidence has no claim to contradict. These items may dilute the measured effect in both H1 and H2.</p>
+        <p>I kept them, because excluding them is a selection rule the team hasn't agreed to and would mean filtering on anticipated experimental behaviour — exactly what the stage-1 brief rules out.</p>
+        <p><span class="rec">→ Recommended:</span> keep them and pre-register refusal vs non-refusal as a planned subgroup. Costs nothing now, and the split can be fixed before any test scores are seen. The alternative — pre-registering their exclusion — is one config change and one command.</p>
+      </div>
+
+      <div class="decision">
+        <h3><span class="tag">Decision 2</span> Evidence chunking vs the 512-token limit</h3>
+        <p>Using a ~4-characters-per-token proxy, a 512-token pair budget is roughly 2,048 characters. Measured over the selected records:</p>
+        <div class="scroll" style="margin:14px 0">
+          <table>
+            <thead><tr><th>Pairing</th><th class="n">Over ~512 tokens</th></tr></thead>
+            <tbody>
+              <tr><td>whole answer + <strong>whole</strong> evidence</td><td class="n">dev 104/200 (52%) · test 133/300 (44%)</td></tr>
+              <tr><td>whole answer + <strong>one</strong> official passage</td><td class="n">dev 15/600 (2%) · test 20/900 (2%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Feeding the whole evidence string to DeBERTa-v3 as a single premise would hit the limit on <strong>roughly half of all records</strong>; chunking by official passage boundaries drops that to about 2%. Longest selected pair: 3,937 characters.</p>
+        <p>This bears directly on the proposal's framing — whatever "passage-level" means operationally, it can't mean the entire evidence string in one forward pass without truncating half the data, and the proposal commits to no silent truncation. The character proxy is approximate; confirm with the real tokenizer before fixing the detector design.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="verification">
+    <h2><span class="num">06</span> Why you can trust the files</h2>
+
+    <div class="verdict">
+      <span class="big">49 / 49</span>
+      <span class="t">Every check passes. The validator re-reads the written files <em>and</em> the official raw corpus, confirming stored text is byte-identical to the original fields — it doesn't trust the preparation script's in-memory state.</span>
+    </div>
+
+    <div class="col">
+      <p>Covered: exact counts and one original-condition record per base record; <span class="mono">answer_id</span> uniqueness; no official response selected twice; no source, source group, evidence string or answer–evidence pair shared across splits; field presence and types; split policy in both directions; answer, evidence, question, model and official annotations byte-identical to raw; all three hashes and both character counts recomputing; passage offsets aligning with stored text; the answer never being its own evidence; original-condition content matching base content with evidence unshuffled and annotation fields empty; the review CSV's columns, blank annotation cells, and absence of leaked official labels; and the manifest matching what was written.</p>
+      <p><strong>The validator was itself tested.</strong> I ran it against four deliberately corrupted copies — an edited answer, injected cross-split leakage, a pre-filled annotation cell, a dropped record. Each was caught, named by ID, and exited nonzero. Those tests were done on throwaway copies; the real dataset was never touched.</p>
+      <p><strong>Reproducibility was verified end to end</strong> by deleting every generated file and rebuilding from scratch. All five output digests came back identical.</p>
+    </div>
+
+    <h3>Provenance</h3>
+    <div class="scroll" style="margin-bottom:22px">
+      <table>
+        <thead><tr><th>Raw input</th><th>SHA-256</th><th class="n">Bytes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">response.jsonl</td><td class="hash">e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073</td><td class="n">21,458,735</td></tr>
+          <tr><td class="mono">source_info.jsonl</td><td class="hash">0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b</td><td class="n">15,117,971</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Output (seed 42)</th><th>SHA-256</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">base_dev.jsonl</td><td class="hash">2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749</td></tr>
+          <tr><td class="mono">base_test.jsonl</td><td class="hash">4a7feb6b4f1d15b2063946789a85a02badf55c03b994da040a40622e5aafda99</td></tr>
+          <tr><td class="mono">original_dev.jsonl</td><td class="hash">e9df190cb81b02075f97a21c9487c5e64185cb27b49525f985e655ca0bc7a2f4</td></tr>
+          <tr><td class="mono">original_test.jsonl</td><td class="hash">a8053e90f6841875d5179b5f45920e7af58a4a194d60193f558fafcff07421a6</td></tr>
+          <tr><td class="mono">original_annotation.csv</td><td class="hash">2ca09fb6225c85d2962ad2241169b418d8b5aad83052a4d616371d554c568c02</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Is an empty <span class="mono">labels</span> list "clean" or "unannotated"?</h3>
+    <div class="col">
+      <p>It means <strong>annotated and clean</strong>. This was the one ambiguity that could have silently corrupted the reference metadata, so it was settled by reproducing the official numbers rather than by assumption: QA responses with a nonempty label list come to <strong>1,724</strong>, and QA label spans to <strong>2,927</strong> — both exactly matching the official README's published statistics. Two independent quantities matching rules out the "lower bound that happens to coincide" reading.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="commands">
+    <h2><span class="num">07</span> Running it yourself</h2>
+    <pre><code><span class="c"># one-time: project-local environment, nothing installed system-wide</span>
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+
+<span class="c"># fetch the official corpus, pinned to the recorded commit, checksum-verified</span>
+bash scripts/download_ragtruth.sh
+
+<span class="c"># build, check, test</span>
+./.venv/bin/python src/prepare_base_data.py  --config configs/data_prep.yaml
+./.venv/bin/python src/validate_base_data.py --config configs/data_prep.yaml
+./.venv/bin/python -m unittest discover -s tests -v
+
+<span class="c"># pool feasibility without writing any dataset files</span>
+./.venv/bin/python src/prepare_base_data.py --config configs/data_prep.yaml --inspect-only</code></pre>
+    <div class="col">
+      <p><code>configs/data_prep.yaml</code> holds every rule that determines the selection — treat it as frozen from here. Editing it changes the dataset, so re-run prepare and validate after any change. To reproduce a different draw, change <span class="mono">sampling.seed</span> or pass <span class="mono">--seed N</span>.</p>
+    </div>
+  </section>
+
+  <footer>
+    Stage 1 of 3 · Prepared by A (Pax) · Full detail in <span class="mono">reports/data_prep_report.md</span>, decisions and assumptions in <span class="mono">reports/session_log.md</span><br>
+    Dataset: RAGTruth (Niu et al., ACL 2024), MIT licensed, commit <span class="mono">c103204b</span>. Not yet under version control — <span class="mono">git init</span> and the remote are the coordinator's call.
+  </footer>
+</div>

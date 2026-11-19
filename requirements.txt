@@ -1,0 +1,4 @@
+# Stage 1 (base dataset) needs only PyYAML; everything else is Python standard library.
+# Detector dependencies (torch, transformers, scikit-learn, ...) are deliberately NOT
+# pinned here yet — they belong to a later stage.
+PyYAML>=6.0.2

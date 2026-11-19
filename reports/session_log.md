@@ -1,0 +1,120 @@
+# Session log — stage 1 base dataset
+
+**Date:** 2026-11-19 (overnight session) · **Scope:** dataset preparation only
+**Result:** complete. 200 dev + 300 test selected, 49/49 validation checks pass, 37/37
+tests pass, clean rebuild reproduces byte-identical files.
+
+This log records what I decided, what I assumed, and what I could not decide for you. The
+substantive findings are in [data_prep_report.md](data_prep_report.md); this is the
+"what happened and why" companion.
+
+---
+
+## What I did, in order
+
+1. Inspected the folder. No repository, README, config, or code existed — only the four
+   planning documents. Nothing to reuse, so I established the structure fresh.
+2. Located the official RAGTruth repository, pinned commit
+   `c103204b9ce28d6bbad859304bf30de72b8ed8fe`, downloaded `response.jsonl` and
+   `source_info.jsonl`, verified byte sizes against the GitHub tree API and recorded
+   SHA-256 digests.
+3. Inspected the real data before writing the loader — field names, types, link structure,
+   split placement, annotation semantics, duplicates, lengths. Every schema claim in the
+   report was confirmed against the data, not taken from the README.
+4. Wrote config, loader, validator, download script, tests.
+5. Ran feasibility inspection first (`--inspect-only`), then the real preparation.
+6. Validated, then attacked my own validator with four corrupted copies to confirm it
+   actually fails when it should.
+7. Verified determinism, then wiped the outputs and rebuilt from scratch to confirm the
+   documented commands reproduce the documented digests.
+
+## Decisions I made on your behalf
+
+Each of these was a genuine fork. I picked the conservative branch and left it cheap to
+reverse.
+
+| Decision | What I chose | Why, and how to undo |
+|---|---|---|
+| **Evidence granularity** | Store the `passages` string as **one** evidence item, plus `official_passage_offsets` as derived metadata | Your brief said "if the dataset provides one evidence string, store it as one evidence item" and "do not create detector chunks at this stage". But the string has real, official `passage N:` boundaries that B and C need. Offsets give them the boundaries without anyone pre-committing to a chunking scheme. To switch to pre-split evidence later, the offsets are already there — no re-derivation needed. |
+| **`official_has_hallucination`** | `len(labels) > 0` | Not assumed: the count of QA responses with nonempty labels (1,724) and the total span count (2,927) both reproduce the official README statistics exactly. An empty list means annotated-and-clean. Documented in report §2.2. |
+| **Response `quality`** | Retained `incorrect_refusal` (16) and `truncated` (1) | Excluding them is a selection rule you have not agreed to. Flagged instead — see the refusal question below, which is the one thing I most want your input on. |
+| **Answer-length cutoff** | None applied | The old build guide drafted a "≤ 100 NLI tokens" filter, but that document describes a *different* experiment design than the submitted proposal, and no agreed rule exists in the repo. Lengths are recorded instead; zero selected records even hit my flag thresholds. |
+| **Where dev comes from** | Official `train` only | Your brief, and it keeps the official test split untouched for the held-out sweep. |
+| **`source_group_id`** | Content hash of `{question, passages}`, not the raw `source_id` | Catches identical content republished under a different ID. In this corpus there are zero such duplicates so it maps 1:1, but the check exists and is unit-tested with a synthetic duplicate. |
+| **Official labels in `original_*.jsonl`** | Kept | Your brief scoped the hiding requirement specifically to the review CSV ("preserve them in the base JSONL files"). The CSV that humans actually read has them withheld. |
+| **Report refusal duplicates, don't remove** | Reported | 17 records share the exact refusal string across both splits. Their evidence and questions differ, so every `pair_sha256` is unique. Your brief explicitly says repeated answer text alone is not leakage. |
+
+## Assumptions worth knowing
+
+- **Character-to-token proxy.** The 512-token-limit analysis in report §7 uses ~4
+  characters/token, not a real tokenizer (installing `transformers` was outside this
+  stage's scope). The conclusion — whole-evidence pairing blows the limit on roughly half
+  the records, per-passage pairing on ~2% — is robust to a fairly wide error in that ratio,
+  but confirm with the real tokenizer before fixing the detector design.
+- **`answer_id` format** is `ragtruth-qa-<official response id>`. If you later add a second
+  corpus, the prefix keeps namespaces separate.
+- **Seed 42** as specified. The whole selection changes if anyone edits
+  `configs/data_prep.yaml`, so treat that file as frozen from now on.
+
+## What I deliberately did not do
+
+- No evidence perturbations, no detectors, no thresholds, no human labels — out of scope
+  for stage 1, and your brief was explicit.
+- **No `git init`.** The project is not under version control, which is why
+  `code_revision` is `null` in the manifest. Creating the repo under the right account and
+  remote is yours to do — I did not want to stamp authorship or a remote on your behalf.
+  A `.gitignore` is ready. Once initialised, re-running preparation fills in the revision
+  automatically.
+- No modification of your four original planning documents.
+- No synthetic examples, no target reduction, no resampling for a nicer class balance.
+
+## Environment changes I made
+
+All inside `/Users/paxpan/Desktop/project`, nothing system-wide:
+
+- Created `.venv/` (project-local virtualenv, Python 3.14.8) with **PyYAML 6.0.3** as the
+  only installed package. Delete the folder to remove it entirely.
+- Created `configs/`, `scripts/`, `src/`, `tests/`, `data/`, `reports/`, `docs/` (`docs/`
+  is currently empty — I left it for the annotation guideline).
+- Downloaded 36 MB of official corpus into `data/raw/ragtruth/` (gitignored).
+
+Scratch work (tamper tests, backups) went to the session scratchpad outside your project
+and does not need cleaning up.
+
+## Shareable handoff page
+
+Because the project is not yet on a remote, B and C cannot open anything in this folder. I
+published the handoff as a private web page so you can send them a link:
+
+https://claude.ai/code/artifact/b8fc839a-2fbd-4b2f-bccf-726398af4196
+
+It is private until you share it from the page's share menu. Source lives in
+`reports/handoff_page.html`; re-publishing that file updates the same link.
+
+## Things I want your decision on
+
+1. **Refusal answers — the one that actually affects results.** 68 of 500 records (13.6%)
+   involve "Unable to answer based on given passages". For a refusal, "support removed" is
+   nearly a no-op and "contradictory evidence" has no claim to contradict, so these records
+   may dilute both H1 and H2. I kept them because excluding them would mean filtering on
+   anticipated experimental behaviour. Decide before the sweep: keep as a reported
+   subgroup (my recommendation), or pre-register exclusion and re-run.
+2. **Evidence chunking**, per the token measurement above. Affects what "passage-level"
+   even means operationally.
+3. **Whether to `git init`** and where the remote lives.
+4. **The annotation guideline** is not written. It is a prerequisite for B and C starting
+   annotation, and `implicit_true` spans (26 records where the only official flags are
+   "true but not in the context") are the most likely source of annotator disagreement.
+   Worth one worked example each for `supported` / `contradicted` / `insufficient` /
+   `conflict`.
+
+## One thing outside this task that you should see
+
+The two HTML guides in the project root describe a **different experiment** from the
+submitted proposal: three detectors built on one shared DeBERTa model with sentence-level
+vs passage-level granularity as the thesis, four conditions, and 50 hand-written synthetic
+"Zorlon" worlds. The submitted `proposal_paxpan.pdf` has four detectors, three conditions,
+RAGTruth only, and no granularity thesis. I built stage 1 against the **submitted
+proposal**, since that is what was graded and what the TA feedback addresses. The HTML
+documents' repository layout and verification checklist are still useful; their experiment
+design is stale and will mislead B and C if they read it as current.
