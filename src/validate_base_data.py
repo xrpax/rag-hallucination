@@ -195,12 +195,29 @@ def main() -> int:
 
     # ===================== INTEGRITY AGAINST THE RAW FILES ============================
     print("\n[integrity: exact match against official raw files]")
-    raw_resp = {r["id"]: r for r in read_jsonl(resolve(cfg["paths"]["response_jsonl"]))}
-    raw_src = {s["source_id"]: s for s in read_jsonl(resolve(cfg["paths"]["source_info_jsonl"]))}
+    raw_paths = [resolve(cfg["paths"]["response_jsonl"]),
+                 resolve(cfg["paths"]["source_info_jsonl"])]
+    absent = [p for p in raw_paths if not os.path.exists(p)]
+    if absent:
+        # A fresh clone has the processed dataset but not the 36 MB raw corpus. That is a
+        # normal state for members B and C, so say what to do instead of crashing.
+        print("  SKIP  the official raw corpus is not present, so the checks that compare")
+        print("        stored text against the original fields cannot run.")
+        for p in absent:
+            print(f"          missing: {os.path.relpath(p, PROJECT_ROOT)}")
+        print("        To run the full validation:  bash scripts/download_ragtruth.sh")
+        print("        Every other check below still runs.")
+        raw_resp, raw_src = {}, {}
+        rep.note("raw-corpus comparison skipped (see above) — this run is NOT a complete "
+                 "verification of the dataset.")
+    else:
+        raw_resp = {r["id"]: r for r in read_jsonl(raw_paths[0])}
+        raw_src = {s["source_id"]: s for s in read_jsonl(raw_paths[1])}
 
+    raw_available = not absent
     missing_raw, answer_mismatch, evidence_mismatch = [], [], []
     question_mismatch, model_mismatch, annot_mismatch, group_mismatch = [], [], [], []
-    for r in all_base:
+    for r in (all_base if raw_available else []):
         rr = raw_resp.get(r["official_response_id"])
         if rr is None:
             missing_raw.append(r["answer_id"])
@@ -223,19 +240,22 @@ def main() -> int:
         if r["source_group_id"] != source_group_id(si["question"], si["passages"]):
             group_mismatch.append(r["answer_id"])
 
-    rep.check(not missing_raw, "every selected record resolves in the raw files",
-              ids=missing_raw)
-    rep.check(not answer_mismatch, "answer text byte-identical to official response",
-              ids=answer_mismatch)
-    rep.check(not evidence_mismatch,
-              "evidence text byte-identical to official source_info.passages",
-              ids=evidence_mismatch)
-    rep.check(not question_mismatch, "question byte-identical to official question",
-              ids=question_mismatch)
-    rep.check(not model_mismatch, "generating_model matches official model", ids=model_mismatch)
-    rep.check(not annot_mismatch, "official annotations preserved verbatim", ids=annot_mismatch)
-    rep.check(not group_mismatch, "source_group_id recomputes from source content",
-              ids=group_mismatch)
+    if raw_available:
+        rep.check(not missing_raw, "every selected record resolves in the raw files",
+                  ids=missing_raw)
+        rep.check(not answer_mismatch, "answer text byte-identical to official response",
+                  ids=answer_mismatch)
+        rep.check(not evidence_mismatch,
+                  "evidence text byte-identical to official source_info.passages",
+                  ids=evidence_mismatch)
+        rep.check(not question_mismatch, "question byte-identical to official question",
+                  ids=question_mismatch)
+        rep.check(not model_mismatch, "generating_model matches official model",
+                  ids=model_mismatch)
+        rep.check(not annot_mismatch, "official annotations preserved verbatim",
+                  ids=annot_mismatch)
+        rep.check(not group_mismatch, "source_group_id recomputes from source content",
+                  ids=group_mismatch)
 
     # never use the answer itself as evidence
     answer_as_evidence = [r["answer_id"] for r in all_base
@@ -307,9 +327,11 @@ def main() -> int:
     rep.check(not bad_status, 'annotation_status == "pending" everywhere', ids=bad_status)
 
     # evidence order untouched relative to raw
-    shuffled = [o["answer_id"] for sp in ("dev", "test") for o in orig[sp]
-                if o["evidence"][0]["text"] != raw_src[o["source_id"]]["source_info"]["passages"]]
-    rep.check(not shuffled, "original evidence not shuffled or altered", ids=shuffled)
+    if raw_available:
+        shuffled = [o["answer_id"] for sp in ("dev", "test") for o in orig[sp]
+                    if o["evidence"][0]["text"]
+                    != raw_src[o["source_id"]]["source_info"]["passages"]]
+        rep.check(not shuffled, "original evidence not shuffled or altered", ids=shuffled)
 
     # =========================== REVIEW CSV ===========================================
     print("\n[human review export]")

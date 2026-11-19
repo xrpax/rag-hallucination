@@ -9,6 +9,30 @@ how much each hallucination detector's accuracy degrades when evidence is pertur
 
 ---
 
+## If you are B or C, start here
+
+```bash
+git clone git@github.com:xrpax/rag-hallucination.git && cd rag-hallucination
+python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
+```
+
+That is enough to start. `data/processed/base_{dev,test}.jsonl` is committed, so you can
+read the 500 records immediately — you do **not** need the 36 MB raw corpus to build your
+condition. You only need it to run the full validation or to regenerate the dataset
+(`bash scripts/download_ragtruth.sh`; without it validation runs 41 of its 49 checks and
+tells you which it skipped).
+
+Read [reports/data_prep_report.md](reports/data_prep_report.md) §9 for the record shape to
+emit and the fields to preserve, or the same thing as a page:
+<https://claude.ai/code/artifact/b8fc839a-2fbd-4b2f-bccf-726398af4196>
+
+The three rules that prevent rework: **never modify the answer text**, use
+`official_passage_offsets` to insert at real passage boundaries, and copy the base
+`pair_sha256` into `base_pair_sha256` so every variant traces back to its original.
+
+Conventions for working together are in [docs/repo_setup.md](docs/repo_setup.md) — branch
+naming, and the files nobody should edit unilaterally.
+
 ## Quick start
 
 ```bash

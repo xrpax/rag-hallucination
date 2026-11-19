@@ -91,6 +91,26 @@ https://claude.ai/code/artifact/b8fc839a-2fbd-4b2f-bccf-726398af4196
 It is private until you share it from the page's share menu. Source lives in
 `reports/handoff_page.html`; re-publishing that file updates the same link.
 
+## Repository created (follow-up, same session)
+
+Pushed to `git@github.com:xrpax/rag-hallucination` (private, created empty by Pax).
+First commit `06949e3`, branch `main`, authored as Pax Pan <paxinranpan@gmail.com> with no
+agent co-author trailer, at Pax's request. Identity was set locally in the repo only; the
+global git config is untouched. Auth uses the existing SSH key, already recognised as
+`xrpax` — no token or `gh` CLI involved.
+
+The five pre-existing planning documents (both proposal PDFs, the course handout, the two
+HTML guides) are gitignored at Pax's request and remain on local disk.
+`reports/handoff_page.html` is tracked, being written for this repo rather than a prior doc.
+
+Full detail, including how to reconstruct the state from nothing, is in
+[../docs/repo_setup.md](../docs/repo_setup.md).
+
+One bug found and fixed while testing the teammate experience: `validate_base_data.py`
+crashed with a raw traceback on a fresh clone that lacked the raw corpus. It now skips the
+eight raw-comparison checks with an explanation, runs the other 41, and states plainly that
+the run is not a complete verification.
+
 ## Things I want your decision on
 
 1. **Refusal answers — the one that actually affects results.** 68 of 500 records (13.6%)
