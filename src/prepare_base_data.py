@@ -169,6 +169,11 @@ def to_original_condition(record: Dict[str, Any]) -> Dict[str, Any]:
     out["condition"] = "original"
     out["human_label"] = None
     out["annotation_status"] = "pending"
+    # Same traceability field every other condition must carry (see configs/variants.yaml).
+    # For the original condition the evidence is unchanged, so this equals pair_sha256 --
+    # but the field is present so all condition files share one shape.
+    out["base_pair_sha256"] = record["pair_sha256"]
+    # No "perturbation" block: nothing was perturbed.
     return out
 
 

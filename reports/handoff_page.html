@@ -241,6 +241,7 @@ footer{
       <span class="chip ok">rebuild reproduces digests</span>
       <span class="chip">RAGTruth @ c103204b</span>
       <span class="chip">seed 42</span>
+      <span class="chip ok">contract enforced</span>
       <span class="chip todo">2 decisions open</span>
     </div>
   </div>
@@ -292,6 +293,18 @@ footer{
   <span class="k">"base_pair_sha256"</span>: "&lt;copied from the base record&gt;",
   <span class="k">"evidence_sha256"</span>: "&lt;recomputed over YOUR evidence&gt;"
 }</code></pre>
+
+    <h3>Check your file before you push</h3>
+    <div class="col">
+      <p style="margin-bottom:14px">These rules are <strong>enforced, not advisory</strong>. The validator names the offending <span class="mono">answer_id</span>s and exits nonzero:</p>
+    </div>
+    <pre><code>./.venv/bin/python src/validate_variants.py                        <span class="c"># every file found</span>
+./.venv/bin/python src/validate_variants.py --condition irrelevant <span class="c"># just yours</span></code></pre>
+    <div class="col">
+      <p>It checks coverage (all 200 or 300 records present, no duplicates, no strays), that the answer is byte-identical to the base record, that every original passage survives verbatim, that the recorded <span class="mono">added_text</span> really appears in the evidence, that filler is not drawn from the item's own source, that hashes recompute, and that annotation fields are internally consistent. With no condition files present it reports that and exits 0, so it is safe to run any time.</p>
+      <p><strong>What it cannot check:</strong> whether your irrelevant passage is genuinely irrelevant, or whether your contradictory passage genuinely contradicts the target claim. Those stay human review tasks. A green run means the file is structurally sound and the answers are untouched — not that the perturbations are good.</p>
+      <p>Every enforced rule is listed in <span class="mono">docs/variant_contract.md</span>, with a runnable worked example.</p>
+    </div>
 
     <div class="note">The annotation guideline — what counts as <span class="mono">supported</span> / <span class="mono">contradicted</span> / <span class="mono">insufficient</span> / <span class="mono">conflict</span> — is <strong>not written yet</strong>. It's a prerequisite before annotation starts, and it needs one worked example per label.</div>
   </section>
@@ -493,8 +506,8 @@ footer{
         <tbody>
           <tr><td class="mono">base_dev.jsonl</td><td class="hash">2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749</td></tr>
           <tr><td class="mono">base_test.jsonl</td><td class="hash">4a7feb6b4f1d15b2063946789a85a02badf55c03b994da040a40622e5aafda99</td></tr>
-          <tr><td class="mono">original_dev.jsonl</td><td class="hash">e9df190cb81b02075f97a21c9487c5e64185cb27b49525f985e655ca0bc7a2f4</td></tr>
-          <tr><td class="mono">original_test.jsonl</td><td class="hash">a8053e90f6841875d5179b5f45920e7af58a4a194d60193f558fafcff07421a6</td></tr>
+          <tr><td class="mono">original_dev.jsonl</td><td class="hash">e25d9fb4f293fcad2a458760c73e821c14381c68c564ffb2dbf6de07e48de76f</td></tr>
+          <tr><td class="mono">original_test.jsonl</td><td class="hash">e92f5048e7bf014c989c392ae4f23fb64244e8ed99fca2675bb8eb68c2aadffc</td></tr>
           <tr><td class="mono">original_annotation.csv</td><td class="hash">2ca09fb6225c85d2962ad2241169b418d8b5aad83052a4d616371d554c568c02</td></tr>
         </tbody>
       </table>

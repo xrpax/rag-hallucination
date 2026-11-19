@@ -1,0 +1,67 @@
+# Contract for evidence-condition files produced by members A, B and C.
+#
+# Kept separate from configs/data_prep.yaml on purpose: that file determines which 500
+# responses are in the dataset and is frozen. This one only describes what a valid
+# condition file looks like, so it can evolve as the team agrees on perturbation details
+# without changing the dataset or its manifest hash.
+#
+# Enforced by: src/validate_variants.py   Documented in: docs/variant_contract.md
+
+base:
+  dev: data/processed/base_dev.jsonl
+  test: data/processed/base_test.jsonl
+
+# Variant files are looked for at <processed_dir>/<condition>_<split>.jsonl
+processed_dir: data/processed
+file_pattern: "{condition}_{split}.jsonl"
+
+# Fields that must be copied from the base record without any change. These are what make
+# a variant traceable to its original, and what keeps the answer fixed across conditions.
+preserved_fields:
+  - answer_id
+  - source_id
+  - source_group_id
+  - split
+  - question
+  - answer
+
+conditions:
+  original:
+    owner: A
+    evidence_must_change: false
+    direction: none
+    requires: []
+
+  irrelevant:
+    owner: B
+    evidence_must_change: true
+    direction: add          # original evidence kept intact, new material inserted
+    requires: [added_text, insert_position, source_of_added_text]
+
+  contradictory:
+    owner: C
+    evidence_must_change: true
+    direction: add
+    requires: [added_text, insert_position, target_claim]
+
+  # Declared now so the contract is ready if the team runs the stretch condition.
+  support_removed:
+    owner: unassigned
+    evidence_must_change: true
+    direction: remove       # a supporting passage is deleted, nothing added
+    requires: [removed_text]
+
+annotation:
+  # Human labels are added later. The validator only enforces internal consistency:
+  # a record is either unannotated, or it carries a valid label.
+  status_values: [pending, annotated, adjudicated]
+  label_options: [supported, contradicted, insufficient, conflict]
+  unannotated_status: pending
+
+length_policy:
+  # The proposal commits to perturbations with controlled lengths, so that "contamination"
+  # is the only variable and sheer evidence length is not a confound. These bounds are
+  # REPORTED, not enforced as failures — the team has not yet agreed a hard rule, and a
+  # validator should not invent one.
+  added_ratio_expected_min: 0.25   # added chars / original evidence chars
+  added_ratio_expected_max: 2.00

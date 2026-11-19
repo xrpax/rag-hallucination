@@ -448,6 +448,13 @@ Three things that will save rework:
   traced to its original, and recompute `evidence_sha256` over your own evidence using the
   helpers in `src/common.py` (`sha256_json`) so hashing stays consistent across members.
 
+**The contract above is enforced, not advisory.** Run
+`./.venv/bin/python src/validate_variants.py` before pushing a condition file: it checks
+coverage, that the answer is byte-identical to the base record, that original passages
+survive intact, that the recorded perturbation metadata matches what was actually done,
+and more. It exits nonzero and names the offending `answer_id`s. Every rule it enforces is
+listed in [docs/variant_contract.md](../docs/variant_contract.md).
+
 `data/review/original_annotation.csv` is the blank annotation sheet for the original
 condition, with official hallucination labels withheld so annotators judge independently.
 The labelling guideline itself (what counts as `supported` / `contradicted` /
@@ -471,7 +478,10 @@ bash scripts/download_ragtruth.sh
 # 3. validate it (exits nonzero and names the offending IDs on any failure)
 ./.venv/bin/python src/validate_base_data.py --config configs/data_prep.yaml
 
-# 4. tests
+# 4. validate any evidence-condition files (A's original, B's irrelevant, C's contradictory)
+./.venv/bin/python src/validate_variants.py --config configs/variants.yaml
+
+# 5. tests
 ./.venv/bin/python -m unittest discover -s tests -v
 
 # check pool feasibility without writing any dataset files
@@ -488,8 +498,8 @@ Expected output digests (seed 42):
 |---|---|
 | `base_dev.jsonl` | `2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749` |
 | `base_test.jsonl` | `4a7feb6b4f1d15b2063946789a85a02badf55c03b994da040a40622e5aafda99` |
-| `original_dev.jsonl` | `e9df190cb81b02075f97a21c9487c5e64185cb27b49525f985e655ca0bc7a2f4` |
-| `original_test.jsonl` | `a8053e90f6841875d5179b5f45920e7af58a4a194d60193f558fafcff07421a6` |
+| `original_dev.jsonl` | `e25d9fb4f293fcad2a458760c73e821c14381c68c564ffb2dbf6de07e48de76f` |
+| `original_test.jsonl` | `e92f5048e7bf014c989c392ae4f23fb64244e8ed99fca2675bb8eb68c2aadffc` |
 | `original_annotation.csv` | `2ca09fb6225c85d2962ad2241169b418d8b5aad83052a4d616371d554c568c02` |
 
 ---

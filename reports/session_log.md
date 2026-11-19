@@ -111,6 +111,23 @@ crashed with a raw traceback on a fresh clone that lacked the raw corpus. It now
 eight raw-comparison checks with an explanation, runs the other 41, and states plainly that
 the run is not a complete verification.
 
+## Variant validator added (follow-up)
+
+`src/validate_variants.py` + `configs/variants.yaml` + `docs/variant_contract.md` now
+enforce the contract between the three condition files, so "don't modify the answer" is
+checked rather than merely written down. 27 new tests, 64 total.
+
+Verified against eight deliberately broken condition files (edited answer, chopped
+original passage, unperturbed no-op, blank required metadata, filler drawn from the item's
+own source, broken base link, label set while pending, dropped record). Each was caught
+and named by ID; exit code 1.
+
+One asymmetry fixed along the way: A's `original_*.jsonl` lacked `base_pair_sha256`, which
+the contract requires of B and C. Rather than special-case A's own condition, the field
+was added so all condition files share one shape. This changed only the two `original_*`
+digests — the base dataset itself is byte-identical, and the report's digest table was
+updated.
+
 ## Things I want your decision on
 
 1. **Refusal answers — the one that actually affects results.** 68 of 500 records (13.6%)

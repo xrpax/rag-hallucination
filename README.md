@@ -30,6 +30,15 @@ The three rules that prevent rework: **never modify the answer text**, use
 `official_passage_offsets` to insert at real passage boundaries, and copy the base
 `pair_sha256` into `base_pair_sha256` so every variant traces back to its original.
 
+These are enforced, not advisory. Before you push a condition file:
+
+```bash
+./.venv/bin/python src/validate_variants.py
+```
+
+It names the offending `answer_id`s and exits nonzero. Full list of what it checks:
+[docs/variant_contract.md](docs/variant_contract.md).
+
 Conventions for working together are in [docs/repo_setup.md](docs/repo_setup.md) — branch
 naming, and the files nobody should edit unilaterally.
 
@@ -60,7 +69,9 @@ scripts/download_ragtruth.sh  pinned, checksum-verified download of the official
 src/common.py                 hashing, deterministic serialization, record construction
 src/prepare_base_data.py      stage 1: build the shared base dataset
 src/validate_base_data.py     stage 1: 49 independent checks over the written files
-tests/test_base_data.py       37 tests: source isolation, determinism, text preservation
+src/validate_variants.py      enforces the condition-file contract for A, B and C
+configs/variants.yaml         the contract: preserved fields, per-condition rules
+tests/                        64 tests: isolation, determinism, text preservation, contract
 data/raw/ragtruth/            official corpus (not tracked in git)
 data/processed/               base_{dev,test}.jsonl, original_{dev,test}.jsonl, manifest
 data/review/                  blank human annotation sheet
