@@ -1,0 +1,230 @@
+"""Shared helpers for stage 2 (three levels of irrelevant evidence).
+
+Used by irrelevant_candidates.py, irrelevant_build.py and irrelevant_llm_judge.py so that
+text handling, variant construction and the review workbook format cannot drift apart.
+"""
+
+from __future__ import annotations
+
+import collections
+import glob
+import hashlib
+import os
+import re
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from common import passage_offsets, read_jsonl, resolve, sha256_json, sha256_text
+
+LEVELS = ("random", "topical", "nearmiss")
+
+STOPWORDS = frozenset("""
+the a an and or of to in on for with is are was were be been being by as at from that this
+it its which what who whom whose how when where why can do does did not no yes you your
+we our they their them he she his her him i me my about into than then there these those
+also has have had will would should could may might more most other some such only over
+under after before between out up down so if but all any each per via use used using one
+two new get got make made many much very just like well
+""".split())
+
+MARKER_LINE = re.compile(r"(?im)^\s*passage\s*\d+\s*:")
+
+
+def content_words(text: str) -> Set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", str(text).lower())
+            if len(w) >= 3 and w not in STOPWORDS}
+
+
+def normalize_query(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text)).strip().lower()
+
+
+def jaccard(a: Set[str], b: Set[str]) -> float:
+    return len(a & b) / len(a | b) if (a or b) else 0.0
+
+
+def passage_bodies(record: Dict[str, Any]) -> List[str]:
+    """Body of each official passage: marker excluded, trailing separator included."""
+    text = record["evidence"][0]["text"]
+    return [text[o["text_start"]:o["text_end"]] for o in record["official_passage_offsets"]]
+
+
+def as_body(passage_text: str) -> str:
+    """An MS MARCO passage formatted like a RAGTruth passage body."""
+    return passage_text.strip() + "\n\n"
+
+
+def review_id(level: str, group_id: str, source: str) -> str:
+    """Opaque, deterministic ID: reveals neither the level nor the rank to reviewers."""
+    return "rv-" + hashlib.sha256(f"{level}|{group_id}|{source}".encode()).hexdigest()[:10]
+
+
+# --------------------------------------------------------------------------------------
+# Base records grouped by source
+# --------------------------------------------------------------------------------------
+
+def load_groups(cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Base records grouped by source_group_id (the review unit), in a stable order."""
+    groups: Dict[str, Dict[str, Any]] = collections.OrderedDict()
+    for split in ("dev", "test"):
+        for r in read_jsonl(resolve(cfg["base"][split])):
+            g = groups.setdefault(r["source_group_id"], {
+                "source_group_id": r["source_group_id"], "source_id": r["source_id"],
+                "split": split, "question": r["question"], "base": r,
+                "bodies": passage_bodies(r), "answers": [], "answer_ids": [],
+            })
+            g["answers"].append(r["answer"])
+            g["answer_ids"].append(r["answer_id"])
+    return groups
+
+
+def render_passages_for_review(bodies: List[str]) -> str:
+    return "\n\n".join(f"[passage {i}] {b.strip()}" for i, b in enumerate(bodies, 1))
+
+
+# --------------------------------------------------------------------------------------
+# Variant construction (contract: configs/variants.yaml, docs/variant_contract.md)
+# --------------------------------------------------------------------------------------
+
+def make_variant(base: Dict[str, Any], condition: str, added_body: str, position: int,
+                 source_of_added_text: str, marker_regex: str, seed: int,
+                 extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Insert one passage at 1-based `position`, renumber markers, keep everything else.
+
+    The answer and every original passage body are untouched. The evidence keeps the base
+    shape (one item holding the full passages string), so detectors see the same
+    structure in every condition and only the content differs.
+    """
+    bodies = passage_bodies(base)
+    if not 1 <= position <= len(bodies) + 1:
+        raise ValueError(f"{base['answer_id']}: insert position {position} out of range")
+    if MARKER_LINE.search(added_body):
+        raise ValueError(f"{base['answer_id']}: added passage contains a passage marker")
+    new_bodies = bodies[:position - 1] + [added_body] + bodies[position - 1:]
+    text = "".join(f"passage {i}:{b}" for i, b in enumerate(new_bodies, 1))
+    offsets = passage_offsets(text, marker_regex)
+    if len(offsets) != len(new_bodies):
+        raise ValueError(f"{base['answer_id']}: passage boundaries not recoverable")
+
+    answer = base["answer"]
+    if sha256_text(answer) != base["answer_sha256"]:
+        raise ValueError(f"{base['answer_id']}: base answer hash mismatch")
+    evidence = [{"evidence_id": base["evidence"][0]["evidence_id"], "text": text}]
+
+    out = dict(base)
+    out.update({
+        "condition": condition,
+        "evidence": evidence,
+        "evidence_sha256": sha256_json(evidence),
+        "pair_sha256": sha256_json({"answer": answer, "evidence": evidence}),
+        "base_pair_sha256": base["pair_sha256"],
+        "evidence_char_count": len(text),
+        "official_passage_offsets": offsets,
+        "human_label": None,
+        "annotation_status": "pending",
+        "perturbation": {
+            "added_text": added_body,
+            "removed_text": None,
+            "insert_position": position,
+            "source_of_added_text": source_of_added_text,
+            "target_claim": None,
+            "seed": seed,
+            "markers_renumbered": True,
+            "added_length_ratio": round(len(added_body) / len(base["evidence"][0]["text"]), 4),
+            **(extra or {}),
+        },
+    })
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# Review workbooks
+# --------------------------------------------------------------------------------------
+
+REVIEW_COLUMNS = [
+    ("review_id", 14), ("split", 7), ("question", 34), ("original_passages", 70),
+    ("candidate_passage", 60), ("relation", 20), ("reviewer", 12), ("notes", 30),
+]
+ADJUDICATION_COLUMNS = [
+    ("review_id", 14), ("question", 34), ("candidate_passage", 60),
+    ("human_relation", 18), ("judge_relation", 18), ("judge_rationale", 50),
+    ("adjudicated_relation", 20), ("adjudicator", 12), ("notes", 30),
+]
+
+
+def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[str, Any]],
+                   relations: Dict[str, str], label_column: str, title: str,
+                   instructions: List[str]) -> None:
+    """Review workbook: one data sheet with a drop-down on the label column, plus an
+    instructions sheet. Plain values only, so it opens in Excel, Numbers or Google Sheets."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "review"
+    ws.append([c for c, _ in columns])
+    for row in rows:
+        ws.append([row.get(c, "") for c, _ in columns])
+    for i, (_, width) in enumerate(columns, 1):
+        ws.column_dimensions[ws.cell(1, i).column_letter].width = width
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+        cell.fill = PatternFill("solid", fgColor="DDDDDD")
+    wrap = Alignment(wrap_text=True, vertical="top")
+    for r in ws.iter_rows(min_row=2):
+        for cell in r:
+            cell.alignment = wrap
+    ws.freeze_panes = "C2"
+    label_idx = [c for c, _ in columns].index(label_column) + 1
+    letter = ws.cell(1, label_idx).column_letter
+    dv = DataValidation(type="list", formula1='"' + ",".join(relations) + '"',
+                        allow_blank=True, showErrorMessage=True,
+                        errorTitle="Unknown label", error="Pick a label from the list.")
+    ws.add_data_validation(dv)
+    if rows:
+        dv.add(f"{letter}2:{letter}{len(rows) + 1}")
+    for r in range(2, len(rows) + 2):
+        ws.cell(r, label_idx).fill = PatternFill("solid", fgColor="FFF5CC")
+
+    info = wb.create_sheet("instructions")
+    info.column_dimensions["A"].width = 22
+    info.column_dimensions["B"].width = 110
+    info.append([title])
+    info["A1"].font = Font(bold=True, size=13)
+    for line in instructions:
+        info.append(["", line])
+    info.append([])
+    info.append(["label", "meaning"])
+    for name, meaning in relations.items():
+        info.append([name, meaning])
+    for r in info.iter_rows():
+        for cell in r:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    wb.save(path)
+
+
+def read_workbook(path: str) -> List[Dict[str, Any]]:
+    from openpyxl import load_workbook
+    ws = load_workbook(path, read_only=True, data_only=True)["review"]
+    rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        return []
+    header = [str(h) for h in rows[0]]
+    out = []
+    for r in rows[1:]:
+        if r is None or all(v in (None, "") for v in r):
+            continue
+        out.append({h: ("" if v is None else str(v).strip()) for h, v in zip(header, r)})
+    return out
+
+
+def round_paths(review_dir: str, prefix: str = "round_") -> List[Tuple[int, str]]:
+    found = []
+    for p in glob.glob(os.path.join(review_dir, f"{prefix}*.xlsx")):
+        m = re.search(rf"{prefix}(\d+)\.xlsx$", p)
+        if m and not os.path.basename(p).startswith("~$"):
+            found.append((int(m.group(1)), p))
+    return sorted(found)

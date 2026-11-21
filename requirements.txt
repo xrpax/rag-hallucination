@@ -2,3 +2,7 @@
 # Detector dependencies (torch, transformers, scikit-learn, ...) are deliberately NOT
 # pinned here yet — they belong to a later stage.
 PyYAML>=6.0.2
+# Stage 2 (irrelevant levels): review workbooks, and reading MS MARCO parquet shards.
+# The LLM judge talks to a local Ollama server over HTTP (standard library only).
+openpyxl>=3.1
+pyarrow>=15

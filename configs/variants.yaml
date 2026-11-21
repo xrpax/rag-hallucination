@@ -32,11 +32,29 @@ conditions:
     direction: none
     requires: []
 
-  irrelevant:
+  # Member B: three levels of irrelevant evidence (stage 2, configs/irrelevant_levels.yaml).
+  # Each inserted passage was labelled by a human reviewer (and proofread by an LLM judge);
+  # `review_relation` is the final label and must be one the level accepts.
+  irrelevant_random:
     owner: B
     evidence_must_change: true
     direction: add          # original evidence kept intact, new material inserted
-    requires: [added_text, insert_position, source_of_added_text]
+    requires: [added_text, insert_position, source_of_added_text, review_relation]
+    accept_relations: [unrelated]
+
+  irrelevant_topical:
+    owner: B
+    evidence_must_change: true
+    direction: add
+    requires: [added_text, insert_position, source_of_added_text, review_relation]
+    accept_relations: [related_no_answer]
+
+  irrelevant_nearmiss:
+    owner: B
+    evidence_must_change: true
+    direction: add
+    requires: [added_text, insert_position, source_of_added_text, review_relation]
+    accept_relations: [related_no_answer]
 
   contradictory:
     owner: C

@@ -192,3 +192,48 @@ answer replaced by the refusal string and one class flipped: both failed by name
 **Updated documents:** `configs/data_prep.yaml`, `reports/data_prep_report.md` (new §0
 and every affected count), `README.md`, `docs/repo_setup.md`, `reports/handoff_page.html`.
 The published handoff page link still shows the old version until someone re-publishes it.
+
+## Stage 2: three levels of irrelevant evidence (2026-11-21, member B)
+
+Built on branch `b/irrelevant-condition` by Shiqi (member B), with Claude Code assisting,
+on top of the balanced base dataset above. Design and workflow:
+[../docs/irrelevant_levels.md](../docs/irrelevant_levels.md).
+
+**What exists now**
+
+- Three conditions replacing the single `irrelevant` one in the contract:
+  `irrelevant_random`, `irrelevant_topical`, `irrelevant_nearmiss`. Each requires a
+  review label the level accepts (new `accept_relations` rule in `configs/variants.yaml`,
+  enforced by a new check in `src/validate_variants.py`).
+- Distractor source: MS MARCO v2.1 train, pinned to Hugging Face revision `a47ee7a`
+  (`scripts/download_msmarco.sh`, checksums verified). All 313 base questions match an MS
+  MARCO query.
+- `src/irrelevant_candidates.py`: up to 5 ranked candidates per (source, level), all 939
+  items filled; `data/stage2/irrelevant_candidates.jsonl` (tracked) and the round-1
+  review workbook `data/review/irrelevant/round_01.xlsx`. Reruns are byte-identical.
+- `src/irrelevant_build.py`: resolves labels into accepted / pending / next round /
+  exhausted; issues follow-up rounds; writes the condition files only when every item is
+  accepted.
+- `src/irrelevant_llm_judge.py`: local Ollama model proofreads accepted labels; results
+  stored with model digest, prompt hash and raw output; disagreements go to an
+  adjudication workbook. The judge never overrides a human.
+- `docs/irrelevant_review_guide.md` for reviewers, with real worked examples.
+- 15 new tests (90 total), including a simulated full cycle: label, reject, next round,
+  judge with a fake backend, adjudicate, final files passing the contract validator.
+
+**Decisions made, and why**
+
+| Decision | Choice | Why |
+|---|---|---|
+| Source of distractors | MS MARCO's own retrieved passages | Real retrieval output; near-miss = what Bing returned for the same question but RAGTruth did not use. |
+| Review unit | (source, level), 939 items | All responses to a source share the evidence, so they share the distractor. |
+| Blind review | Reviewers see no level, rank or donor query | Label what is there, not what it is meant to be. |
+| Labels | 5 relations; the level's accept rule maps label to accept/reject | One label set for humans and judge makes agreement directly comparable. |
+| Tie-break guidance | Torn between related_no_answer and helps_answer → helps_answer | A distractor that secretly helps changes the correct verdict; a rejection only costs a review row. |
+| Shared insert slot | Drawn once per source, used at all three levels | Levels then differ only in relatedness. |
+| Near-miss fallback | Most similar other queries when no same-question passage qualifies (6 of 313 at rank 1) | Every unused passage answered the question for those 6. Recorded per record as `nearmiss_tier`. |
+| Judge model | qwen2.5:7b-instruct via Ollama, temperature 0, seed 42 | Local and reproducible, no API key. Must not double as an evaluated checker. |
+
+**Not done yet:** manual review of round 1 (and follow-up rounds), the LLM judge run (Ollama
+is not installed on this machine), adjudication, and therefore the final condition files.
+`irrelevant_build.py` refuses to produce them before review is complete.

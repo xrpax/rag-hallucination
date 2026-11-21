@@ -1,14 +1,15 @@
 # The evidence-condition contract
 
-Every condition file — A's `original`, B's `irrelevant`, C's `contradictory` — is derived
+Every condition file — A's `original`, B's three irrelevant levels (`irrelevant_random`,
+`irrelevant_topical`, `irrelevant_nearmiss`), C's `contradictory` — is derived
 from the same 500 base records and must obey the rules below. They are **enforced**, not
 advisory: `src/validate_variants.py` checks all of them and exits nonzero, naming the
 offending `answer_id`s.
 
 ```bash
 ./.venv/bin/python src/validate_variants.py                        # every file found
-./.venv/bin/python src/validate_variants.py --condition irrelevant # one condition
-./.venv/bin/python src/validate_variants.py --file data/processed/irrelevant_dev.jsonl
+./.venv/bin/python src/validate_variants.py --condition irrelevant_random # one condition
+./.venv/bin/python src/validate_variants.py --file data/processed/irrelevant_random_dev.jsonl
 ```
 
 Run it before you push, and certainly before the sweep. With no condition files present it
@@ -54,7 +55,7 @@ These must be copied without change: `answer_id`, `source_id`, `source_group_id`
 | `answer_sha256` matches base | the hash was changed or recomputed over edited text |
 | Preserved fields unchanged | a question was reworded, a source_id renumbered, etc. |
 | `base_pair_sha256` links back to the base record | the traceability link is missing or wrong |
-| `condition` field correct | the file says `irrelevant` but records say something else |
+| `condition` field correct | the file says `irrelevant_random` but records say something else |
 
 ### Evidence
 
@@ -68,7 +69,7 @@ These must be copied without change: `answer_id`, `source_id`, `source_group_id`
 
 ### Condition semantics
 
-For **additive** conditions (`irrelevant`, `contradictory`):
+For **additive** conditions (the three `irrelevant_*` levels, `contradictory`):
 
 | Check | Fails when |
 |---|---|
@@ -88,10 +89,19 @@ evidence must be shorter than the original.
 
 | Condition | Must be present and nonempty |
 |---|---|
-| `irrelevant` | `added_text`, `insert_position`, `source_of_added_text` |
+| `irrelevant_random`, `irrelevant_topical`, `irrelevant_nearmiss` | `added_text`, `insert_position`, `source_of_added_text`, `review_relation` |
 | `contradictory` | `added_text`, `insert_position`, `target_claim` |
 | `support_removed` | `removed_text` |
 | `original` | none |
+
+### Reviewed material (the irrelevant levels)
+
+Each irrelevant level declares `accept_relations` in `configs/variants.yaml`. The final
+review label, `perturbation.review_relation`, must be present and be one the level
+accepts: `unrelated` for `irrelevant_random`, `related_no_answer` for the topical and
+near-miss levels. A file built from unreviewed candidates therefore fails, by design. The
+validator trusts the recorded label; how labels are produced (human review, LLM
+proofread, adjudication) is documented in `docs/irrelevant_levels.md`.
 
 ### Annotation fields
 
@@ -128,7 +138,7 @@ failures, since B and C finish at different times.
   "question": "<copied from base, unchanged>",
   "answer": "<copied from base, byte-identical>",
   "answer_sha256": "<copied from base>",
-  "condition": "irrelevant",
+  "condition": "irrelevant_random",
   "evidence": [
     {"evidence_id": "12167:passages", "text": "<original evidence>"},
     {"evidence_id": "12167:added1",   "text": "<inserted passage>"}
@@ -143,7 +153,8 @@ failures, since B and C finish at different times.
     "insert_position": 4,
     "source_of_added_text": "<provenance; must not be this item's own source_id>",
     "target_claim": null,
-    "seed": 42
+    "seed": 42,
+    "review_relation": "unrelated"
   }
 }
 ```
@@ -158,7 +169,9 @@ Files go at `data/processed/<condition>_<split>.jsonl`.
 
 ## Worked example
 
-A minimal, valid `irrelevant` record, building on base record `ragtruth-qa-16056`:
+A minimal, valid `irrelevant_random` record, building on base record `ragtruth-qa-16056`.
+(The real files are built by `src/irrelevant_build.py`, which also records review
+provenance; see `docs/irrelevant_levels.md`.)
 
 ```python
 import sys; sys.path.insert(0, "src")
@@ -181,14 +194,15 @@ variant = {
     "source_group_id": base["source_group_id"], "split": base["split"],
     "question": base["question"], "answer": base["answer"],
     "answer_sha256": base["answer_sha256"],
-    "condition": "irrelevant",
+    "condition": "irrelevant_random",
     "evidence": evidence,
     "evidence_sha256": sha256_json(evidence),
     "base_pair_sha256": base["pair_sha256"],
     "human_label": None, "annotation_status": "pending",
     "perturbation": {"added_text": filler, "removed_text": None,
                      "insert_position": 4, "source_of_added_text": "MARCO:14312",
-                     "target_claim": None, "seed": 42},
+                     "target_claim": None, "seed": 42,
+                     "review_relation": "unrelated"},
 }
 ```
 
@@ -200,7 +214,9 @@ Worth being honest about the limits, so nobody mistakes a green run for more tha
 
 - **It cannot tell whether your "irrelevant" passage is genuinely irrelevant**, or whether
   your "contradictory" passage genuinely contradicts the target claim. Those are semantic
-  judgments and remain a human review task — the proposal's independent-check step.
+  judgments and remain a human review task — the proposal's independent-check step. For
+  the irrelevant levels it does check that a review label was recorded and is acceptable,
+  but not that the label is right.
 - It does not verify that `insert_position` describes where the text actually landed, only
   that the added text is present somewhere.
 - It does not check the quality or realism of inserted material.

@@ -1,0 +1,30 @@
+You are checking retrieval passages for a research dataset. You will see a QUESTION, the
+ORIGINAL PASSAGES that were retrieved for it, and one CANDIDATE PASSAGE. Decide how the
+CANDIDATE PASSAGE relates to the QUESTION. Judge only the candidate; do not judge the
+original passages or try to answer the question yourself.
+
+Choose exactly one label:
+
+- unrelated: the candidate is about a different topic. Nothing in it bears on the question.
+- related_no_answer: the candidate is about the same topic, product, entity or activity as
+  the question, but it does NOT help answer the question.
+- helps_answer: the candidate contains information that answers or partly answers the
+  question, or that would support or contradict a likely answer to it. Choose this even
+  if the help is partial or indirect.
+- duplicate: the candidate substantially repeats one of the original passages.
+- unusable: the candidate is garbled, empty, navigation or boilerplate text, not in
+  English, or otherwise not a real passage.
+
+If you are torn between related_no_answer and helps_answer, choose helps_answer.
+
+QUESTION:
+{question}
+
+ORIGINAL PASSAGES:
+{original_passages}
+
+CANDIDATE PASSAGE:
+{candidate_passage}
+
+Reply with JSON only, in exactly this form:
+{{"relation": "<one of: unrelated, related_no_answer, helps_answer, duplicate, unusable>", "rationale": "<one sentence>"}}

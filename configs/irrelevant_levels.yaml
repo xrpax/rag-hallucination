@@ -1,0 +1,139 @@
+# Stage 2, member B — three levels of irrelevant evidence.
+#
+#   random   : a passage retrieved for an UNRELATED MS MARCO query
+#   topical  : a passage retrieved for a SIMILAR but different MS MARCO query
+#   nearmiss : a passage Bing retrieved for THIS question that RAGTruth did not use
+#
+# Every rule that decides which passage a record receives lives here. Pipeline:
+#   src/irrelevant_candidates.py  -> ranked candidates + round-1 review workbook
+#   (humans label the workbook)    -> docs/irrelevant_review_guide.md
+#   src/irrelevant_build.py       -> next review round, or the three condition files
+#   src/irrelevant_llm_judge.py   -> LLM proofread of the human labels; disagreements sheet
+#   src/irrelevant_build.py       -> final condition files with judge results
+#   src/validate_variants.py      -> contract check (configs/variants.yaml)
+#
+# Kept apart from configs/data_prep.yaml (frozen dataset selection) and
+# configs/variants.yaml (shared contract).
+
+seed: 42
+
+base:
+  dev: data/processed/base_dev.jsonl
+  test: data/processed/base_test.jsonl
+
+# Must match configs/data_prep.yaml -> evidence.passage_marker_regex.
+passage_marker_regex: '(?im)^passage\s*(\d+)\s*:'
+
+msmarco:
+  dataset: microsoft/ms_marco
+  config: v2.1
+  split: train
+  revision: a47ee7aae8d7d466ba15f9f0bfac3b3681087b3a
+  files_glob: data/raw/msmarco/train-*-of-00007.parquet
+  download: bash scripts/download_msmarco.sh
+  # All RAGTruth QA questions (not just the 500 selected) are excluded from the random
+  # and topical donor pools, so no passage from any RAGTruth source can be inserted
+  # into another record. Requires the RAGTruth raw corpus (scripts/download_ragtruth.sh).
+  ragtruth_source_info: data/raw/ragtruth/source_info.jsonl
+
+outputs:
+  candidates: data/stage2/irrelevant_candidates.jsonl
+  review_dir: data/review/irrelevant
+  judge_dir: data/review/irrelevant/judge
+  report: reports/irrelevant_levels_report.md
+  status: data/stage2/review_status.json      # written by irrelevant_build.py
+  condition_files:
+    random:   data/processed/irrelevant_random_{split}.jsonl
+    topical:  data/processed/irrelevant_topical_{split}.jsonl
+    nearmiss: data/processed/irrelevant_nearmiss_{split}.jsonl
+
+# ---- Shared across levels ---------------------------------------------------------------
+# One distractor per record. All responses to one source share the distractor, as they
+# share the original evidence; the review unit is therefore (source, level).
+n_added_passages: 1
+# Insert slot drawn once per source (uniform over the 4 slots) and SHARED by all three
+# levels, so the levels differ only in how related the inserted passage is.
+insert_position: uniform_shared_across_levels
+# "passage N:" markers are renumbered 1..4 so the numbering does not reveal the inserted
+# passage. Original passage text is untouched.
+renumber_markers: true
+# Candidates kept per (source, level), best first. Review starts with rank 1; a rejected
+# candidate is replaced by the next one in the following review round.
+n_candidates: 5
+
+# Content words: lowercase alphanumeric tokens of >= 3 chars, not in the stopword list
+# in src/irrelevant_candidates.py.
+# answer_coverage = share of an answer's content words found in the passage, maximised
+# over all answers that share the source. High coverage suggests the passage restates
+# an answer, so it is capped at every level.
+length_match: {min_factor: 0.8, max_factor: 1.5}   # x the source's mean passage length
+
+levels:
+  random:
+    description: passage retrieved for an unrelated MS MARCO query
+    donor_queries_sampled: 20000          # random non-RAGTruth queries forming the pool
+    max_question_overlap_words: 0         # no content word shared with the question
+    max_donor_query_overlap_words: 0      # nor between the two queries
+    max_answer_coverage: 0.10
+    rank_by: seeded_shuffle
+    accept_relations: [unrelated]
+
+  topical:
+    description: passage retrieved for a similar but different MS MARCO query
+    similar_queries: 200                  # top BM25 matches of the question over all queries
+    # Paraphrases of the same question would make "topical" a near-miss; drop donor
+    # queries whose content-word Jaccard with the question is at or above this.
+    max_donor_query_jaccard: 0.5
+    min_question_overlap_words: 1         # must share at least one topic word
+    max_answer_coverage: 0.20
+    max_candidates_per_donor_query: 1     # diversity among the ranked candidates
+    rank_by: donor_query_similarity
+    accept_relations: [related_no_answer]
+
+  nearmiss:
+    description: unused passage Bing retrieved for the same question
+    # A passage that near-duplicates one RAGTruth already used is not new material.
+    max_jaccard_with_original_passage: 0.5
+    max_answer_coverage: 0.25
+    # Only ~7 unused passages exist per question, so the length band is wider here.
+    length_match: {min_factor: 0.5, max_factor: 2.0}
+    rank_by: question_overlap_desc_then_answer_coverage_asc
+    # Some questions have no unused passage that fails to answer them (every passage
+    # Bing returned answers it). Then, and to top up to n_candidates, candidates come
+    # from the most similar OTHER queries, closest to the question first, never reusing
+    # a passage offered as a topical candidate. Recorded per candidate as
+    # perturbation.nearmiss_tier = same_query | similar_query_fallback.
+    fallback_to_similar_queries: true
+    accept_relations: [related_no_answer]
+
+# ---- Manual review ----------------------------------------------------------------------
+# Reviewers label each candidate with ONE relation to the question. They do not see the
+# level, the rank or the donor query (blind review); the builder maps the label to
+# accept/reject using levels.<level>.accept_relations. Definitions and examples:
+# docs/irrelevant_review_guide.md
+relations:
+  unrelated: "Different topic. Nothing in it bears on the question."
+  related_no_answer: "Same topic or entity area, but it does not help answer the question."
+  helps_answer: "Contains information that answers or partly answers the question, or that supports or contradicts a likely answer."
+  duplicate: "Substantially repeats one of the original passages."
+  unusable: "Garbled, empty, navigation or boilerplate text, non-English, or otherwise not a real passage."
+review_rows_seed_order: true    # rows ordered by question, then a seeded shuffle within it
+
+# ---- LLM judge (proofread of the human labels) ------------------------------------------
+# Runs AFTER manual review, on every accepted candidate, and labels it with the same
+# relation set. Agreement confirms the human label; disagreement goes to an
+# adjudication sheet for a human decision. The judge never overrides a human by itself.
+#
+# Reproducibility: local model through Ollama, temperature 0, fixed seed, JSON output,
+# fixed prompt file, and the model digest recorded in every output. Raw responses are
+# stored, so labels can be re-parsed without re-running the model.
+#
+# The judge model must NOT be one of the hallucination checkers evaluated later, or the
+# screening would bias that checker's results.
+llm_judge:
+  backend: ollama
+  host: http://localhost:11434
+  model: qwen2.5:7b-instruct
+  options: {temperature: 0, seed: 42, num_ctx: 4096}
+  prompt_file: configs/prompts/irrelevant_judge.txt
+  timeout_seconds: 120

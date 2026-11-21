@@ -22,3 +22,9 @@ __pycache__/
 # Note: data/processed/ and data/review/ ARE tracked (~3 MB). The point of the repo is
 # that teammates and graders can see the exact dataset under review.
 # reports/handoff_page.html is tracked: it was authored for this repo, not a prior doc.
+
+# ---- Stage 2 ----
+# Draft condition files built from unreviewed candidates, for pipeline testing only.
+data/stage2/draft/
+# Excel lock files while a review workbook is open
+~$*.xlsx

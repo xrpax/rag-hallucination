@@ -138,6 +138,7 @@ def validate_one(
     added_not_present: List[str] = []
     removed_still_present: List[str] = []
     self_sourced: List[str] = []
+    bad_review: List[str] = []
     bad_annotation: List[str] = []
     wrong_split: List[str] = []
     ratios: List[float] = []
@@ -205,6 +206,11 @@ def validate_one(
             value = meta.get(field)
             if value is None or (isinstance(value, str) and not value.strip()):
                 missing_meta.append(f"{aid}.{field}")
+        # conditions built from reviewed material: the final review label must be one the
+        # condition accepts (e.g. a "random" passage must have been judged unrelated)
+        if spec.get("accept_relations") and meta.get("review_relation") is not None \
+                and meta["review_relation"] not in spec["accept_relations"]:
+            bad_review.append(f"{aid}.review_relation={meta['review_relation']!r}")
 
         if spec["direction"] == "add":
             # original content must survive intact, passage by passage, so that inserting
@@ -267,6 +273,11 @@ def validate_one(
         rep.check(not missing_meta,
                   f"perturbation metadata present ({', '.join(spec['requires'])})",
                   ids=missing_meta)
+
+    if spec.get("accept_relations"):
+        rep.check(not bad_review,
+                  f"review label is one the condition accepts ({', '.join(spec['accept_relations'])})",
+                  ids=bad_review)
 
     if spec["direction"] == "add":
         rep.check(not lost_original,
