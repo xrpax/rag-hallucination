@@ -21,10 +21,16 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from common import (  # noqa: E402
-    build_record, canonical_json, natural_sort_key, passage_offsets,
+    build_record, canonical_json, is_pure_refusal, natural_sort_key, passage_offsets,
     render_evidence_for_review, sha256_json, sha256_text, source_group_id,
 )
-from prepare_base_data import build_pools, sample_pool, to_original_condition  # noqa: E402
+from prepare_base_data import (  # noqa: E402
+    build_pools, official_class, sample_pool, sample_stratified, to_original_condition,
+)
+
+REFUSALS = ["Unable to answer based on given passages.",
+            "I am unable to answer the question based on the given passages."]
+SPAN = [{"start": 0, "end": 3, "text": "ans", "label_type": "Evident Conflict"}]
 
 MARKER = r'(?im)^passage\s*(\d+)\s*:'
 
@@ -131,6 +137,70 @@ class TestEligibility(unittest.TestCase):
                                                        "label_type": "Evident Conflict"}])]
         pools, _, _ = build_pools(BASE_CFG, responses, sources)
         self.assertEqual(len(pools["dev"]), 2)
+
+
+class TestPureRefusals(unittest.TestCase):
+    CFG = dict(BASE_CFG, eligibility=dict(BASE_CFG["eligibility"],
+                                          exclude_pure_refusals=True,
+                                          pure_refusal_texts=REFUSALS))
+
+    def test_exact_refusal_is_pure(self):
+        self.assertTrue(is_pure_refusal("Unable to answer based on given passages.", REFUSALS))
+
+    def test_case_whitespace_and_final_period_ignored(self):
+        self.assertTrue(is_pure_refusal("  unable to answer  based on\ngiven passages  ",
+                                        REFUSALS))
+
+    def test_refusal_with_explanation_is_not_pure(self):
+        """Refuse-and-explain answers make claims about the evidence; they must stay."""
+        self.assertFalse(is_pure_refusal(
+            "The passages do not mention X. Unable to answer based on given passages.",
+            REFUSALS))
+
+    def test_pure_refusals_excluded_and_counted(self):
+        sources = [make_source("1"), make_source("2"), make_source("3")]
+        responses = [make_response("11", "1", response=REFUSALS[0]),
+                     make_response("22", "2", response=REFUSALS[1]),
+                     make_response("33", "3", response="Paris. " + REFUSALS[0])]
+        pools, _, stats = build_pools(self.CFG, responses, sources)
+        self.assertEqual(stats["exclusions"].get("pure_refusal"), 2)
+        self.assertEqual([r["id"] for r in pools["dev"]], ["33"])
+
+    def test_rule_off_keeps_refusals(self):
+        sources = [make_source("1")]
+        responses = [make_response("11", "1", response=REFUSALS[0])]
+        pools, _, _ = build_pools(BASE_CFG, responses, sources)
+        self.assertEqual(len(pools["dev"]), 1)
+
+
+class TestStratifiedSelection(unittest.TestCase):
+    def setUp(self):
+        self.pool = [make_response(str(1000 + i), str(i % 40),
+                                   labels=SPAN if i % 4 == 0 else [])
+                     for i in range(400)]  # 100 hallucinated, 300 clean
+
+    def test_exact_per_class_counts(self):
+        sel = sample_stratified(self.pool, {"hallucinated": 30, "clean": 30}, 42)
+        self.assertEqual(len(sel), 60)
+        self.assertEqual(sum(official_class(r) == "hallucinated" for r in sel), 30)
+        self.assertEqual(len({r["id"] for r in sel}), 60)
+
+    def test_deterministic_and_order_independent(self):
+        shuffled = list(self.pool)
+        random.Random(7).shuffle(shuffled)
+        want = {"hallucinated": 30, "clean": 30}
+        a = sample_stratified(self.pool, want, 42)
+        b = sample_stratified(shuffled, want, 42)
+        self.assertEqual([r["id"] for r in a], [r["id"] for r in b])
+
+    def test_different_seed_changes_selection(self):
+        want = {"hallucinated": 30, "clean": 30}
+        self.assertNotEqual({r["id"] for r in sample_stratified(self.pool, want, 42)},
+                            {r["id"] for r in sample_stratified(self.pool, want, 43)})
+
+    def test_shortfall_raises_instead_of_shrinking(self):
+        with self.assertRaises(ValueError):
+            sample_stratified(self.pool, {"hallucinated": 101, "clean": 10}, 42)
 
 
 class TestDeterministicSelection(unittest.TestCase):
@@ -292,6 +362,15 @@ class TestProducedOutputs(unittest.TestCase):
     def test_counts(self):
         self.assertEqual(len(self.dev), 200)
         self.assertEqual(len(self.test), 300)
+
+    def test_classes_balanced(self):
+        for rows, half in ((self.dev, 100), (self.test, 150)):
+            self.assertEqual(sum(r["official_has_hallucination"] for r in rows), half)
+            self.assertEqual(sum(not r["official_has_hallucination"] for r in rows), half)
+
+    def test_no_pure_refusals(self):
+        self.assertFalse([r["answer_id"] for r in self.dev + self.test
+                          if is_pure_refusal(r["answer"], REFUSALS)])
 
     def test_source_isolation_across_splits(self):
         self.assertEqual({r["source_group_id"] for r in self.dev} &

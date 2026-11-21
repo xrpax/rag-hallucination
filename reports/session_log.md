@@ -155,3 +155,40 @@ RAGTruth only, and no granularity thesis. I built stage 1 against the **submitte
 proposal**, since that is what was graded and what the TA feedback addresses. The HTML
 documents' repository layout and verification checklist are still useful; their experiment
 design is stale and will mislead B and C if they read it as current.
+
+## Revision: balanced classes and pure refusals excluded (2026-11-21, member B)
+
+Made on branch `b/irrelevant-condition` by Shiqi (member B), with Claude Code assisting.
+It changes the frozen selection config, so it is a **proposal for team sign-off**, not
+yet the shared dataset. Nothing reaches `main` until the team agrees.
+
+**What changed, and why**
+
+| Change | Detail | Why |
+|---|---|---|
+| Pure refusals excluded | New eligibility rule `exclude_pure_refusals` with an explicit list of refusal texts. 236 QA responses excluded (210 from the dev pool, 26 from the test pool). | Resolves open decision 1 above: an answer that is only a refusal makes no claim, so no evidence perturbation can change whether it is supported. Decided before any detector was run. |
+| Refuse-and-explain answers kept | Only whole-answer matches count as pure. 63 selected records contain the refusal string inside a longer answer; 37 of them are officially hallucinated. | They make checkable claims about the evidence. |
+| Stratified sampling | `targets.per_class`: dev 100 hallucinated + 100 clean, test 150 + 150. New `sample_stratified()`; one `random.Random(42)` per split, hallucinated stratum drawn first. | Uniform sampling gave only 58 hallucinated test records, too few to measure miss rates under perturbation. |
+| Validator | 3 new checks: exact class balance per split, no pure refusals. 52 checks total (44 without the raw corpus). | So the new rules are enforced, not just documented. |
+| Tests | 11 new tests (refusal matching and exclusion, stratified counts, determinism, order independence, shortfall raises, balance in the real outputs). 75 total. | |
+
+**Verified:** inspect-only feasibility first (test hallucinated stratum: 160 eligible for
+150 needed — the binding constraint); full prepare; a second prepare reproduced all five
+output files byte-identically; 52/52 base checks; 28/28 variant checks on the original
+condition; 75/75 tests. The two new checks were tested against a scratch copy with one
+answer replaced by the refusal string and one class flipped: both failed by name, exit 1.
+
+**Consequences the team should know**
+
+- All 500 records were re-drawn; every digest changed. Any condition file built on the
+  previous version must be rebuilt. (None had been committed.)
+- Prevalence is 50% by design. Use AUROC, balanced accuracy and per-class rates; state
+  the prevalence or reweight for precision, F1 and accuracy. Pick thresholds on dev with
+  a prevalence-insensitive criterion.
+- The generating-model mix is no longer near-even (llama-2-7b-chat largest), because
+  hallucination rates differ by model.
+- Test now has 133 sources (was 140); the hallucinated stratum is 150 of 160 available.
+
+**Updated documents:** `configs/data_prep.yaml`, `reports/data_prep_report.md` (new §0
+and every affected count), `README.md`, `docs/repo_setup.md`, `reports/handoff_page.html`.
+The published handoff page link still shows the old version until someone re-publishes it.

@@ -234,15 +234,16 @@ footer{
   <div class="header-inner">
     <p class="eyebrow">CMSC 35200 · Stage 1 · Member A</p>
     <h1>The shared base dataset is ready</h1>
-    <p class="standfirst">500 RAGTruth QA responses — answers and retrieved evidence, stored byte-identical to the official corpus — for B and C to build the irrelevant and contradictory evidence conditions on.</p>
+    <p class="standfirst">500 RAGTruth QA responses — answers and retrieved evidence, stored byte-identical to the official corpus — for B and C to build the irrelevant and contradictory evidence conditions on. <strong>Revised 2026-11-21:</strong> balanced on the official hallucination label (dev 100/100, test 150/150), pure refusals excluded. Pending team sign-off.</p>
     <div class="chips">
-      <span class="chip ok">49/49 checks passed</span>
-      <span class="chip ok">37/37 tests passed</span>
+      <span class="chip ok">52/52 checks passed</span>
+      <span class="chip ok">75/75 tests passed</span>
+      <span class="chip ok">50/50 class balance</span>
       <span class="chip ok">rebuild reproduces digests</span>
       <span class="chip">RAGTruth @ c103204b</span>
       <span class="chip">seed 42</span>
       <span class="chip ok">contract enforced</span>
-      <span class="chip todo">2 decisions open</span>
+      <span class="chip todo">1 decision open</span>
     </div>
   </div>
 </header>
@@ -250,11 +251,11 @@ footer{
 <div class="wrap">
 
   <div class="stats">
-    <div class="stat"><div class="n">200</div><div class="l">dev responses<br>170 unique sources</div></div>
-    <div class="stat"><div class="n">300</div><div class="l">test responses<br>140 unique sources</div></div>
+    <div class="stat"><div class="n">200</div><div class="l">dev responses<br>180 unique sources · 100 hallucinated</div></div>
+    <div class="stat"><div class="n">300</div><div class="l">test responses<br>133 unique sources · 150 hallucinated</div></div>
     <div class="stat"><div class="n good">0</div><div class="l">sources shared<br>between splits</div></div>
     <div class="stat"><div class="n good">0</div><div class="l">text modifications<br>to answers or evidence</div></div>
-    <div class="stat"><div class="n">5,934</div><div class="l">QA responses<br>eligible pool: 5,934</div></div>
+    <div class="stat"><div class="n">5,698</div><div class="l">eligible QA responses<br>236 pure refusals excluded</div></div>
   </div>
 
   <!-- ============================================================ -->
@@ -370,8 +371,9 @@ footer{
           <tr><td>Excluded — empty question</td><td class="n zero">0</td></tr>
           <tr><td>Excluded — unresolvable source link</td><td class="n zero">0</td></tr>
           <tr><td>Excluded — source content straddling train and test</td><td class="n zero">0</td></tr>
-          <tr class="total"><td>Eligible — dev pool (official train)</td><td class="n">5,034</td></tr>
-          <tr class="total"><td>Eligible — test pool (official test)</td><td class="n">900</td></tr>
+          <tr><td>Excluded — pure refusal (answer is only "Unable to answer based on given passages.")</td><td class="n">236</td></tr>
+          <tr class="total"><td>Eligible — dev pool (official train): 1,564 hallucinated / 3,260 clean</td><td class="n">4,824</td></tr>
+          <tr class="total"><td>Eligible — test pool (official test): 160 hallucinated / 714 clean</td><td class="n">874</td></tr>
         </tbody>
       </table>
     </div>
@@ -379,17 +381,17 @@ footer{
     <div class="two">
       <div>
         <h3 style="margin-top:0">Rules applied</h3>
-        <div class="col"><p style="font-size:15px">QA task type · nonempty answer · nonempty evidence · nonempty question · resolvable source link · known official split · source content group not straddling splits.</p></div>
+        <div class="col"><p style="font-size:15px">QA task type · nonempty answer · nonempty evidence · nonempty question · resolvable source link · known official split · source content group not straddling splits · <strong>not a pure refusal</strong> (refusals that also explain are kept — they make checkable claims).</p></div>
       </div>
       <div>
         <h3 style="margin-top:0">Rules deliberately <em>not</em> applied</h3>
-        <div class="col"><p style="font-size:15px">No answer-length cutoff. No filtering on response <span class="mono">quality</span>. No filtering on hallucination status, ease of perturbation, or any detector score. Lengths are recorded, not filtered — zero selected records even hit the flag thresholds.</p></div>
+        <div class="col"><p style="font-size:15px">No answer-length cutoff. No filtering on response <span class="mono">quality</span>. Hallucination status is used for stratification, not exclusion. No filtering on ease of perturbation or any detector score. Lengths are recorded, not filtered — zero selected records even hit the flag thresholds.</p></div>
       </div>
     </div>
 
     <h3>Sampling</h3>
     <div class="col">
-      <p>Uniform without replacement, seed 42, independently per pool. Candidates are sorted by <span class="mono">(source_id, official_response_id)</span> with numeric IDs compared numerically <em>before</em> sampling, so the result never depends on the order records appear in the raw files — a test shuffles the input and asserts the selection is unchanged. No per-model quota, no per-source quota, no class rebalancing, and no re-drawing in search of a nicer balance.</p>
+      <p><strong>Stratified on the official hallucination label</strong> (revised 2026-11-21): within each split, a uniform sample without replacement is drawn separately from the hallucinated and clean strata — dev 100 + 100, test 150 + 150 — with one seed-42 generator per split. Candidates are sorted by <span class="mono">(source_id, official_response_id)</span> with numeric IDs compared numerically <em>before</em> sampling, so the result never depends on the order records appear in the raw files — a test shuffles the input and asserts the selection is unchanged. No per-model or per-source quota and no re-drawing. Because hallucination rates differ by model, the model mix is now uneven (llama-2-7b-chat is the largest group). Prevalence is 50% by design: use AUROC, balanced accuracy and per-class rates, and state the prevalence (or reweight) for precision, F1 or accuracy.</p>
     </div>
 
     <div class="note">Because sampling is uniform over responses and each source has six, a source can contribute several responses: dev reaches 3 at most, test reaches 5 (the official QA test split has only 150 sources). Observations are therefore <strong>clustered by source</strong> — which is exactly why the analysis plan calls for bootstrap resampling grouped by <span class="mono">source_id</span>. Per-item intervals computed as if observations were independent would be too narrow.</div>
@@ -405,22 +407,22 @@ footer{
       <table>
         <thead><tr><th>Pool</th><th class="n">Hallucinated before</th><th class="n">Rate</th><th class="n">Hallucinated after</th><th class="n">Rate</th></tr></thead>
         <tbody>
-          <tr><td>dev (official train)</td><td class="n">1,564 / 5,034</td><td class="n">31.1%</td><td class="n">57 / 200</td><td class="n">28.5%</td></tr>
-          <tr><td>test (official test)</td><td class="n">160 / 900</td><td class="n">17.8%</td><td class="n">58 / 300</td><td class="n">19.3%</td></tr>
+          <tr><td>dev (official train)</td><td class="n">1,564 / 4,824</td><td class="n">32.4%</td><td class="n">100 / 200</td><td class="n">50%</td></tr>
+          <tr><td>test (official test)</td><td class="n">160 / 874</td><td class="n">18.3%</td><td class="n">150 / 300</td><td class="n">50%</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="col"><p>Both selected rates sit close to their pool rates, as uniform sampling predicts, and <strong>neither split is single-class</strong>. Official span types across the 500: Evident Baseless Info 105, Subtle Baseless Info 66, Evident Conflict 23, Subtle Conflict 3.</p></div>
+    <div class="col"><p>Selected rates are 50% by construction. The test hallucinated stratum is nearly exhausted (150 of 160 used). Official span types across the 500: Evident Baseless Info 246, Subtle Baseless Info 100, Evident Conflict 48, Subtle Conflict 6.</p></div>
 
     <h3>Length, in characters</h3>
     <div class="scroll" style="margin-bottom:26px">
       <table>
         <thead><tr><th>Split</th><th>Field</th><th class="n">min</th><th class="n">p50</th><th class="n">p90</th><th class="n">p99</th><th class="n">max</th><th class="n">mean</th></tr></thead>
         <tbody>
-          <tr><td>dev</td><td>answer</td><td class="n">41</td><td class="n">665</td><td class="n">1,166</td><td class="n">1,585</td><td class="n">1,639</td><td class="n">711.6</td></tr>
-          <tr><td>dev</td><td>evidence</td><td class="n">527</td><td class="n">1,422</td><td class="n">1,967</td><td class="n">2,205</td><td class="n">2,462</td><td class="n">1,375.4</td></tr>
-          <tr><td>test</td><td>answer</td><td class="n">41</td><td class="n">647</td><td class="n">1,093</td><td class="n">1,710</td><td class="n">1,920</td><td class="n">663.5</td></tr>
-          <tr><td>test</td><td>evidence</td><td class="n">739</td><td class="n">1,243</td><td class="n">1,935</td><td class="n">2,347</td><td class="n">2,405</td><td class="n">1,351.3</td></tr>
+          <tr><td>dev</td><td>answer</td><td class="n">55</td><td class="n">765</td><td class="n">1,191</td><td class="n">1,622</td><td class="n">1,748</td><td class="n">779.9</td></tr>
+          <tr><td>dev</td><td>evidence</td><td class="n">527</td><td class="n">1,279</td><td class="n">1,873</td><td class="n">2,395</td><td class="n">2,492</td><td class="n">1,335.1</td></tr>
+          <tr><td>test</td><td>answer</td><td class="n">118</td><td class="n">699</td><td class="n">1,200</td><td class="n">1,879</td><td class="n">1,920</td><td class="n">753.0</td></tr>
+          <tr><td>test</td><td>evidence</td><td class="n">739</td><td class="n">1,321</td><td class="n">1,935</td><td class="n">2,405</td><td class="n">2,405</td><td class="n">1,374.7</td></tr>
         </tbody>
       </table>
     </div>
@@ -445,13 +447,14 @@ footer{
 
   <!-- ============================================================ -->
   <section id="decisions">
-    <h2><span class="num">05</span> Two decisions before the sweep</h2>
+    <h2><span class="num">05</span> Decisions before the sweep</h2>
     <p class="sub">Both affect results. Neither could be settled without the team, and both are cheap to act on now and expensive to revisit later.</p>
 
     <div class="decisions">
       <div class="decision">
-        <h3><span class="tag">Decision 1</span> Refusal answers — 13.6% of the dataset</h3>
-        <p>17 selected records are the exact refusal <span class="mono">"Unable to answer based on given passages."</span>, and 51 more contain that string inside a longer answer — <strong>68 of 500 records</strong>.</p>
+        <h3><span class="tag">Decision 1 · resolved 2026-11-21</span> Refusal answers</h3>
+        <p><strong>Resolved, pending team sign-off:</strong> pure refusals are now excluded as a pre-registered eligibility rule (236 in the QA corpus). 63 selected records that refuse <em>and explain</em> are kept. The original analysis follows.</p>
+        <p>In the previous version, 17 selected records were the exact refusal <span class="mono">"Unable to answer based on given passages."</span>, and 51 more contained that string inside a longer answer — <strong>68 of 500 records</strong>.</p>
         <p>This matters for our design specifically. We hold the answer fixed and perturb the evidence, but for a refusal the conditions don't mean what they mean elsewhere: removing support from an answer that asserts nothing is close to a no-op, and contradictory evidence has no claim to contradict. These items may dilute the measured effect in both H1 and H2.</p>
         <p>I kept them, because excluding them is a selection rule the team hasn't agreed to and would mean filtering on anticipated experimental behaviour — exactly what the stage-1 brief rules out.</p>
         <p><span class="rec">→ Recommended:</span> keep them and pre-register refusal vs non-refusal as a planned subgroup. Costs nothing now, and the split can be fixed before any test scores are seen. The alternative — pre-registering their exclusion — is one config change and one command.</p>
@@ -464,12 +467,12 @@ footer{
           <table>
             <thead><tr><th>Pairing</th><th class="n">Over ~512 tokens</th></tr></thead>
             <tbody>
-              <tr><td>whole answer + <strong>whole</strong> evidence</td><td class="n">dev 104/200 (52%) · test 133/300 (44%)</td></tr>
-              <tr><td>whole answer + <strong>one</strong> official passage</td><td class="n">dev 15/600 (2%) · test 20/900 (2%)</td></tr>
+              <tr><td>whole answer + <strong>whole</strong> evidence</td><td class="n">dev 104/200 (52%) · test 162/300 (54%)</td></tr>
+              <tr><td>whole answer + <strong>one</strong> official passage</td><td class="n">dev 11/600 (2%) · test 32/900 (4%)</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Feeding the whole evidence string to DeBERTa-v3 as a single premise would hit the limit on <strong>roughly half of all records</strong>; chunking by official passage boundaries drops that to about 2%. Longest selected pair: 3,937 characters.</p>
+        <p>Feeding the whole evidence string to DeBERTa-v3 as a single premise would hit the limit on <strong>roughly half of all records</strong>; chunking by official passage boundaries drops that to 2–4%. Longest selected pair: 3,977 characters.</p>
         <p>This bears directly on the proposal's framing — whatever "passage-level" means operationally, it can't mean the entire evidence string in one forward pass without truncating half the data, and the proposal commits to no silent truncation. The character proxy is approximate; confirm with the real tokenizer before fixing the detector design.</p>
       </div>
     </div>
@@ -480,12 +483,12 @@ footer{
     <h2><span class="num">06</span> Why you can trust the files</h2>
 
     <div class="verdict">
-      <span class="big">49 / 49</span>
+      <span class="big">52 / 52</span>
       <span class="t">Every check passes. The validator re-reads the written files <em>and</em> the official raw corpus, confirming stored text is byte-identical to the original fields — it doesn't trust the preparation script's in-memory state.</span>
     </div>
 
     <div class="col">
-      <p>Covered: exact counts and one original-condition record per base record; <span class="mono">answer_id</span> uniqueness; no official response selected twice; no source, source group, evidence string or answer–evidence pair shared across splits; field presence and types; split policy in both directions; answer, evidence, question, model and official annotations byte-identical to raw; all three hashes and both character counts recomputing; passage offsets aligning with stored text; the answer never being its own evidence; original-condition content matching base content with evidence unshuffled and annotation fields empty; the review CSV's columns, blank annotation cells, and absence of leaked official labels; and the manifest matching what was written.</p>
+      <p>Covered: exact counts and one original-condition record per base record; exact 50/50 class balance and no pure refusals; <span class="mono">answer_id</span> uniqueness; no official response selected twice; no source, source group, evidence string or answer–evidence pair shared across splits; field presence and types; split policy in both directions; answer, evidence, question, model and official annotations byte-identical to raw; all three hashes and both character counts recomputing; passage offsets aligning with stored text; the answer never being its own evidence; original-condition content matching base content with evidence unshuffled and annotation fields empty; the review CSV's columns, blank annotation cells, and absence of leaked official labels; and the manifest matching what was written.</p>
       <p><strong>The validator was itself tested.</strong> I ran it against four deliberately corrupted copies — an edited answer, injected cross-split leakage, a pre-filled annotation cell, a dropped record. Each was caught, named by ID, and exited nonzero. Those tests were done on throwaway copies; the real dataset was never touched.</p>
       <p><strong>Reproducibility was verified end to end</strong> by deleting every generated file and rebuilding from scratch. All five output digests came back identical.</p>
     </div>
@@ -502,13 +505,13 @@ footer{
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>Output (seed 42)</th><th>SHA-256</th></tr></thead>
+        <thead><tr><th>Output (seed 42, 2026-11-21 revision)</th><th>SHA-256</th></tr></thead>
         <tbody>
-          <tr><td class="mono">base_dev.jsonl</td><td class="hash">2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749</td></tr>
-          <tr><td class="mono">base_test.jsonl</td><td class="hash">4a7feb6b4f1d15b2063946789a85a02badf55c03b994da040a40622e5aafda99</td></tr>
-          <tr><td class="mono">original_dev.jsonl</td><td class="hash">e25d9fb4f293fcad2a458760c73e821c14381c68c564ffb2dbf6de07e48de76f</td></tr>
-          <tr><td class="mono">original_test.jsonl</td><td class="hash">e92f5048e7bf014c989c392ae4f23fb64244e8ed99fca2675bb8eb68c2aadffc</td></tr>
-          <tr><td class="mono">original_annotation.csv</td><td class="hash">2ca09fb6225c85d2962ad2241169b418d8b5aad83052a4d616371d554c568c02</td></tr>
+          <tr><td class="mono">base_dev.jsonl</td><td class="hash">8c4be27eb124ed0572161ca42e0b019e5de8fca726ae872032c1918f1b59c36f</td></tr>
+          <tr><td class="mono">base_test.jsonl</td><td class="hash">0294a298b63e60b308c7a8fbaf86ad7f27d479b6f5e3e73deb071fc8d90b4586</td></tr>
+          <tr><td class="mono">original_dev.jsonl</td><td class="hash">ad339da0152846ab2c5fd4914762968303f0ffb46c770e69b35e67e42591149b</td></tr>
+          <tr><td class="mono">original_test.jsonl</td><td class="hash">09b057a46c88672cdcc1bd912fcfb3e8d8829036dbcbe749a1f80526c01e095d</td></tr>
+          <tr><td class="mono">original_annotation.csv</td><td class="hash">67e5251f065f1b97d543d6a317cf382719fae17319d0822861a65769cb10ae31</td></tr>
         </tbody>
       </table>
     </div>

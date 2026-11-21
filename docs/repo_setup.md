@@ -54,7 +54,7 @@ bash scripts/download_ragtruth.sh          # only needed for full validation / r
 ./.venv/bin/python src/validate_base_data.py --config configs/data_prep.yaml
 ```
 
-Expected: **49/49 checks pass** with the raw corpus present, **41/41** without it (the
+Expected: **52/52 checks pass** with the raw corpus present, **44/44** without it (the
 eight checks that compare stored text against the original fields are skipped, and the run
 says so).
 
@@ -63,7 +63,7 @@ To regenerate the dataset itself and confirm it is byte-identical:
 ```bash
 ./.venv/bin/python src/prepare_base_data.py --config configs/data_prep.yaml
 shasum -a 256 data/processed/base_dev.jsonl
-# expect 2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749
+# expect 8c4be27eb124ed0572161ca42e0b019e5de8fca726ae872032c1918f1b59c36f  (2026-11-21 balanced revision)
 ```
 
 The five expected digests are in `reports/data_prep_report.md` §10.

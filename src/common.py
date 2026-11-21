@@ -197,6 +197,22 @@ def build_record(
     return record
 
 
+def normalize_refusal_text(text: str) -> str:
+    """Comparison form for refusal detection: lowercase, collapsed whitespace, no trailing
+    sentence punctuation. Used only to decide eligibility; stored text is never altered."""
+    return re.sub(r"\s+", " ", str(text)).strip().lower().rstrip(".!").strip()
+
+
+def is_pure_refusal(answer: str, refusal_texts: List[str]) -> bool:
+    """True if the answer consists of nothing but a refusal (no claim of any kind).
+
+    Answers that refuse AND explain ("The passages do not mention X. Unable to answer...")
+    are deliberately NOT pure refusals: they make checkable claims about the evidence.
+    """
+    targets = {normalize_refusal_text(t) for t in refusal_texts}
+    return normalize_refusal_text(answer) in targets
+
+
 def _count_label_types(labels: List[Dict[str, Any]]) -> Dict[str, int]:
     counts: Dict[str, int] = {}
     for lb in labels:

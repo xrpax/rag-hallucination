@@ -2,11 +2,42 @@
 
 **Project:** Evaluating Hallucination Detectors under Controlled Changes to Retrieved Evidence
 **Stage:** 1 — shared base dataset (member A)
-**Prepared:** 2026-11-19 · seed 42 · all 49 validation checks passed
+**Prepared:** 2026-11-19 · seed 42 · **revised 2026-11-21** (balanced classes, pure
+refusals excluded — see §0) · all 52 validation checks passed
 
 This report covers only the shared base dataset. No evidence perturbations were generated,
 no detectors were run, no thresholds were tuned, and no human grounding labels were
 assigned.
+
+---
+
+## 0. Revision of 2026-11-21 — balanced classes, pure refusals excluded
+
+Proposed by member B (Shiqi) on branch `b/irrelevant-condition`; needs team sign-off
+before merging, because it changes the shared dataset every condition is built from.
+Two rules were added to `configs/data_prep.yaml`; everything else is unchanged.
+
+1. **Pure refusals excluded.** An answer that is nothing but a refusal ("Unable to answer
+   based on given passages.") makes no claim, so no evidence perturbation can change
+   whether it is supported; such items only dilute the measured effect (former §8.1).
+   236 QA responses are excluded this way. Answers that refuse *and explain* stay — they
+   make checkable claims about the evidence, and some are officially hallucinated.
+2. **Stratified sampling on the official hallucination indicator.** dev 100 hallucinated
+   + 100 clean, test 150 + 150. Under uniform sampling only 58 test records were
+   hallucinated, too few to measure detector miss rates under perturbation with useful
+   precision.
+
+Consequences, all of which are reflected in the sections below:
+
+- **All 500 records were re-drawn.** Every file digest changed (§10). Any condition file
+  built on the previous version must be rebuilt.
+- **Prevalence is now 50%, not the natural ~20–30%.** AUROC, balanced accuracy and
+  per-class flip rates are unaffected. Precision, F1 and plain accuracy are not
+  comparable to real-world rates unless reweighted; report them with that caveat.
+- **The test hallucinated stratum is nearly exhausted:** 150 of the 160 eligible
+  hallucinated test responses are used. This is the hard ceiling on test-set balance.
+- **Generating models are no longer near-even**, because hallucination rates differ by
+  model (llama-2-7b-chat hallucinates most and is now the largest group). See §4.
 
 ---
 
@@ -15,14 +46,14 @@ assigned.
 | | dev | test |
 |---|---|---|
 | Responses selected | **200** | **300** |
-| Unique sources | 170 | 140 |
-| Unique source content groups | 170 | 140 |
+| Unique sources | 180 | 133 |
+| Unique source content groups | 180 | 133 |
 | Official split of origin | `train` | `test` |
-| Officially annotated as hallucinated | 57 (28.5%) | 58 (19.3%) |
-| Officially annotated as clean | 143 (71.5%) | 242 (80.7%) |
+| Officially annotated as hallucinated | **100 (50%)** | **150 (50%)** |
+| Officially annotated as clean | **100 (50%)** | **150 (50%)** |
+| Pure refusals | 0 (excluded) | 0 (excluded) |
 
-The full requested sample size was achieved. Both splits contain both official annotation
-classes. No source, no source content group, no evidence string, and no answer–evidence
+The full requested sample size and the exact per-class targets were achieved. No source, no source content group, no evidence string, and no answer–evidence
 pair is shared between dev and test.
 
 ---
@@ -97,6 +128,11 @@ Applied rules (all recorded in `configs/data_prep.yaml`):
 5. `split` is one of the official values
 6. nonempty question
 7. source content group does not straddle official train and test
+8. **not a pure refusal** (added 2026-11-21): the whole answer, after lowercasing,
+   collapsing whitespace and dropping a trailing "." or "!", is not one of
+   `eligibility.pure_refusal_texts` — RAGTruth's instructed refusal
+   `"Unable to answer based on given passages."` and its one reworded variant in the QA
+   corpus, `"I am unable to answer the question based on the given passages."`
 
 | Outcome | Count |
 |---|---|
@@ -109,11 +145,23 @@ Applied rules (all recorded in `configs/data_prep.yaml`):
 | Excluded: unresolvable source link | 0 |
 | Excluded: unknown split | 0 |
 | Excluded: cross-split content group | 0 |
-| **Eligible — dev pool (official train)** | **5,034** |
-| **Eligible — test pool (official test)** | **900** |
+| Excluded: pure refusal | 236 (dev pool 210, test pool 26) |
+| **Eligible — dev pool (official train)** | **4,824** (1,564 hallucinated / 3,260 clean) |
+| **Eligible — test pool (official test)** | **874** (160 hallucinated / 714 clean) |
 
-Both pools comfortably exceed their targets (200 and 300), so no feasibility shortfall
-arose and no target was reduced.
+Every stratum meets its target (dev 100/100, test 150/150), so no feasibility shortfall
+arose and no target was reduced. The binding constraint is the test hallucinated stratum:
+160 eligible for 150 required. `prepare_base_data.py` checks each stratum separately and
+exits with a feasibility report rather than shrinking a target.
+
+**What counts as a pure refusal, and why the line is drawn there.** In the QA corpus 235
+responses are exactly the instructed refusal string and one is the reworded variant above.
+Many other responses contain refusal language but also explain ("The passages do not
+mention X. Unable to answer based on given passages.") or answer partially before
+refusing. Those are **kept**: they assert something about the evidence that a detector can
+check, and RAGTruth labels some of them hallucinated. In the selected data, 63 records
+(28 dev, 35 test) contain the refusal string inside a longer answer; 37 of them are
+officially hallucinated.
 
 ### Rules deliberately NOT applied
 
@@ -124,9 +172,11 @@ arose and no target was reduced.
   agreed rule exists in the repository, so none was applied. Tokenizer limits are a
   detector-stage concern, and §7 below records the one number that matters there.
 - **No filtering on response `quality`.** RAGTruth marks some responses
-  `incorrect_refusal` or `truncated`. These are retained and reported (§7.1), because
-  dropping them is an extra selection rule the team has not agreed to.
-- **No filtering on hallucination status.** Both classes are sampled.
+  `incorrect_refusal` or `truncated`. Pure refusals are removed by their *text* (rule 8),
+  which removes most `incorrect_refusal` items; the remaining non-pure ones, and
+  `truncated` ones, are retained and reported (§7.1).
+- **No filtering on hallucination status.** It is used for stratification (§4), not for
+  exclusion.
 - **No filtering on ease of perturbation**, and no detector was consulted.
 
 ---
@@ -138,44 +188,51 @@ arose and no target was reduced.
   to test (both checked explicitly in validation). The original official split is retained
   in every record as `official_split`.
 - **Seed.** 42, configurable via `sampling.seed` or `--seed`.
-- **Method.** Uniform sampling without replacement, independently per pool.
+- **Method.** Stratified on `official_has_hallucination` (revised 2026-11-21). Within each
+  split, the eligible pool is divided into hallucinated and clean strata, each stratum is
+  sorted by the stable key below, and one `random.Random(seed)` draws the hallucinated
+  stratum first, then the clean stratum, uniformly without replacement, to the per-class
+  targets in `targets.per_class`.
 - **Stable ordering.** Candidates are sorted by `(source_id, official_response_id)` with
   numeric identifiers compared numerically before sampling, so the result never depends on
   the order records appear in the raw files. A test shuffles the input and asserts the
   selection is unchanged.
-- **No quotas.** No per-model quota, no per-source quota, no class rebalancing. Generating
-  models still came out near-even by chance (dev 28–39 each; test 47–57 each).
+- **Class quota only.** The hallucinated/clean split is fixed by design; there is no
+  per-model or per-source quota. Because hallucination rates differ by generating model,
+  the model mix is no longer near-even: dev 23–47 per model, test 28–75 per model, with
+  llama-2-7b-chat the largest group in both. Report per-model results with that in mind.
 - **No resampling.** The selection was run once per seed and never re-drawn in search of a
-  preferred class balance.
+  preferred outcome.
 
 Because sampling is uniform over responses and each source has up to 6 responses, a source
 can contribute more than one response:
 
 | Responses from one source | dev sources | test sources |
 |---|---|---|
-| 1 | 144 | 43 |
-| 2 | 22 | 46 |
-| 3 | 4 | 41 |
-| 4 | 0 | 8 |
-| 5 | 0 | 2 |
+| 1 | 161 | 39 |
+| 2 | 18 | 43 |
+| 3 | 1 | 32 |
+| 4 | 0 | 16 |
+| 5 | 0 | 3 |
 
 This is expected and is not leakage — all responses of a source stay inside one split. It
 does mean observations are **clustered by source**, which is exactly why the analysis plan
 calls for bootstrap resampling grouped by `source_id`. The test split concentrates 300
-responses into 140 sources because only 150 QA sources exist in the official test split.
+responses into 133 sources because only 150 QA sources exist in the official test split,
+and the near-exhausted hallucinated stratum concentrates further.
 
 ### Official annotation distribution, before and after sampling
 
 | Pool | Before sampling | After sampling |
 |---|---|---|
-| dev (official train) | 1,564 / 5,034 hallucinated = 31.1% | 57 / 200 = 28.5% |
-| test (official test) | 160 / 900 hallucinated = 17.8% | 58 / 300 = 19.3% |
+| dev (official train, refusals excluded) | 1,564 / 4,824 hallucinated = 32.4% | 100 / 200 = 50% |
+| test (official test, refusals excluded) | 160 / 874 hallucinated = 18.3% | 150 / 300 = 50% |
 
-Both selected rates sit close to their pool rates, as uniform sampling predicts. **Neither
-split is single-class**, so no single-class flag was raised.
+The selected rates are 50% by construction (stratified sampling), well above the natural
+pool rates. That is intended; see §0 for what it means for metrics.
 
-Official span types across the 500 selected records: Evident Baseless Info 105, Subtle
-Baseless Info 66, Evident Conflict 23, Subtle Conflict 3.
+Official span types across the 500 selected records: Evident Baseless Info 246, Subtle
+Baseless Info 100, Evident Conflict 48, Subtle Conflict 6.
 
 ---
 
@@ -199,17 +256,11 @@ published under two different source IDs would collapse into one group and be ca
 this corpus no such duplicates exist, so groups map 1:1 onto source IDs — but the check is
 in place and is unit-tested with a synthetic duplicate.
 
-### Repeated answer text (reported, not removed)
+### Repeated answer text
 
-One group of **17 records** shares the exact answer text
-`"Unable to answer based on given passages."` — the refusal string the official QA prompt
-instructs models to emit when the passages are insufficient. The group spans both splits
-(7 dev, 10 test).
-
-This is **not** treated as leakage and nothing was removed: the answers pair with entirely
-different questions and evidence, so every `pair_sha256` remains unique. Identical short
-answers to unrelated questions are a property of the corpus, not contamination. It does
-raise a design question for the team — see §8.1.
+**None.** In the previous version, the only repeated answer text was a group of 17
+identical pure refusals; with pure refusals excluded, every answer in the dataset is
+distinct. The validator still reports repeated answer text as information if it occurs.
 
 ---
 
@@ -305,10 +356,10 @@ Characters, over the selected records:
 
 | Split | field | min | p50 | p90 | p99 | max | mean |
 |---|---|---|---|---|---|---|---|
-| dev | answer | 41 | 665 | 1,166 | 1,585 | 1,639 | 711.6 |
-| dev | evidence | 527 | 1,422 | 1,967 | 2,205 | 2,462 | 1,375.4 |
-| test | answer | 41 | 647 | 1,093 | 1,710 | 1,920 | 663.5 |
-| test | evidence | 739 | 1,243 | 1,935 | 2,347 | 2,405 | 1,351.3 |
+| dev | answer | 55 | 765 | 1,191 | 1,622 | 1,748 | 779.9 |
+| dev | evidence | 527 | 1,279 | 1,873 | 2,395 | 2,492 | 1,335.1 |
+| test | answer | 118 | 699 | 1,200 | 1,879 | 1,920 | 753.0 |
+| test | evidence | 739 | 1,321 | 1,935 | 2,405 | 2,405 | 1,374.7 |
 
 For the whole QA subset the extremes are slightly wider (answer max 2,338; evidence max
 2,804), so nothing pathological was excluded by chance.
@@ -319,12 +370,13 @@ records:
 
 | Pairing | over ~512 tokens |
 |---|---|
-| whole answer + **whole** evidence | dev 104/200 (52%), test 133/300 (44%) |
-| whole answer + **one** official passage | dev 15/600 (2%), test 20/900 (2%) |
+| whole answer + **whole** evidence | dev 104/200 (52%), test 162/300 (54%) |
+| whole answer + **one** official passage | dev 11/600 (2%), test 32/900 (4%) |
 
 So feeding the whole evidence string to DeBERTa-v3 as a single premise would hit the
 512-token pair limit on **roughly half of all records**, whereas chunking by the official
-passage boundaries brings it down to about 2%. Longest selected pair: 3,937 characters.
+passage boundaries brings it down to 2–4%. Longest selected pair: 3,977 characters.
+(Excluding the very short pure refusals raised the median answer length slightly.)
 
 This is a detector-stage decision, not a data filter, and nothing was excluded on account
 of it — but it should not be discovered in Week 2. It also has a direct bearing on the
@@ -337,40 +389,31 @@ the real tokenizer before fixing the detector design.
 
 | Split | good | incorrect_refusal | truncated |
 |---|---|---|---|
-| dev | 194 | 6 | 0 |
-| test | 289 | 10 | 1 |
+| dev | 199 | 0 | 1 |
+| test | 299 | 1 | 0 |
 
-Retained deliberately; see §8.1.
+Most `incorrect_refusal` items were pure refusals and are now excluded (§3, rule 8). The
+one remaining is a refusal with an explanation, retained on purpose.
 
 ---
 
 ## 8. Limitations and open decisions
 
-### 8.1 Refusal answers — needs a team decision
+### 8.1 Refusal answers — resolved 2026-11-21 (pending team sign-off)
 
-17 selected records (3.4%) are exact refusals, and a further 51 contain the refusal string
-inside a longer answer — **68 of 500 records (13.6%) involve refusal language**.
+Originally an open decision: pure refusals assert nothing, so "support removed" is close
+to a no-op for them and "contradictory evidence" has no claim to contradict, diluting the
+measured effect in both H1 and H2. Option 2 above — pre-registered exclusion as an
+explicit eligibility rule — was taken (§3, rule 8). The decision was made before any
+detector was run or any score seen.
 
-Why it matters for this experiment specifically: our design holds the answer fixed and
-perturbs the evidence. For a refusal, the perturbation conditions do not mean what they
-mean elsewhere. "Support removed" from an answer that already asserts nothing is close to
-a no-op; "contradictory evidence" has no claim to contradict. These items may therefore
-dilute the measured effect in both H1 and H2.
-
-I did **not** filter them, because excluding them is a selection rule the team has not
-agreed to and would mean filtering on anticipated experimental behaviour — exactly what
-the stage-1 brief rules out. The defensible options, for the team to choose:
-
-1. Keep them and report refusal vs non-refusal as a planned subgroup (my recommendation —
-   costs nothing now, and the subgroup split can be decided before test scores are seen).
-2. Pre-register their exclusion as an explicit, documented eligibility rule, then re-run
-   preparation. One config change and one command.
-
-Either way the decision must be made **before** the main sweep, and recorded.
+Refusals *with explanation* remain: 63 selected records (28 dev, 35 test) contain the
+refusal string inside a longer answer. Reporting them as a subgroup remains an option for
+the analysis.
 
 ### 8.2 `implicit_true` spans
 
-26 selected records carry official labels where *every* span is marked `implicit_true` —
+42 selected records (19 dev, 23 test) carry official labels where *every* span is marked `implicit_true` —
 meaning the span is factually correct but not stated in the retrieved context. RAGTruth
 counts these as hallucination responses, and `official_has_hallucination` follows that
 convention. Under our own grounding policy they are also "not fully supported by the
@@ -380,18 +423,27 @@ likely source of annotator disagreement.
 
 ### 8.3 Source clustering in the test split
 
-300 test responses come from only 140 sources (the official QA test split has just 150
-sources), with up to 5 responses per source. Effective sample size is below 300 for any
+300 test responses come from only 133 sources (the official QA test split has just 150
+sources), with up to 5 responses per source. Balancing makes this somewhat stronger: 150
+of the 160 eligible hallucinated test responses are used, so they cluster in the sources
+that have them. Effective sample size is below 300 for any
 source-level inference. The planned source-grouped bootstrap handles this correctly, but
 per-item confidence intervals computed as if observations were independent would be too
 narrow.
 
-### 8.4 No version control yet
+### 8.4 Version control
 
-The project is not a git repository, so `code_revision` is `null` in the manifest. I did
-not run `git init` — creating the repository under the right account and remote is the
-coordinator's call. A `.gitignore` is in place and ready. Once initialised, re-running
-preparation will populate `code_revision` automatically.
+Resolved: the project is at `github.com/xrpax/rag-hallucination`. `code_revision` in the
+manifest records the commit checked out when preparation ran — for this revision, the
+parent of the commit that introduces it, since files are written before they can be
+committed.
+
+### 8.4a Balanced prevalence is not natural prevalence
+
+Both splits are 50% hallucinated by design. Threshold selection on dev should use a
+prevalence-insensitive criterion (balanced accuracy / Youden's J), and any precision, F1
+or accuracy reported on test must state the 50% prevalence or be reweighted to a natural
+rate. AUROC and per-class flip rates need no adjustment.
 
 ### 8.5 Scope boundaries honoured
 
@@ -496,21 +548,25 @@ Expected output digests (seed 42):
 
 | File | SHA-256 |
 |---|---|
-| `base_dev.jsonl` | `2d85746b2de8d268fc0a3eaab8df395a18ef3d170d6e384f74cbaae0a4ece749` |
-| `base_test.jsonl` | `4a7feb6b4f1d15b2063946789a85a02badf55c03b994da040a40622e5aafda99` |
-| `original_dev.jsonl` | `e25d9fb4f293fcad2a458760c73e821c14381c68c564ffb2dbf6de07e48de76f` |
-| `original_test.jsonl` | `e92f5048e7bf014c989c392ae4f23fb64244e8ed99fca2675bb8eb68c2aadffc` |
-| `original_annotation.csv` | `2ca09fb6225c85d2962ad2241169b418d8b5aad83052a4d616371d554c568c02` |
+| `base_dev.jsonl` | `8c4be27eb124ed0572161ca42e0b019e5de8fca726ae872032c1918f1b59c36f` |
+| `base_test.jsonl` | `0294a298b63e60b308c7a8fbaf86ad7f27d479b6f5e3e73deb071fc8d90b4586` |
+| `original_dev.jsonl` | `ad339da0152846ab2c5fd4914762968303f0ffb46c770e69b35e67e42591149b` |
+| `original_test.jsonl` | `09b057a46c88672cdcc1bd912fcfb3e8d8829036dbcbe749a1f80526c01e095d` |
+| `original_annotation.csv` | `67e5251f065f1b97d543d6a317cf382719fae17319d0822861a65769cb10ae31` |
+
+(Digests of the 2026-11-21 revision. The previous, unbalanced version's digests are in
+git history.)
 
 ---
 
 ## 11. Validation status
 
 `src/validate_base_data.py` re-reads every written file and re-reads the official raw
-corpus to confirm stored text is byte-identical to the original fields. **All 49 checks
-pass.**
+corpus to confirm stored text is byte-identical to the original fields. **All 52 checks
+pass** (44 without the raw corpus present).
 
-Covered: exact counts (200/300, one original record per base record); `answer_id`
+Covered: exact counts (200/300, one original record per base record); exact class
+balance (dev 100/100, test 150/150) and no pure refusals (both added 2026-11-21); `answer_id`
 uniqueness; no official response selected twice; no `source_group_id`, `source_id`,
 evidence string, or answer–evidence pair shared across splits; required fields present and
 correctly typed; answers and evidence nonempty; split policy respected in both directions;
@@ -526,5 +582,9 @@ The validator was itself tested against four deliberately corrupted copies (edit
 text, injected cross-split leakage, a pre-filled annotation cell, a dropped record) made in
 a scratch directory. Each was caught, named by ID, and exited nonzero. The real dataset was
 not touched during those tests.
+
+The two checks added on 2026-11-21 were tested the same way: a scratch copy with one
+answer replaced by the refusal string and one record's class flipped failed both, by name,
+alongside the hash and text checks that also catch the edit.
 
 Repeated answer text is reported as information rather than treated as a failure, per §5.

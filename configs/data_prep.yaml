@@ -42,17 +42,31 @@ split_mapping:
 targets:
   dev: 200
   test: 300
+  # Balanced on the official hallucination indicator (official_has_hallucination).
+  # Each split is half hallucinated, half clean. The per-class numbers must sum to the
+  # split totals above; prepare_base_data.py refuses to run otherwise.
+  per_class:
+    dev:  {hallucinated: 100, clean: 100}
+    test: {hallucinated: 150, clean: 150}
   # If an eligible pool cannot meet its target, prepare_base_data.py writes a feasibility
   # report and exits nonzero instead of silently reducing the target.
   allow_shortfall: false
 
 sampling:
   seed: 42
-  method: uniform_without_replacement
+  # Stratified: within each split, a uniform sample without replacement is drawn
+  # separately from the hallucinated pool and from the clean pool, to the per-class
+  # targets above. One random.Random(seed) per split; hallucinated stratum drawn first.
+  method: stratified_by_official_has_hallucination
   # Candidates are sorted by a stable key built from official identifiers before sampling,
   # so selection does not depend on file iteration order.
   sort_key: [source_id_numeric, official_response_id_numeric]
-  # Deliberately absent: per-model quotas, per-source quotas, class rebalancing.
+  # Deliberately absent: per-model quotas, per-source quotas.
+  # Class balancing IS applied (see targets.per_class). Rationale: the natural ~23%
+  # hallucination rate left only 58 hallucinated test records, too few to measure miss
+  # rates under evidence perturbation. Balanced sampling changes class prevalence, so
+  # prevalence-dependent metrics (precision, F1, accuracy) must be reported with that
+  # caveat or reweighted; AUROC and balanced accuracy are unaffected.
 
 eligibility:
   require_nonempty_answer: true        # response text must be nonempty after strip()
@@ -60,10 +74,21 @@ eligibility:
   require_source_link: true            # response.source_id must resolve in source_info.jsonl
   require_known_split: true            # response.split must be one of split_mapping keys
   require_question: true               # source_info.question must be present and nonempty
+  # Pure refusals are excluded: answers that consist of nothing but a refusal make no
+  # claim, so no evidence perturbation can change whether they are supported. Matching is
+  # on the whole answer after lowercasing, collapsing whitespace and dropping trailing
+  # "." / "!". Answers that refuse AND explain ("The passages do not mention X. Unable to
+  # answer based on given passages.") are NOT pure refusals and stay eligible: they make
+  # checkable claims about the evidence, and some are officially labelled hallucinated.
+  exclude_pure_refusals: true
+  pure_refusal_texts:
+    - "Unable to answer based on given passages."                         # RAGTruth's instructed refusal
+    - "I am unable to answer the question based on the given passages."   # only reworded pure refusal in the QA corpus
   # Rules intentionally NOT applied (see reports/data_prep_report.md for rationale):
   #   - no answer-length cutoff
-  #   - no filtering on response `quality` (incorrect_refusal / truncated are retained)
-  #   - no filtering on hallucination status
+  #   - no filtering on response `quality` field. Pure refusals are removed by their TEXT
+  #     (above); non-pure answers RAGTruth marks incorrect_refusal, and truncated ones, stay.
+  #   - no filtering on hallucination status (it is used for stratification, not exclusion)
   #   - no filtering on ease of perturbation or on any detector score
   # Long examples are flagged in the report, not dropped.
   flag_answer_chars_above: 2000
