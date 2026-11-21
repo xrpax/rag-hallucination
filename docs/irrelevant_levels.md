@@ -11,9 +11,9 @@ so any change in a detector's verdict is caused by the inserted passage alone.
 | `irrelevant_nearmiss` | retrieved by Bing for **this exact question**, but RAGTruth did not use it | realistic retrieval noise that looks relevant |
 
 The correct verdict is unchanged at every level, because every inserted passage is
-checked by a human (and proofread by an LLM) to make sure it does not help answer the
-question. That check is what makes the harder levels usable: without it, many "near-miss"
-passages actually answer the question.
+annotated to make sure it does not help answer the question: Codex (GPT-6.1 sol) labels
+each candidate first, then a person checks every label. That check is what makes the
+harder levels usable: without it, many "near-miss" passages actually answer the question.
 
 ## Where the passages come from
 
@@ -49,11 +49,11 @@ dataset and carry no labels.
   `passage N:` marker.
 
 These are only a coarse first pass. Word overlap cannot tell "about the same topic" from
-"answers the question", which is why human review decides.
+"answers the question", which is why annotation (AI first pass, human check) decides.
 
 **Near-miss fallback.** For 6 of 313 sources, every unused passage answers the question,
 so no genuine same-question near-miss exists. Those sources, and any whose same-question
-candidates are all rejected in review, draw from the most similar *other* queries instead.
+candidates are all rejected in annotation, draw from the most similar *other* queries instead.
 Each record says which in `perturbation.nearmiss_tier`. Report results with and without
 the fallback tier if it ends up being a noticeable share.
 
@@ -68,6 +68,37 @@ the fallback tier if it ends up being a noticeable share.
 - **Same record shape as the base dataset** (one evidence item holding the full passages
   string), so detectors see identical structure across conditions.
 
+## Annotation: AI first pass, then manual check
+
+Each candidate gets one label describing how it relates to the question:
+`unrelated`, `related_no_answer`, `helps_answer`, `duplicate` or `unusable`
+(definitions in `configs/irrelevant_levels.yaml`). Each level accepts only some labels:
+
+| Level | Accepted label | Anything else |
+|---|---|---|
+| random | `unrelated` | rejected → next-ranked candidate |
+| topical | `related_no_answer` | rejected → next-ranked candidate |
+| near-miss | `related_no_answer` | rejected → next-ranked candidate |
+
+The order of checking, per round:
+
+1. **The pipeline writes blind tasks** (`round_NN_tasks.jsonl`): question, original
+   passages, one candidate. No level, rank or donor query, so labels describe the passage,
+   not what it was meant to be.
+2. **Codex (GPT-6.1 sol) labels every task** (`round_NN_ai_labels.jsonl`), following the
+   prompt in [irrelevant_codex_annotation.md](irrelevant_codex_annotation.md): one label
+   and a one-sentence rationale per task, no keyword heuristics.
+3. **The pipeline validates the AI labels** (every task once, known labels, valid JSON)
+   and writes a check workbook (`round_NN_check.xlsx`) with the AI label beside each row.
+4. **A person checks every AI label**: `ok`, or `wrong` plus the corrected label
+   ([irrelevant_manual_check_guide.md](irrelevant_manual_check_guide.md)). The human
+   decision is final.
+5. **The pipeline resolves the round**: accepted items keep their passage; rejected items
+   get their next-ranked candidate as a task in the next round. Repeat until every item
+   is accepted, then the condition files are written.
+
+Round 1 has 939 tasks (313 sources × 3 levels). Later rounds hold only replacements.
+
 ## Workflow
 
 ```bash
@@ -75,61 +106,56 @@ the fallback tier if it ends up being a noticeable share.
 bash scripts/download_ragtruth.sh
 bash scripts/download_msmarco.sh
 
-# 1. candidates + round-1 review workbook (already done and committed)
+# 1. candidates + round-1 tasks (already done and committed)
 ./.venv/bin/python src/irrelevant_candidates.py
 
-# 2. label data/review/irrelevant/round_01.xlsx   (docs/irrelevant_review_guide.md)
-# 3. resolve labels: issues round_02.xlsx for rejected items; repeat 2-3 until done
+# 2. Codex labels data/review/irrelevant/round_01_tasks.jsonl
+#    -> round_01_ai_labels.jsonl          (prompt: docs/irrelevant_codex_annotation.md)
+# 3. validate AI labels -> round_01_check.xlsx
 ./.venv/bin/python src/irrelevant_build.py
-
-# 4. LLM proofread of accepted labels; disagreements -> judge/adjudication_NN.xlsx
-./.venv/bin/python src/irrelevant_llm_judge.py
-# 5. adjudicate disagreements, then rebuild -> final condition files
+# 4. manual check of round_01_check.xlsx   (docs/irrelevant_manual_check_guide.md)
+# 5. resolve -> round_02_tasks.jsonl for rejected items; repeat 2-5 until done,
+#    then the same command writes the six condition files
 ./.venv/bin/python src/irrelevant_build.py
 
 # 6. contract check
 ./.venv/bin/python src/validate_variants.py
 ```
 
-`irrelevant_build.py` refuses to write the condition files until every item has an
-accepted passage, and exits 1 while work remains. `--status-only` reports without writing;
-`--draft` builds from unreviewed rank-1 candidates into `data/stage2/draft/` (gitignored)
-for pipeline testing only. Draft files fail the validator because they have no review
-label, on purpose.
+`irrelevant_build.py` does whatever step is possible on each run and exits 1 while work
+remains (2 if an input file has problems, listed by line). `--status-only` reports without
+writing; `--draft` builds from unannotated rank-1 candidates into `data/stage2/draft/`
+(gitignored) for previewing only. Draft files fail the validator because they have no
+annotation label, on purpose.
 
-## The LLM judge
+## About the AI annotation
 
-- **Role:** proofreader, not decision-maker. It labels every accepted candidate with the
-  same five labels; agreement confirms the human, disagreement goes to a human
-  adjudicator. Final label = adjudicated if adjudicated, otherwise the reviewer's.
-- **Model:** `qwen2.5:7b-instruct` via [Ollama](https://ollama.com), running locally.
-  Temperature 0, seed 42, JSON output, prompt in `configs/prompts/irrelevant_judge.txt`.
-- **Reproducibility:** every result stores the model digest, the prompt's SHA-256, the
-  options and the raw response (`data/review/irrelevant/judge/results.jsonl`). Rerunning
-  reuses results for an unchanged candidate, model digest and prompt. Identical output is
-  guaranteed on the same machine and Ollama version; across machines a few borderline
-  labels can differ, which is why the committed results file is the record.
-- **Independence:** the judge model must not be one of the hallucination checkers
-  evaluated later, or screening would bias that checker. Choose the checkers accordingly
-  or change `llm_judge.model`.
-- **Setup:** install Ollama, then `ollama pull qwen2.5:7b-instruct` (~4.7 GB). About
-  5–15 seconds per candidate on an M-series Mac, so roughly 1–4 hours for ~940 accepted
-  candidates. `--limit 20` tries a few first.
+- **Role:** first pass. It speeds up the work; it does not decide. Every label is
+  human-checked, and the record keeps both (`ai_relation` and `human_check` /
+  `corrected_relation`), so the AI's accuracy can be reported: share of labels corrected,
+  overall and per level.
+- **Reproducibility:** a hosted model may not repeat its labels exactly, so the committed
+  `round_NN_ai_labels.jsonl` files are the record. Report the model (GPT-6.1 sol via Codex)
+  and the run dates in the write-up.
+- **Independence:** if a GPT-family model is later evaluated as a hallucination checker,
+  note that a related model helped screen the distractors. The human check limits, but
+  does not remove, that link.
 
 ## What each record carries
 
 On top of the shared contract fields (`docs/variant_contract.md`), `perturbation` has:
 `noise_level`, `review_id`, `candidate_rank`, `donor_query_id`, `donor_query`,
 `donor_passage_index`, `nearmiss_tier`, `auto_answer_coverage`,
-`auto_question_overlap_words`, `review_relation` (final label), `human_relation`,
-`reviewer`, `review_round`, `judge_relation`, `judge_model`, `judge_model_digest`,
-`adjudicated_relation`, and `review_status` (`human_reviewed`, `judge_agreed`,
-`adjudicated` or `judge_disagreed_unadjudicated`).
+`auto_question_overlap_words`, `review_relation` (final label), `ai_relation`,
+`ai_rationale`, `ai_annotator`, `human_check`, `corrected_relation`, `checker`,
+`review_round`, and `review_status` (`ai_label_confirmed` or `ai_label_corrected`).
 
 ## Limitations
 
-- Human review is one reviewer per row by default. If time allows, double-label a sample
-  (for example 100 rows) and report agreement. The judge is a partial substitute.
+- Each AI label is checked by one person. If time allows, have a second person check a
+  sample (for example 100 rows) and report agreement between the two checkers.
+- Checking an existing label invites anchoring on it. The guide lists the AI's most likely
+  mistakes to counter this, and the correction rate is reported.
 - Relevance is judged against the question, not each individual answer. A passage that
   does not bear on the question can, rarely, still touch a tangential claim in one answer.
 - Workbooks (`.xlsx`) carry a save timestamp, so regenerating one is not byte-identical

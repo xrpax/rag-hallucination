@@ -33,8 +33,8 @@ conditions:
     requires: []
 
   # Member B: three levels of irrelevant evidence (stage 2, configs/irrelevant_levels.yaml).
-  # Each inserted passage was labelled by a human reviewer (and proofread by an LLM judge);
-  # `review_relation` is the final label and must be one the level accepts.
+  # Each inserted passage was labelled by Codex (GPT-6.1 sol) and that label checked by a
+  # person; `review_relation` is the final label and must be one the level accepts.
   irrelevant_random:
     owner: B
     evidence_must_change: true

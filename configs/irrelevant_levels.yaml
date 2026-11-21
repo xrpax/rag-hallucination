@@ -4,12 +4,12 @@
 #   topical  : a passage retrieved for a SIMILAR but different MS MARCO query
 #   nearmiss : a passage Bing retrieved for THIS question that RAGTruth did not use
 #
-# Every rule that decides which passage a record receives lives here. Pipeline:
-#   src/irrelevant_candidates.py  -> ranked candidates + round-1 review workbook
-#   (humans label the workbook)    -> docs/irrelevant_review_guide.md
-#   src/irrelevant_build.py       -> next review round, or the three condition files
-#   src/irrelevant_llm_judge.py   -> LLM proofread of the human labels; disagreements sheet
-#   src/irrelevant_build.py       -> final condition files with judge results
+# Every rule that decides which passage a record receives lives here. Pipeline, per round:
+#   src/irrelevant_candidates.py  -> ranked candidates + round_01_tasks.jsonl
+#   Codex (GPT-6.1 sol)           -> round_NN_ai_labels.jsonl   (docs/irrelevant_codex_annotation.md)
+#   src/irrelevant_build.py       -> validates AI labels, writes round_NN_check.xlsx
+#   manual check (a person)       -> confirms or corrects each AI label (docs/irrelevant_manual_check_guide.md)
+#   src/irrelevant_build.py       -> next round's tasks for rejected items, or the condition files
 #   src/validate_variants.py      -> contract check (configs/variants.yaml)
 #
 # Kept apart from configs/data_prep.yaml (frozen dataset selection) and
@@ -38,8 +38,7 @@ msmarco:
 
 outputs:
   candidates: data/stage2/irrelevant_candidates.jsonl
-  review_dir: data/review/irrelevant
-  judge_dir: data/review/irrelevant/judge
+  review_dir: data/review/irrelevant        # round_NN_tasks.jsonl, _ai_labels.jsonl, _check.xlsx
   report: reports/irrelevant_levels_report.md
   status: data/stage2/review_status.json      # written by irrelevant_build.py
   condition_files:
@@ -57,8 +56,8 @@ insert_position: uniform_shared_across_levels
 # "passage N:" markers are renumbered 1..4 so the numbering does not reveal the inserted
 # passage. Original passage text is untouched.
 renumber_markers: true
-# Candidates kept per (source, level), best first. Review starts with rank 1; a rejected
-# candidate is replaced by the next one in the following review round.
+# Candidates kept per (source, level), best first. Round 1 annotates rank 1; a rejected
+# candidate is replaced by the next one in the following round.
 n_candidates: 5
 
 # Content words: lowercase alphanumeric tokens of >= 3 chars, not in the stopword list
@@ -106,34 +105,24 @@ levels:
     fallback_to_similar_queries: true
     accept_relations: [related_no_answer]
 
-# ---- Manual review ----------------------------------------------------------------------
-# Reviewers label each candidate with ONE relation to the question. They do not see the
-# level, the rank or the donor query (blind review); the builder maps the label to
-# accept/reject using levels.<level>.accept_relations. Definitions and examples:
-# docs/irrelevant_review_guide.md
+# ---- Annotation: AI first pass, then manual check -----------------------------------------
+# Each candidate gets ONE relation label describing how it relates to the question.
+#   1. AI annotation: Codex with GPT-6.1 sol, run by member B, reads round_NN_tasks.jsonl
+#      and writes round_NN_ai_labels.jsonl. Instructions it must follow:
+#      docs/irrelevant_codex_annotation.md. The tasks are blind: no level, rank or donor
+#      query, so the label describes the passage, not what it was meant to be.
+#   2. Manual check: a person reviews every AI label in round_NN_check.xlsx and marks it
+#      ok, or wrong with a corrected label. The human decision is final.
+# The builder then maps the final label to accept/reject with levels.<level>.accept_relations.
+annotation:
+  ai_annotator: "Codex (GPT-6.1 sol)"           # expected value of `annotator` in AI label files
+  instructions: docs/irrelevant_codex_annotation.md
+  manual_check_guide: docs/irrelevant_manual_check_guide.md
+  check_values: [ok, wrong]                    # human_check column; wrong needs corrected_relation
+
 relations:
   unrelated: "Different topic. Nothing in it bears on the question."
   related_no_answer: "Same topic or entity area, but it does not help answer the question."
   helps_answer: "Contains information that answers or partly answers the question, or that supports or contradicts a likely answer."
   duplicate: "Substantially repeats one of the original passages."
   unusable: "Garbled, empty, navigation or boilerplate text, non-English, or otherwise not a real passage."
-review_rows_seed_order: true    # rows ordered by question, then a seeded shuffle within it
-
-# ---- LLM judge (proofread of the human labels) ------------------------------------------
-# Runs AFTER manual review, on every accepted candidate, and labels it with the same
-# relation set. Agreement confirms the human label; disagreement goes to an
-# adjudication sheet for a human decision. The judge never overrides a human by itself.
-#
-# Reproducibility: local model through Ollama, temperature 0, fixed seed, JSON output,
-# fixed prompt file, and the model digest recorded in every output. Raw responses are
-# stored, so labels can be re-parsed without re-running the model.
-#
-# The judge model must NOT be one of the hallucination checkers evaluated later, or the
-# screening would bias that checker's results.
-llm_judge:
-  backend: ollama
-  host: http://localhost:11434
-  model: qwen2.5:7b-instruct
-  options: {temperature: 0, seed: 42, num_ctx: 4096}
-  prompt_file: configs/prompts/irrelevant_judge.txt
-  timeout_seconds: 120

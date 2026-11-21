@@ -1,6 +1,6 @@
 # Stage 2 — irrelevant-evidence candidates (generated)
 
-Written by `src/irrelevant_candidates.py`. Do not edit by hand; re-run the script. Design and rationale: `configs/irrelevant_levels.yaml`, `docs/irrelevant_review_guide.md`.
+Written by `src/irrelevant_candidates.py`. Do not edit by hand; re-run the script. Design and rationale: `configs/irrelevant_levels.yaml`, `docs/irrelevant_levels.md`.
 
 - MS MARCO v2.1 train @ `a47ee7aae8d7d466ba15f9f0bfac3b3681087b3a`: 808,731 queries in 7 shards
 - RAGTruth QA questions excluded from random/topical pools: 989 MS MARCO rows

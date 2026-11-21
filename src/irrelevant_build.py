@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
-"""Stage 2, step 2: turn review labels into the three irrelevant-evidence condition files.
+"""Stage 2, step 2: AI labels -> manual check -> the three irrelevant condition files.
 
-Reads the ranked candidates (data/stage2/irrelevant_candidates.jsonl) and every labelled
-review workbook (data/review/irrelevant/round_NN.xlsx), plus LLM-judge results and human
-adjudications if they exist, and resolves each (source, level) item:
+Each round NN has three files in data/review/irrelevant/:
 
-  accepted     the highest-ranked candidate whose final label is in the level's
-               accept_relations (configs/irrelevant_levels.yaml)
-  pending      its current candidate sits in a workbook with no label yet
-  next round   its candidate was rejected; the next-ranked one goes into a new workbook
-  exhausted    every candidate was rejected; needs a hand-picked passage
+  round_NN_tasks.jsonl      blind tasks (written by this pipeline)
+  round_NN_ai_labels.jsonl  one label per task, written by Codex (GPT-6.1 sol) following
+                            docs/irrelevant_codex_annotation.md
+  round_NN_check.xlsx       written by THIS script once the AI labels are complete and
+                            valid; a person marks every AI label ok, or wrong + a
+                            corrected label (docs/irrelevant_manual_check_guide.md)
 
-Final label = adjudicated label if a human adjudicated a judge disagreement, otherwise
-the reviewer's label. The judge never overrides a human on its own.
+Final label = the AI label if the checker marked it ok, the corrected label if wrong.
+The human decision is final. Each (source, level) item then resolves to:
 
-When every item is accepted, it writes data/processed/irrelevant_{random,topical,
-nearmiss}_{dev,test}.jsonl. Until then it writes the next review round (if any items need
-one) and a status summary, and exits 1 so an incomplete state is never mistaken for done.
+  accepted        highest-ranked candidate whose final label the level accepts
+                  (levels.<level>.accept_relations in configs/irrelevant_levels.yaml)
+  awaiting_ai     its candidate's task has no AI label yet
+  awaiting_check  AI-labelled, not yet checked
+  next_round      its candidate was rejected; the next-ranked one becomes a task in the
+                  next round
+  exhausted       every candidate rejected; needs a hand-picked passage
+
+Every run does whatever is possible: writes check workbooks for rounds whose AI labels are
+complete, writes the next round's tasks for rejected items, and, once every item is
+accepted, writes data/processed/irrelevant_{random,topical,nearmiss}_{dev,test}.jsonl.
+Exits 1 while work remains, 2 if an input file has problems that must be fixed.
 
 Usage:
-    python src/irrelevant_build.py                 # status, next round, or final files
+    python src/irrelevant_build.py                 # do the next step(s)
     python src/irrelevant_build.py --status-only   # report, write nothing
-    python src/irrelevant_build.py --draft         # build from rank-1 candidates ignoring
-                                                   # review, into data/stage2/draft/ (for
-                                                   # pipeline testing only; never final)
+    python src/irrelevant_build.py --draft         # rank-1 candidates ignoring annotation,
+                                                   # into data/stage2/draft/ (pipeline
+                                                   # testing only; never final)
 """
 
 from __future__ import annotations
@@ -33,16 +41,31 @@ import collections
 import json
 import os
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import PROJECT_ROOT, load_config, read_jsonl, resolve, write_jsonl  # noqa: E402
 from irrelevant_common import (  # noqa: E402
-    LEVELS, REVIEW_COLUMNS, load_groups, make_variant, read_workbook,
-    render_passages_for_review, round_paths, write_workbook,
+    CHECK_COLUMNS, HUMAN_COLUMNS, LEVELS, load_groups, make_variant, read_workbook,
+    round_files, round_path, task_record, write_tasks, write_workbook,
 )
 
+CHECK_INSTRUCTIONS = [
+    "Each row is one candidate passage that Codex (GPT-6.1 sol) has labelled (ai_relation, ai_rationale).",
+    "Read the question and the candidate passage, then decide whether the AI label is right.",
+    "human_check = ok      if the AI label is right.",
+    "human_check = wrong   if it is not; then put the right label in corrected_relation.",
+    "Put your initials in 'checker'. 'notes' is optional.",
+    "Leave human_check blank if unsure; the row stays pending.",
+    "Edit only the yellow columns. Full guide: docs/irrelevant_manual_check_guide.md",
+    "When done, save and run: ./.venv/bin/python src/irrelevant_build.py",
+]
+
+
+# --------------------------------------------------------------------------------------
+# Reading the annotation files
+# --------------------------------------------------------------------------------------
 
 def load_candidates(cfg) -> List[Dict[str, Any]]:
     path = resolve(cfg["outputs"]["candidates"])
@@ -51,80 +74,156 @@ def load_candidates(cfg) -> List[Dict[str, Any]]:
     return read_jsonl(path)
 
 
-def load_labels(cfg) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, int], List[str]]:
-    """review_id -> {relation, reviewer, notes, round}; review_id -> round it appeared in;
-    and a list of problems (unknown labels, duplicates) that must be fixed."""
+def load_annotation(cfg) -> Dict[str, Any]:
+    """Everything recorded so far, per review_id, plus a list of problems to fix."""
     relations = set(cfg["relations"])
-    labels: Dict[str, Dict[str, Any]] = {}
-    appeared: Dict[str, int] = {}
+    checks_ok = set(cfg["annotation"]["check_values"])
+    rounds = round_files(resolve(cfg["outputs"]["review_dir"]))
+    task_round: Dict[str, int] = {}
+    tasks: Dict[int, List[Dict[str, Any]]] = {}
+    ai: Dict[str, Dict[str, Any]] = {}
+    check: Dict[str, Dict[str, Any]] = {}
+    ai_complete: Dict[int, bool] = {}
     problems: List[str] = []
-    for rnd, path in round_paths(resolve(cfg["outputs"]["review_dir"])):
-        for row in read_workbook(path):
-            rid = row.get("review_id", "")
-            if not rid:
-                continue
-            if rid in appeared:
-                problems.append(f"{rid} appears in round {appeared[rid]} and round {rnd}")
-                continue
-            appeared[rid] = rnd
-            rel = row.get("relation", "")
-            if rel and rel not in relations:
-                problems.append(f"{rid} (round {rnd}): unknown relation {rel!r}")
-                continue
-            if rel:
-                labels[rid] = {"relation": rel, "reviewer": row.get("reviewer", ""),
-                               "notes": row.get("notes", ""), "round": rnd}
-    return labels, appeared, problems
 
+    for n, files in rounds.items():
+        if "tasks" not in files:
+            problems.append(f"round {n}: labels or check sheet without a tasks file")
+            continue
+        tasks[n] = read_jsonl(files["tasks"])
+        ids = [t["review_id"] for t in tasks[n]]
+        id_set = set(ids)
+        for rid in ids:
+            if rid in task_round:
+                problems.append(f"{rid} is a task in round {task_round[rid]} and round {n}")
+            task_round[rid] = n
 
-def load_judge(cfg) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]], List[str]]:
-    """Latest judge result per review_id, and human adjudications of disagreements."""
-    jdir = resolve(cfg["outputs"]["judge_dir"])
-    results: Dict[str, Dict[str, Any]] = {}
-    rpath = os.path.join(jdir, "results.jsonl")
-    if os.path.exists(rpath):
-        for r in read_jsonl(rpath):
-            results[r["review_id"]] = r  # later lines supersede earlier ones
-    adjud: Dict[str, Dict[str, Any]] = {}
-    problems: List[str] = []
-    for rnd, path in round_paths(jdir, prefix="adjudication_"):
-        for row in read_workbook(path):
-            rid, rel = row.get("review_id", ""), row.get("adjudicated_relation", "")
-            if rid and rel:
-                if rel not in cfg["relations"]:
-                    problems.append(f"{rid} (adjudication {rnd}): unknown relation {rel!r}")
+        # -- AI labels ------------------------------------------------------------------
+        seen = set()
+        if "ai" in files:
+            with open(files["ai"], encoding="utf-8") as fh:
+                for lineno, line in enumerate(fh, 1):
+                    if not line.strip():
+                        continue
+                    where = f"round {n} AI labels line {lineno}"
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError:
+                        problems.append(f"{where}: not valid JSON")
+                        continue
+                    rid, rel = obj.get("review_id"), obj.get("ai_relation")
+                    if rid not in id_set:
+                        problems.append(f"{where}: review_id {rid!r} is not a task in this round")
+                    elif rid in seen:
+                        problems.append(f"{where}: {rid} labelled twice")
+                    elif rel not in relations:
+                        problems.append(f"{where}: {rid} has unknown ai_relation {rel!r}")
+                    else:
+                        seen.add(rid)
+                        ai[rid] = {"relation": rel,
+                                   "rationale": str(obj.get("ai_rationale", "")).strip(),
+                                   "annotator": str(obj.get("annotator", "")).strip(),
+                                   "round": n}
+        ai_complete[n] = len(seen) == len(id_set)
+
+        # -- manual check ---------------------------------------------------------------
+        if "check" in files:
+            for row in read_workbook(files["check"]):
+                rid = row.get("review_id", "")
+                if rid not in id_set:
+                    if rid:
+                        problems.append(f"round {n} check sheet: {rid} is not a task in this round")
                     continue
-                adjud[rid] = {"relation": rel, "adjudicator": row.get("adjudicator", ""),
-                              "notes": row.get("notes", ""), "round": rnd}
-    return results, adjud, problems
+                if rid in ai and row.get("ai_relation") != ai[rid]["relation"]:
+                    problems.append(f"round {n} check sheet: {rid} shows ai_relation "
+                                    f"{row.get('ai_relation')!r} but the AI label file says "
+                                    f"{ai[rid]['relation']!r}; the AI labels changed after "
+                                    f"the sheet was made")
+                    continue
+                hc, corr = row.get("human_check", ""), row.get("corrected_relation", "")
+                if not hc:
+                    continue
+                if hc not in checks_ok:
+                    problems.append(f"round {n} check sheet: {rid} human_check {hc!r} "
+                                    f"(use {sorted(checks_ok)})")
+                    continue
+                if hc == "wrong" and corr not in relations:
+                    problems.append(f"round {n} check sheet: {rid} marked wrong but "
+                                    f"corrected_relation is {corr!r}")
+                    continue
+                if hc == "wrong" and corr == ai.get(rid, {}).get("relation"):
+                    problems.append(f"round {n} check sheet: {rid} marked wrong but "
+                                    f"corrected_relation equals the AI label")
+                    continue
+                if hc == "ok" and corr and corr != ai.get(rid, {}).get("relation"):
+                    problems.append(f"round {n} check sheet: {rid} marked ok but has a "
+                                    f"different corrected_relation {corr!r}")
+                    continue
+                check[rid] = {"human_check": hc, "corrected_relation": corr or None,
+                              "checker": row.get("checker", ""),
+                              "notes": row.get("notes", ""), "round": n}
+
+    return {"rounds": rounds, "tasks": tasks, "task_round": task_round, "ai": ai,
+            "check": check, "ai_complete": ai_complete, "problems": problems}
 
 
-def resolve_items(cfg, candidates, labels, appeared, adjud) -> List[Dict[str, Any]]:
+def final_relation(rid: str, ann: Dict[str, Any]):
+    c = ann["check"].get(rid)
+    if not c:
+        return None
+    return ann["ai"][rid]["relation"] if c["human_check"] == "ok" else c["corrected_relation"]
+
+
+def resolve_items(cfg, candidates, ann) -> List[Dict[str, Any]]:
     out = []
     for item in candidates:
         accept = set(cfg["levels"][item["level"]]["accept_relations"])
-        state: Dict[str, Any] = {"item": item, "status": None, "candidate": None,
-                                 "final_relation": None}
+        state: Dict[str, Any] = {"item": item, "status": "exhausted", "candidate": None,
+                                 "final_relation": None, "rejected": []}
         for c in item["candidates"]:
             rid = c["review_id"]
-            if rid not in appeared:
+            if rid not in ann["task_round"]:
                 state.update(status="next_round", candidate=c)
                 break
-            final = adjud.get(rid, {}).get("relation") or labels.get(rid, {}).get("relation")
-            if not final:
-                state.update(status="pending", candidate=c)
+            if rid not in ann["ai"]:
+                state.update(status="awaiting_ai", candidate=c)
+                break
+            final = final_relation(rid, ann)
+            if final is None:
+                state.update(status="awaiting_check", candidate=c)
                 break
             if final in accept:
                 state.update(status="accepted", candidate=c, final_relation=final)
                 break
-        else:
-            state["status"] = "exhausted"
+            state["rejected"].append((rid, final))
         out.append(state)
     return out
 
 
-def build_files(cfg, states, groups, base_by_id, labels, judge, adjud,
-                draft: bool) -> List[str]:
+# --------------------------------------------------------------------------------------
+# Writing
+# --------------------------------------------------------------------------------------
+
+def write_check_sheet(cfg, n: int, ann) -> str:
+    rows = []
+    for t in ann["tasks"][n]:
+        a = ann["ai"][t["review_id"]]
+        rows.append({"review_id": t["review_id"], "split": t["split"],
+                     "question": t["question"],
+                     "original_passages": "\n\n".join(
+                         f"[passage {i}] {p}" for i, p in enumerate(t["original_passages"], 1)),
+                     "candidate_passage": t["candidate_passage"],
+                     "ai_relation": a["relation"], "ai_rationale": a["rationale"]})
+    path = round_path(resolve(cfg["outputs"]["review_dir"]), n, "check")
+    write_workbook(path, CHECK_COLUMNS, rows,
+                   {"human_check": cfg["annotation"]["check_values"],
+                    "corrected_relation": list(cfg["relations"])},
+                   f"Manual check of AI labels, round {n}", CHECK_INSTRUCTIONS,
+                   cfg["relations"], highlight=HUMAN_COLUMNS)
+    return path
+
+
+def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
     seed = cfg["seed"]
     by_level: Dict[str, Dict[str, Any]] = {lv: {} for lv in LEVELS}
     for s in states:
@@ -138,19 +237,14 @@ def build_files(cfg, states, groups, base_by_id, labels, judge, adjud,
                 if g["split"] != split:
                     continue
                 s = by_level[level][g["source_group_id"]]
-                c = s["candidate"] if not draft else s["item"]["candidates"][0]
+                c = s["item"]["candidates"][0] if draft else s["candidate"]
                 rid = c["review_id"]
-                lab, j, a = labels.get(rid, {}), judge.get(rid), adjud.get(rid)
+                a, k = ann["ai"].get(rid, {}), ann["check"].get(rid, {})
                 if draft:
-                    status = "draft_unreviewed"
-                elif a:
-                    status = "adjudicated"
-                elif j and j.get("relation") == lab.get("relation"):
-                    status = "judge_agreed"
-                elif j:
-                    status = "judge_disagreed_unadjudicated"
+                    status = "draft_unannotated"
                 else:
-                    status = "human_reviewed"
+                    status = "ai_label_confirmed" if k.get("human_check") == "ok" \
+                        else "ai_label_corrected"
                 extra = {
                     "noise_level": level,
                     "review_id": rid,
@@ -161,28 +255,29 @@ def build_files(cfg, states, groups, base_by_id, labels, judge, adjud,
                     "nearmiss_tier": c.get("nearmiss_tier"),
                     "auto_answer_coverage": c["answer_coverage"],
                     "auto_question_overlap_words": c["question_overlap_words"],
-                    "review_relation": (None if draft else s["final_relation"]),
-                    "human_relation": lab.get("relation"),
-                    "reviewer": lab.get("reviewer") or None,
-                    "review_round": lab.get("round"),
-                    "judge_relation": j.get("relation") if j else None,
-                    "judge_model": j.get("model") if j else None,
-                    "judge_model_digest": j.get("model_digest") if j else None,
-                    "adjudicated_relation": a.get("relation") if a else None,
+                    "review_relation": None if draft else s["final_relation"],
+                    "ai_relation": a.get("relation"),
+                    "ai_rationale": a.get("rationale"),
+                    "ai_annotator": a.get("annotator"),
+                    "human_check": k.get("human_check"),
+                    "corrected_relation": k.get("corrected_relation"),
+                    "checker": k.get("checker") or None,
+                    "review_round": k.get("round"),
                     "review_status": status,
                 }
                 for base in (base_by_id[aid] for aid in g["answer_ids"]):
                     records.append(make_variant(
                         base, cond, c["text"], s["item"]["insert_position"],
                         c["source_of_added_text"], cfg["passage_marker_regex"], seed, extra))
-            pattern = cfg["outputs"]["condition_files"][level]
-            path = resolve(pattern.format(split=split))
+            path = resolve(cfg["outputs"]["condition_files"][level].format(split=split))
             if draft:
                 path = os.path.join(resolve("data/stage2/draft"), os.path.basename(path))
             write_jsonl(path, records)
             written.append(path)
     return written
 
+
+# --------------------------------------------------------------------------------------
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
@@ -192,50 +287,61 @@ def main() -> int:
     ap.add_argument("--draft", action="store_true")
     args = ap.parse_args()
     cfg = load_config(resolve(args.config))
+    review_dir = resolve(cfg["outputs"]["review_dir"])
 
     groups = load_groups(cfg)
     base_by_id = {r["answer_id"]: r for split in ("dev", "test")
                   for r in read_jsonl(resolve(cfg["base"][split]))}
     candidates = load_candidates(cfg)
-    labels, appeared, problems = load_labels(cfg)
-    judge, adjud, jproblems = load_judge(cfg)
-    problems += jproblems
-    if problems:
-        print("Fix these in the workbooks first:")
-        for p in problems:
+    ann = load_annotation(cfg)
+
+    if args.draft:
+        states = resolve_items(cfg, candidates, ann)
+        for p in build_files(cfg, states, groups, base_by_id, ann, draft=True):
+            print("draft  " + os.path.relpath(p, PROJECT_ROOT))
+        print("Draft files ignore annotation and must never be used as condition files.")
+        return 0
+
+    if ann["problems"]:
+        print("Fix these first (nothing was written):")
+        for p in ann["problems"]:
             print("  - " + p)
         return 2
 
-    if args.draft:
-        states = resolve_items(cfg, candidates, labels, appeared, adjud)
-        for p in build_files(cfg, states, groups, base_by_id, labels, judge, adjud, draft=True):
-            print("draft  " + os.path.relpath(p, PROJECT_ROOT))
-        print("Draft files ignore review and must never be used as condition files.")
-        return 0
+    # -- check sheets for rounds whose AI labels are complete ------------------------
+    for n, files in ann["rounds"].items():
+        n_tasks = len(ann["tasks"].get(n, []))
+        n_ai = sum(1 for t in ann["tasks"].get(n, []) if t["review_id"] in ann["ai"])
+        if "ai" not in files:
+            print(f"round {n}: {n_tasks} tasks waiting for AI labels -> "
+                  f"{os.path.relpath(round_path(review_dir, n, 'ai'), PROJECT_ROOT)}")
+        elif not ann["ai_complete"][n]:
+            print(f"round {n}: AI labels cover {n_ai}/{n_tasks} tasks; finish them before "
+                  f"the check sheet is made")
+        elif "check" not in files and not args.status_only:
+            path = write_check_sheet(cfg, n, ann)
+            print(f"round {n}: AI labels complete -> wrote "
+                  f"{os.path.relpath(path, PROJECT_ROOT)} for manual check")
+            ann["rounds"][n]["check"] = path
 
-    states = resolve_items(cfg, candidates, labels, appeared, adjud)
+    states = resolve_items(cfg, candidates, ann)
     counts = collections.Counter((s["item"]["level"], s["status"]) for s in states)
-    print("Review status (items = source x level):")
-    print(f"  {'level':<9} {'accepted':>9} {'pending':>8} {'next':>6} {'exhausted':>10}")
+    cols = ("accepted", "awaiting_ai", "awaiting_check", "next_round", "exhausted")
+    print("\nStatus (items = source x level):")
+    print("  " + f"{'level':<9}" + "".join(f"{c:>15}" for c in cols))
     for lv in LEVELS:
-        print(f"  {lv:<9} {counts[(lv, 'accepted')]:>9} {counts[(lv, 'pending')]:>8} "
-              f"{counts[(lv, 'next_round')]:>6} {counts[(lv, 'exhausted')]:>10}")
-    reasons = collections.Counter(
-        labels[c["review_id"]]["relation"]
-        for s in states for c in s["item"]["candidates"]
-        if c["review_id"] in labels and c is not s["candidate"])
-    if reasons:
-        print(f"  rejected candidates by label: {dict(reasons)}")
-    unadjudicated = [s for s in states if s["status"] == "accepted"
-                     and (j := judge.get(s["candidate"]["review_id"]))
-                     and j.get("relation") != s["final_relation"]
-                     and s["candidate"]["review_id"] not in adjud]
-    if judge:
-        print(f"  judge results: {len(judge)}; disagreements awaiting adjudication: "
-              f"{len(unadjudicated)}")
+        print("  " + f"{lv:<9}" + "".join(f"{counts[(lv, c)]:>15}" for c in cols))
+    if ann["check"]:
+        n_chk = len(ann["check"])
+        corrected = sum(1 for c in ann["check"].values() if c["human_check"] == "wrong")
+        print(f"  manual check so far: {n_chk} AI labels checked, {corrected} corrected "
+              f"({corrected / n_chk:.0%})")
+    rejected = collections.Counter(rel for s in states for _, rel in s["rejected"])
+    if rejected:
+        print(f"  rejected candidates by final label: {dict(rejected)}")
 
-    status_path = resolve(cfg["outputs"]["status"])
     if not args.status_only:
+        status_path = resolve(cfg["outputs"]["status"])
         os.makedirs(os.path.dirname(status_path), exist_ok=True)
         with open(status_path, "w", encoding="utf-8") as fh:
             json.dump({f"{lv}/{st}": n for (lv, st), n in sorted(counts.items())}, fh,
@@ -248,35 +354,29 @@ def main() -> int:
         for s in exhausted[:20]:
             print("  - " + s["item"]["item_id"])
 
+    # -- next round of tasks for rejected items ----------------------------------------
     nxt = [s for s in states if s["status"] == "next_round"]
     if nxt and not args.status_only:
-        rounds = round_paths(resolve(cfg["outputs"]["review_dir"]))
-        n = (rounds[-1][0] + 1) if rounds else 1
-        rows = []
+        from irrelevant_candidates import order_tasks
+        n = (max(ann["rounds"]) + 1) if ann["rounds"] else 1
+        tasks = []
         for s in nxt:
             g = groups[s["item"]["source_group_id"]]
-            rows.append({"review_id": s["candidate"]["review_id"], "split": g["split"],
-                         "question": g["question"],
-                         "original_passages": render_passages_for_review(g["bodies"]),
-                         "candidate_passage": s["candidate"]["text"].strip(),
-                         "_sort": (g["question"].lower(), g["source_group_id"])})
-        from irrelevant_candidates import REVIEW_INSTRUCTIONS, order_review_rows
-        rows = order_review_rows(rows, cfg["seed"])
-        path = os.path.join(resolve(cfg["outputs"]["review_dir"]), f"round_{n:02d}.xlsx")
-        write_workbook(path, REVIEW_COLUMNS, rows, cfg["relations"], "relation",
-                       f"Irrelevant-evidence review, round {n}", REVIEW_INSTRUCTIONS)
-        print(f"\nwrote {os.path.relpath(path, PROJECT_ROOT)} ({len(rows)} rows) — "
-              f"replacement candidates for rejected items")
+            t = task_record(s["candidate"]["review_id"], g["split"], g["question"],
+                            g["bodies"], s["candidate"]["text"])
+            t["_sort"] = (g["question"].lower(), g["source_group_id"])
+            tasks.append(t)
+        path = round_path(review_dir, n, "tasks")
+        write_tasks(path, order_tasks(tasks, cfg["seed"]))
+        print(f"\nwrote {os.path.relpath(path, PROJECT_ROOT)} ({len(tasks)} replacement "
+              f"tasks for rejected items) -> next: Codex labels it")
 
     if any(s["status"] != "accepted" for s in states):
         print("\nNot every item is accepted yet; condition files were NOT written.")
         return 1
-    if unadjudicated:
-        print(f"\n{len(unadjudicated)} judge disagreement(s) are not adjudicated yet; "
-              f"files are written but marked 'judge_disagreed_unadjudicated'.")
     if args.status_only:
         return 0
-    for p in build_files(cfg, states, groups, base_by_id, labels, judge, adjud, draft=False):
+    for p in build_files(cfg, states, groups, base_by_id, ann, draft=False):
         print("wrote  " + os.path.relpath(p, PROJECT_ROOT))
     print("Next: python src/validate_variants.py")
     return 0

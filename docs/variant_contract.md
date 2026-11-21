@@ -100,8 +100,8 @@ Each irrelevant level declares `accept_relations` in `configs/variants.yaml`. Th
 review label, `perturbation.review_relation`, must be present and be one the level
 accepts: `unrelated` for `irrelevant_random`, `related_no_answer` for the topical and
 near-miss levels. A file built from unreviewed candidates therefore fails, by design. The
-validator trusts the recorded label; how labels are produced (human review, LLM
-proofread, adjudication) is documented in `docs/irrelevant_levels.md`.
+validator trusts the recorded label; how labels are produced (AI first pass by Codex,
+then a human check of every label) is documented in `docs/irrelevant_levels.md`.
 
 ### Annotation fields
 

@@ -1,7 +1,13 @@
 """Shared helpers for stage 2 (three levels of irrelevant evidence).
 
-Used by irrelevant_candidates.py, irrelevant_build.py and irrelevant_llm_judge.py so that
-text handling, variant construction and the review workbook format cannot drift apart.
+Used by irrelevant_candidates.py and irrelevant_build.py so that text handling, variant
+construction and the annotation file formats cannot drift apart.
+
+Annotation files per round NN (data/review/irrelevant/):
+  round_NN_tasks.jsonl      written by the pipeline; one blind task per candidate
+  round_NN_ai_labels.jsonl  written by Codex (GPT-6.1 sol); one label per task
+  round_NN_check.xlsx       written by the pipeline from the AI labels; a person marks each
+                            AI label ok, or wrong + corrected_relation
 """
 
 from __future__ import annotations
@@ -9,6 +15,7 @@ from __future__ import annotations
 import collections
 import glob
 import hashlib
+import json
 import os
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -137,35 +144,67 @@ def make_variant(base: Dict[str, Any], condition: str, added_body: str, position
 
 
 # --------------------------------------------------------------------------------------
-# Review workbooks
+# Annotation files
 # --------------------------------------------------------------------------------------
 
-REVIEW_COLUMNS = [
-    ("review_id", 14), ("split", 7), ("question", 34), ("original_passages", 70),
-    ("candidate_passage", 60), ("relation", 20), ("reviewer", 12), ("notes", 30),
+def task_record(rid: str, split: str, question: str, bodies: List[str],
+                candidate_text: str) -> Dict[str, Any]:
+    """One blind annotation task: no level, rank or donor query."""
+    return {"review_id": rid, "split": split, "question": question,
+            "original_passages": [b.strip() for b in bodies],
+            "candidate_passage": candidate_text.strip()}
+
+
+def write_tasks(path: str, tasks: List[Dict[str, Any]]) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        for t in tasks:
+            fh.write(json.dumps(t, ensure_ascii=False) + "\n")
+
+
+def round_files(review_dir: str) -> Dict[int, Dict[str, str]]:
+    """{round: {"tasks": path, "ai": path, "check": path}} for files that exist."""
+    found: Dict[int, Dict[str, str]] = collections.defaultdict(dict)
+    pat = re.compile(r"round_(\d+)_(tasks\.jsonl|ai_labels\.jsonl|check\.xlsx)$")
+    for p in glob.glob(os.path.join(review_dir, "round_*")):
+        m = pat.search(os.path.basename(p))
+        if m:
+            kind = {"tasks.jsonl": "tasks", "ai_labels.jsonl": "ai",
+                    "check.xlsx": "check"}[m.group(2)]
+            found[int(m.group(1))][kind] = p
+    return dict(sorted(found.items()))
+
+
+def round_path(review_dir: str, n: int, kind: str) -> str:
+    name = {"tasks": "tasks.jsonl", "ai": "ai_labels.jsonl", "check": "check.xlsx"}[kind]
+    return os.path.join(review_dir, f"round_{n:02d}_{name}")
+
+
+CHECK_COLUMNS = [
+    ("review_id", 14), ("split", 7), ("question", 30), ("original_passages", 60),
+    ("candidate_passage", 55), ("ai_relation", 18), ("ai_rationale", 40),
+    ("human_check", 12), ("corrected_relation", 20), ("checker", 10), ("notes", 28),
 ]
-ADJUDICATION_COLUMNS = [
-    ("review_id", 14), ("question", 34), ("candidate_passage", 60),
-    ("human_relation", 18), ("judge_relation", 18), ("judge_rationale", 50),
-    ("adjudicated_relation", 20), ("adjudicator", 12), ("notes", 30),
-]
+HUMAN_COLUMNS = ("human_check", "corrected_relation", "checker", "notes")
 
 
 def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[str, Any]],
-                   relations: Dict[str, str], label_column: str, title: str,
-                   instructions: List[str]) -> None:
-    """Review workbook: one data sheet with a drop-down on the label column, plus an
-    instructions sheet. Plain values only, so it opens in Excel, Numbers or Google Sheets."""
+                   dropdowns: Dict[str, List[str]], title: str,
+                   instructions: List[str], legend: Dict[str, str],
+                   highlight: Tuple[str, ...] = ()) -> None:
+    """Check workbook: one data sheet with drop-downs, plus an instructions sheet. Plain
+    values only, so it opens in Excel, Numbers or Google Sheets."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation
 
     wb = Workbook()
     ws = wb.active
-    ws.title = "review"
-    ws.append([c for c, _ in columns])
+    ws.title = "check"
+    names = [c for c, _ in columns]
+    ws.append(names)
     for row in rows:
-        ws.append([row.get(c, "") for c, _ in columns])
+        ws.append([row.get(c, "") for c in names])
     for i, (_, width) in enumerate(columns, 1):
         ws.column_dimensions[ws.cell(1, i).column_letter].width = width
     for cell in ws[1]:
@@ -176,16 +215,18 @@ def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[st
         for cell in r:
             cell.alignment = wrap
     ws.freeze_panes = "C2"
-    label_idx = [c for c, _ in columns].index(label_column) + 1
-    letter = ws.cell(1, label_idx).column_letter
-    dv = DataValidation(type="list", formula1='"' + ",".join(relations) + '"',
-                        allow_blank=True, showErrorMessage=True,
-                        errorTitle="Unknown label", error="Pick a label from the list.")
-    ws.add_data_validation(dv)
-    if rows:
-        dv.add(f"{letter}2:{letter}{len(rows) + 1}")
-    for r in range(2, len(rows) + 2):
-        ws.cell(r, label_idx).fill = PatternFill("solid", fgColor="FFF5CC")
+    for col, values in dropdowns.items():
+        letter = ws.cell(1, names.index(col) + 1).column_letter
+        dv = DataValidation(type="list", formula1='"' + ",".join(values) + '"',
+                            allow_blank=True, showErrorMessage=True,
+                            errorTitle="Unknown value", error="Pick a value from the list.")
+        ws.add_data_validation(dv)
+        if rows:
+            dv.add(f"{letter}2:{letter}{len(rows) + 1}")
+    for col in highlight:
+        idx = names.index(col) + 1
+        for r in range(2, len(rows) + 2):
+            ws.cell(r, idx).fill = PatternFill("solid", fgColor="FFF5CC")
 
     info = wb.create_sheet("instructions")
     info.column_dimensions["A"].width = 22
@@ -196,7 +237,7 @@ def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[st
         info.append(["", line])
     info.append([])
     info.append(["label", "meaning"])
-    for name, meaning in relations.items():
+    for name, meaning in legend.items():
         info.append([name, meaning])
     for r in info.iter_rows():
         for cell in r:
@@ -208,8 +249,11 @@ def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[st
 
 def read_workbook(path: str) -> List[Dict[str, Any]]:
     from openpyxl import load_workbook
-    ws = load_workbook(path, read_only=True, data_only=True)["review"]
-    rows = list(ws.iter_rows(values_only=True))
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = list(wb["check"].iter_rows(values_only=True))
+    finally:
+        wb.close()  # read-only mode keeps the file open otherwise (locks it on Windows)
     if not rows:
         return []
     header = [str(h) for h in rows[0]]
@@ -219,12 +263,3 @@ def read_workbook(path: str) -> List[Dict[str, Any]]:
             continue
         out.append({h: ("" if v is None else str(v).strip()) for h, v in zip(header, r)})
     return out
-
-
-def round_paths(review_dir: str, prefix: str = "round_") -> List[Tuple[int, str]]:
-    found = []
-    for p in glob.glob(os.path.join(review_dir, f"{prefix}*.xlsx")):
-        m = re.search(rf"{prefix}(\d+)\.xlsx$", p)
-        if m and not os.path.basename(p).startswith("~$"):
-            found.append((int(m.group(1)), p))
-    return sorted(found)

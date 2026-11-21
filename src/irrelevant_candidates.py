@@ -5,18 +5,20 @@ For every source in the base dataset and every level (random, topical, nearmiss)
 to `n_candidates` MS MARCO passages that pass the level's automatic filters, rank them,
 and write:
 
-  data/stage2/irrelevant_candidates.jsonl   every candidate, with provenance and scores
-  data/review/irrelevant/round_01.xlsx      blind review workbook (rank-1 candidates)
-  reports/irrelevant_levels_report.md       counts, filters and pool statistics
+  data/stage2/irrelevant_candidates.jsonl       every candidate, with provenance and scores
+  data/review/irrelevant/round_01_tasks.jsonl   blind annotation tasks (rank-1 candidates)
+                                                for Codex (docs/irrelevant_codex_annotation.md)
+  reports/irrelevant_levels_report.md           counts, filters and pool statistics
 
 Automatic filters only remove obvious failures; whether a passage is really irrelevant is
-decided by human review (docs/irrelevant_review_guide.md), then proofread by an LLM judge.
+decided by annotation: Codex labels each task, then a person checks every label
+(docs/irrelevant_manual_check_guide.md).
 
 Deterministic: same config, base files and MS MARCO revision -> byte-identical outputs.
 
 Usage:
     python src/irrelevant_candidates.py --config configs/irrelevant_levels.yaml
-    python src/irrelevant_candidates.py --no-review-sheet     # candidates only
+    python src/irrelevant_candidates.py --no-tasks     # candidates only
 """
 
 from __future__ import annotations
@@ -36,8 +38,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import PROJECT_ROOT, load_config, read_jsonl, resolve, sha256_file  # noqa: E402
 from irrelevant_common import (  # noqa: E402
-    LEVELS, MARKER_LINE, REVIEW_COLUMNS, as_body, content_words, jaccard, load_groups,
-    normalize_query, render_passages_for_review, review_id, write_workbook,
+    LEVELS, MARKER_LINE, as_body, content_words, jaccard, load_groups, normalize_query,
+    review_id, round_path, task_record, write_tasks,
 )
 
 BM25_K1, BM25_B = 1.2, 0.75
@@ -135,7 +137,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/irrelevant_levels.yaml")
-    ap.add_argument("--no-review-sheet", action="store_true")
+    ap.add_argument("--no-tasks", action="store_true")
     args = ap.parse_args()
     cfg = load_config(resolve(args.config))
     seed = cfg["seed"]
@@ -360,27 +362,26 @@ def main() -> int:
             fh.write(json.dumps(item, ensure_ascii=False) + "\n")
     print(f"wrote {os.path.relpath(cand_path, PROJECT_ROOT)}")
 
-    # ---- round-1 review workbook ------------------------------------------------------
-    if not args.no_review_sheet:
-        rows = []
+    # ---- round-1 annotation tasks -----------------------------------------------------
+    if not args.no_tasks:
+        tasks = []
         for item in lines:
             if not item["candidates"]:
                 continue
             g = groups[item["source_group_id"]]
             c = item["candidates"][0]
-            rows.append({"review_id": c["review_id"], "split": item["split"],
-                         "question": item["question"],
-                         "original_passages": render_passages_for_review(g["bodies"]),
-                         "candidate_passage": c["text"].strip(),
-                         "_sort": (item["question"].lower(), item["source_group_id"])})
-        rows = order_review_rows(rows, seed)
-        path = os.path.join(resolve(cfg["outputs"]["review_dir"]), "round_01.xlsx")
+            t = task_record(c["review_id"], item["split"], item["question"], g["bodies"],
+                            c["text"])
+            t["_sort"] = (item["question"].lower(), item["source_group_id"])
+            tasks.append(t)
+        tasks = order_tasks(tasks, seed)
+        path = round_path(resolve(cfg["outputs"]["review_dir"]), 1, "tasks")
         if os.path.exists(path):
-            sys.exit(f"ERROR: {os.path.relpath(path, PROJECT_ROOT)} already exists. It may "
-                     f"hold human labels; move it away deliberately before regenerating.")
-        write_workbook(path, REVIEW_COLUMNS, rows, cfg["relations"], "relation",
-                       "Irrelevant-evidence review, round 1", REVIEW_INSTRUCTIONS)
-        print(f"wrote {os.path.relpath(path, PROJECT_ROOT)} ({len(rows)} rows)")
+            sys.exit(f"ERROR: {os.path.relpath(path, PROJECT_ROOT)} already exists and may "
+                     f"have AI labels or checks built on it; move it away deliberately "
+                     f"before regenerating.")
+        write_tasks(path, tasks)
+        print(f"wrote {os.path.relpath(path, PROJECT_ROOT)} ({len(tasks)} tasks)")
 
     write_report(cfg, groups, lines, shortfalls, unmatched, marco, files, len(excluded),
                  len(random_rows))
@@ -390,28 +391,18 @@ def main() -> int:
     return 0
 
 
-REVIEW_INSTRUCTIONS = [
-    "Each row shows a question, the passages originally retrieved for it, and ONE candidate passage.",
-    "Fill the yellow 'relation' cell with the label that best describes how the CANDIDATE relates to the QUESTION.",
-    "Judge the candidate against the question, not against how good the original passages are.",
-    "Put your initials in 'reviewer'. Use 'notes' for anything unclear.",
-    "Leave a row blank if you are unsure; it stays pending and can be labelled later.",
-    "Full guide with examples: docs/irrelevant_review_guide.md",
-]
-
-
-def order_review_rows(rows: List[Dict[str, Any]], seed: int) -> List[Dict[str, Any]]:
-    """Group rows by question so a reviewer reads one question at a time, and shuffle the
-    candidates within a question so their order does not reveal the level."""
+def order_tasks(tasks: List[Dict[str, Any]], seed: int) -> List[Dict[str, Any]]:
+    """Group tasks by question so annotator and checker read one question at a time, and
+    shuffle the candidates within a question so their order does not reveal the level."""
     by_q: Dict[tuple, List[Dict[str, Any]]] = collections.OrderedDict()
-    for r in sorted(rows, key=lambda r: (r["_sort"], r["review_id"])):
-        by_q.setdefault(r["_sort"], []).append(r)
+    for t in sorted(tasks, key=lambda t: (t["_sort"], t["review_id"])):
+        by_q.setdefault(t["_sort"], []).append(t)
     out = []
-    for key, rs in by_q.items():
-        random.Random(f"{seed}:review-order:{key[1]}").shuffle(rs)
-        out.extend(rs)
-    for r in out:
-        r.pop("_sort", None)
+    for key, ts in by_q.items():
+        random.Random(f"{seed}:review-order:{key[1]}").shuffle(ts)
+        out.extend(ts)
+    for t in out:
+        t.pop("_sort", None)
     return out
 
 
@@ -422,7 +413,7 @@ def write_report(cfg, groups, lines, shortfalls, unmatched, marco, files, n_excl
     L.append("# Stage 2 — irrelevant-evidence candidates (generated)\n")
     L.append("Written by `src/irrelevant_candidates.py`. Do not edit by hand; re-run the "
              "script. Design and rationale: `configs/irrelevant_levels.yaml`, "
-             "`docs/irrelevant_review_guide.md`.\n")
+             "`docs/irrelevant_levels.md`.\n")
     L.append(f"- MS MARCO {cfg['msmarco']['config']} {cfg['msmarco']['split']} @ "
              f"`{cfg['msmarco']['revision']}`: {len(marco.rows):,} queries in "
              f"{len(files)} shards")

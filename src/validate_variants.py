@@ -207,7 +207,7 @@ def validate_one(
             if value is None or (isinstance(value, str) and not value.strip()):
                 missing_meta.append(f"{aid}.{field}")
         # conditions built from reviewed material: the final review label must be one the
-        # condition accepts (e.g. a "random" passage must have been judged unrelated)
+        # condition accepts (e.g. a "random" passage must have been labelled unrelated)
         if spec.get("accept_relations") and meta.get("review_relation") is not None \
                 and meta["review_relation"] not in spec["accept_relations"]:
             bad_review.append(f"{aid}.review_relation={meta['review_relation']!r}")

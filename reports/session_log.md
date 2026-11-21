@@ -237,3 +237,44 @@ on top of the balanced base dataset above. Design and workflow:
 **Not done yet:** manual review of round 1 (and follow-up rounds), the LLM judge run (Ollama
 is not installed on this machine), adjudication, and therefore the final condition files.
 `irrelevant_build.py` refuses to produce them before review is complete.
+
+## Stage 2 revised: Codex annotation first, then manual check (2026-11-21, member B)
+
+Supersedes the review workflow in the entry above. Shiqi decided to use Codex with
+GPT-6.1 sol for the first-pass annotation and to check its labels by hand, instead of
+human labelling followed by an LLM-judge proofread.
+
+**Removed:** `src/irrelevant_llm_judge.py`, its prompt (`configs/prompts/`), the
+`llm_judge` config block, adjudication workbooks, and the blind round-1 labelling
+workbook. Ollama is no longer needed.
+
+**New order of checking, per round:**
+1. `irrelevant_candidates.py` / `irrelevant_build.py` write blind tasks,
+   `data/review/irrelevant/round_NN_tasks.jsonl`.
+2. Codex (GPT-6.1 sol) writes `round_NN_ai_labels.jsonl` using the prompt in
+   `docs/irrelevant_codex_annotation.md`: one label plus a one-sentence rationale per
+   task, no keyword heuristics.
+3. `irrelevant_build.py` validates the AI labels (every task once, known labels, valid
+   JSON) and writes `round_NN_check.xlsx`.
+4. A person marks every AI label `ok`, or `wrong` plus `corrected_relation`
+   (`docs/irrelevant_manual_check_guide.md`). The human decision is final.
+5. `irrelevant_build.py` issues replacement tasks for rejected items, or writes the
+   condition files once every item is accepted.
+
+Records now carry `ai_relation`, `ai_rationale`, `ai_annotator`, `human_check`,
+`corrected_relation`, `checker`, and `review_status` (`ai_label_confirmed` /
+`ai_label_corrected`), so the AI's correction rate can be reported. The contract rule is
+unchanged: `review_relation` (the final label) must be one the level accepts.
+
+**Unchanged:** candidates (same file, byte-identical), insert slots (random, shared across
+levels), level accept rules, record shape.
+
+**Verified:** 89 tests (6 new for the annotation cycle: waiting for complete AI labels,
+bad AI labels rejected by line, wrong-without-correction rejected, human override and
+level-specific acceptance, full cycle to validated files, exhaustion). A rehearsal on the
+real data in a scratch copy, with a stand-in for Codex and the checker (30 corrections):
+939 tasks → check sheet → 30 replacement tasks in round 2 → six condition files, 500
+records per level, zero validator failures. The rehearsal files were deleted; nothing in
+the repo came from it.
+
+**Next:** run Codex on `round_01_tasks.jsonl` (939 tasks), then the manual check.
