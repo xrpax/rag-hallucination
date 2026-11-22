@@ -117,3 +117,26 @@ relations:
   helps_answer: "Contains information that answers or partly answers the question, or that supports or contradicts a likely answer."
   duplicate: "Substantially repeats one of the original passages."
   unusable: "Garbled, empty, navigation or boilerplate text, non-English, or otherwise not a real passage."
+
+# ---- Topical extension (added 2026-11-22, after round 5) ------------------------------------
+# After 5 rounds, 53 topical items were still open with acceptance falling (27% -> 13% -> 9%):
+# lower-ranked candidates were split between "too far" (unrelated) and "too close"
+# (helps_answer). src/irrelevant_extend_topical.py adds extra candidates to items that are
+# still open, drawn from a wider pool of similar queries and filtered to the band between
+# the two. They are ranked right after the candidates already annotated; the item's
+# never-annotated old candidates move behind them. Annotated candidates keep their ranks;
+# closed items are never touched. Each new candidate records `extension: topical_wider_pool_v1`.
+topical_extension:
+  similar_queries: 2000                 # wider than levels.topical.similar_queries (200)
+  max_donor_query_jaccard: 0.5          # still drop paraphrases of the question
+  min_question_overlap_words: 2         # closer to the topic than before (was 1); all of them if the question has fewer
+  max_answer_coverage: 0.12             # further from the answer than before (was 0.20)
+  max_jaccard_with_original_passage: 0.5
+  max_candidates_per_donor_query: 1
+  n_extra: 10                           # appended per open item
+  # Niche questions (e.g. "difference between tobiano and overo") may find almost nothing
+  # under the strict band. Only when fewer than `min_strict` strict candidates exist, top up
+  # with a relaxed tier: wider length band and one shared topic word. The answer-coverage
+  # cap stays the same. Recorded as `extension: topical_wider_pool_v1_relaxed`.
+  min_strict: 3
+  relaxed: {length_match: {min_factor: 0.5, max_factor: 2.0}, min_question_overlap_words: 1}

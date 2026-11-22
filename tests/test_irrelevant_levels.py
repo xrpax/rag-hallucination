@@ -374,3 +374,48 @@ class TestRealCandidates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(os.path.exists(REAL_CANDS), "candidates not generated")
+class TestTopicalExtension(unittest.TestCase):
+    """Candidates appended by src/irrelevant_extend_topical.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.items = read_jsonl(REAL_CANDS)
+        cls.ext = REAL_CFG["topical_extension"]
+
+    def test_only_topical_items_are_extended(self):
+        for x in self.items:
+            if any(c.get("extension") for c in x["candidates"]):
+                self.assertEqual(x["level"], "topical")
+
+    def test_extension_candidates_meet_the_tighter_band(self):
+        from irrelevant_common import content_words
+        for x in self.items:
+            nq = len(content_words(x["question"]))
+            for c in x["candidates"]:
+                tag = c.get("extension")
+                if not tag:
+                    continue
+                self.assertLessEqual(c["answer_coverage"], self.ext["max_answer_coverage"])
+                need = (self.ext["relaxed"]["min_question_overlap_words"]
+                        if tag.endswith("_relaxed") else self.ext["min_question_overlap_words"])
+                self.assertGreaterEqual(c["question_overlap_words"], min(need, nq))
+
+    def test_ranks_are_consecutive_and_ids_unique(self):
+        for x in self.items:
+            self.assertEqual([c["rank"] for c in x["candidates"]],
+                             list(range(1, len(x["candidates"]) + 1)))
+            ids = [c["review_id"] for c in x["candidates"]]
+            self.assertEqual(len(ids), len(set(ids)))
+
+    def test_every_annotated_candidate_is_still_present(self):
+        import glob as _glob
+        ids = {c["review_id"] for x in self.items for c in x["candidates"]}
+        lv = {c["review_id"]: x["level"] for x in self.items for c in x["candidates"]}
+        for p in _glob.glob(os.path.join(ROOT, "data/review/irrelevant/round_*_tasks.jsonl")):
+            for t in read_jsonl(p):
+                # near-miss tasks from rounds 1-2 are intentionally gone from the candidates
+                if t["review_id"] in lv or not t["review_id"]:
+                    self.assertIn(t["review_id"], ids)

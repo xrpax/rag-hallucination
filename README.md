@@ -80,6 +80,7 @@ configs/variants.yaml         the contract: preserved fields, per-condition rule
 configs/irrelevant_levels.yaml  stage 2 (B): rules for the two irrelevant levels
 src/irrelevant_candidates.py  stage 2: rank MS MARCO distractor candidates, round-1 tasks
 src/irrelevant_build.py       stage 2: AI labels -> check sheet -> next round or condition files
+src/irrelevant_extend_topical.py  stage 2: extra, tighter topical candidates for items still open
 scripts/download_msmarco.sh   pinned, checksum-verified MS MARCO (only to regenerate candidates)
 data/stage2/                  ranked candidates (tracked); draft builds (ignored)
 data/review/irrelevant/       per round: _tasks.jsonl, Codex _ai_labels.jsonl, _check.xlsx
@@ -128,8 +129,9 @@ Order of checking: Codex (GPT-6.1 sol) labels every candidate
 ([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
 checks every AI label
 ([docs/irrelevant_manual_check_guide.md](docs/irrelevant_manual_check_guide.md)).
-Status: rounds 1–2 annotated and checked; round-3 tasks
-`data/review/irrelevant/round_03_tasks.jsonl` (93) are waiting for Codex. A planned
+Status: rounds 1–5 annotated and checked (random 313/313, topical 260/313); round-6 tasks
+`data/review/irrelevant/round_06_tasks.jsonl` (53, from the topical extension) are waiting
+for Codex. A planned
 third level, near-miss, was dropped after round 2 because 69% of its candidates answered
 the question; see [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
 

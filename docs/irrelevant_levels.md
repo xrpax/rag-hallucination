@@ -72,6 +72,26 @@ these passages come from outside the 500-record dataset and carry no labels.
 These are only a coarse first pass. Word overlap cannot tell "about the same topic" from
 "answers the question", which is why annotation (AI first pass, human check) decides.
 
+## Topical extension (after round 5)
+
+After five rounds, 53 topical items were still open and acceptance was falling (27% → 13%
+→ 9% per round). Their lower-ranked candidates were split between too far (`unrelated`)
+and too close (`helps_answer`). `src/irrelevant_extend_topical.py` (settings in
+`topical_extension` in the config) gave just those 53 items new candidates:
+
+- searched the 2,000 most similar MS MARCO queries instead of 200;
+- kept only passages sharing at least 2 topic words with the question (all of them if the
+  question has fewer) and covering at most 12% of an answer's words (was 1 and 20%);
+- for niche questions where that found fewer than 3, a relaxed tier (length 0.5–2.0×, one
+  shared topic word, same answer cap) topped up;
+- 509 new candidates in total, 3–10 per item (413 strict, 96 relaxed), each tagged in
+  `perturbation.extension` (`topical_wider_pool_v1` or `..._relaxed`) in the final files.
+
+Ordering rule: candidates already sent to annotation keep their ranks; the new ones come
+next; the item's never-annotated old candidates move to the end. The other 573 items are
+unchanged, and the script refuses to write if any annotated candidate or insert slot
+would change. Report how many final topical passages came from the extension.
+
 ## Shared design choices
 
 - **One passage per record**, so evidence grows by about a third (3 → 4 passages).
@@ -112,7 +132,7 @@ The order of checking, per round:
    is accepted, then the condition files are written.
 
 Progress: round 1 had 939 tasks and round 2 had 403 (both included the near-miss level).
-After round 2, random is 312/313 and topical 221/313 accepted; round 3 has 93 tasks.
+After round 5, random is 313/313 and topical 260/313; round 6 (53 tasks) uses the topical extension below.
 
 ## Workflow
 
@@ -162,7 +182,8 @@ The four condition files: `data/processed/irrelevant_{random,topical}_{dev,test}
 
 On top of the shared contract fields (`docs/variant_contract.md`), `perturbation` has:
 `noise_level`, `review_id`, `candidate_rank`, `donor_query_id`, `donor_query`,
-`donor_passage_index`, `auto_answer_coverage`, `auto_question_overlap_words`,
+`donor_passage_index`, `extension` (topical extension tag or null), `auto_answer_coverage`,
+`auto_question_overlap_words`,
 `review_relation` (final label), `ai_relation`, `ai_rationale`, `ai_annotator`,
 `human_check`, `corrected_relation`, `checker`, `review_round`, and `review_status`
 (`ai_label_confirmed` or `ai_label_corrected`).

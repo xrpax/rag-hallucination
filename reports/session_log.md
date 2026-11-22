@@ -307,3 +307,18 @@ header row since Numbers can rename sheets); `.numbers` working copies gitignore
 stale LLM-judge comment removed from `requirements.txt`.
 
 **Status after round 2:** random 312/313, topical 221/313. Next: Codex on round 3.
+
+## Stage 2: rounds 3–5, topical extension (2026-11-22, member B)
+
+Rounds 3–5 annotated by Codex and checked by Shiqi (218 more labels, all ok). After round 5:
+random 313/313, topical 260/313. Topical acceptance fell 27% → 13% → 9% per round, with
+rejections split between unrelated and helps_answer, so the 53 open items would likely
+have exhausted their 10 candidates.
+
+`src/irrelevant_extend_topical.py` added 509 candidates to those 53 items only (wider pool
+of 2,000 similar queries; ≥2 shared topic words; ≤12% answer coverage; relaxed tier for
+niche questions with <3 strict hits). New candidates are ranked right after the annotated
+ones; annotated ranks and insert slots are unchanged (asserted by the script and verified
+against a backup: the other 573 items are byte-identical). Round 6 was first issued from
+the old rank 6 and immediately regenerated, before any labelling, so it uses the new
+candidates: 53 tasks. Tests added (94 pass).

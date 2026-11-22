@@ -252,6 +252,7 @@ def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
                     "donor_query_id": c["donor_query_id"],
                     "donor_query": c["donor_query"],
                     "donor_passage_index": c["donor_passage_index"],
+                    "extension": c.get("extension"),
                     "auto_answer_coverage": c["answer_coverage"],
                     "auto_question_overlap_words": c["question_overlap_words"],
                     "review_relation": None if draft else s["final_relation"],
