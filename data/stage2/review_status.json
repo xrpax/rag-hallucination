@@ -1,5 +1,6 @@
 {
- "nearmiss/awaiting_ai": 313,
- "random/awaiting_ai": 313,
- "topical/awaiting_ai": 313
+ "random/accepted": 312,
+ "random/next_round": 1,
+ "topical/accepted": 221,
+ "topical/next_round": 92
 }

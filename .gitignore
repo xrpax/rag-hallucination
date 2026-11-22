@@ -28,3 +28,5 @@ __pycache__/
 data/stage2/draft/
 # Excel lock files while a review workbook is open
 ~$*.xlsx
+# Apple Numbers working copies of check sheets; export to .xlsx for the build
+data/review/**/*.numbers

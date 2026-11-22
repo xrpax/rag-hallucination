@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from common import passage_offsets, read_jsonl, resolve, sha256_json, sha256_text
 
-LEVELS = ("random", "topical", "nearmiss")
+LEVELS = ("random", "topical")
 
 STOPWORDS = frozenset("""
 the a an and or of to in on for with is are was were be been being by as at from that this
@@ -251,12 +251,22 @@ def read_workbook(path: str) -> List[Dict[str, Any]]:
     from openpyxl import load_workbook
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
-        rows = list(wb["check"].iter_rows(values_only=True))
+        # Apple Numbers and Google Sheets may rename the sheet on export
+        # (e.g. "check - Table 1"), so find it by its header row, not its name.
+        rows = []
+        names = (["check"] if "check" in wb.sheetnames else []) + \
+            [n for n in wb.sheetnames if n != "check"]
+        for name in names:
+            candidate = list(wb[name].iter_rows(values_only=True))
+            header = [str(h).strip() if h is not None else "" for h in (candidate[0] if candidate else [])]
+            if "review_id" in header and "human_check" in header:
+                rows = candidate
+                break
     finally:
         wb.close()  # read-only mode keeps the file open otherwise (locks it on Windows)
     if not rows:
         return []
-    header = [str(h) for h in rows[0]]
+    header = [str(h).strip() if h is not None else "" for h in rows[0]]
     out = []
     for r in rows[1:]:
         if r is None or all(v in (None, "") for v in r):

@@ -278,3 +278,32 @@ records per level, zero validator failures. The rehearsal files were deleted; no
 the repo came from it.
 
 **Next:** run Codex on `round_01_tasks.jsonl` (939 tasks), then the manual check.
+
+## Stage 2: near-miss dropped, two levels kept (2026-11-22, member B)
+
+Shiqi ran Codex (GPT-6.1 sol) on rounds 1 and 2 and checked every AI label by hand:
+939 + 403 = 1,342 labels, all marked ok (no corrections). Ten-row spot checks of the
+accepted passages from each round agreed with the labels.
+
+**Decision: drop the near-miss level; keep random and topical.**
+
+| | |
+|---|---|
+| Evidence | 545 near-miss candidates judged over two rounds; 375 (69%) helped answer the question, 119 were acceptable. Only 119 of 313 sources had an acceptable near-miss passage, and most open sources had few or no same-question passages left. |
+| Why not top up or merge | Topping up from similar questions would make near-miss mostly a copy of topical. A merged "related" level would give a same-question passage only where one happened to be acceptable, confounding relatedness with question type. |
+| What remains | Two uniform levels, random and topical, differing only in relatedness. |
+| Kept as a finding | For most questions, the passages a real retriever returned but RAGTruth did not use do answer the question. Reported in docs/irrelevant_levels.md; the near-miss annotations stay in round_01_* and round_02_*. |
+
+**Changes:** near-miss removed from `configs/irrelevant_levels.yaml`,
+`configs/variants.yaml`, the candidate script and the build; four condition files instead
+of six. `n_candidates` raised from 5 to 10 so open topical items do not run out; verified
+that ranks 1–5 and insert slots of all 626 random/topical items are byte-identical to
+before, so no check was invalidated. Round 3 regenerated before any labelling: 93 tasks
+(92 topical, 1 random) instead of 287. Tests updated (90 pass), including one asserting
+near-miss is not a condition.
+
+**Also in this commit:** round 1–2 AI labels and check sheets (Numbers export, read by
+header row since Numbers can rename sheets); `.numbers` working copies gitignored; the
+stale LLM-judge comment removed from `requirements.txt`.
+
+**Status after round 2:** random 312/313, topical 221/313. Next: Codex on round 3.

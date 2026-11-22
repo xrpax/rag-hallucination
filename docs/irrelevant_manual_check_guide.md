@@ -37,8 +37,7 @@ The question is always: **does the candidate passage help answer the question?**
 `helps_answer`.** A distractor that secretly helps would change the correct verdict for
 the answer, which breaks the experiment; a rejected candidate only costs a replacement.
 
-You are not told which kind of distractor a row is meant to be (random, topical or
-near-miss). Check whether the label describes the passage; the pipeline decides acceptance
+You are not told which kind of distractor a row is meant to be (random or topical). Check whether the label describes the passage; the pipeline decides acceptance
 afterwards.
 
 ## Example (question: "age vs income data")
@@ -62,7 +61,7 @@ The AI's most likely mistakes, worth extra attention:
 - **Calling something `related_no_answer` when one sentence actually helps.** The most
   important error to catch, because it would let a helpful passage in.
 - **Calling a same-topic passage `unrelated`.** Less harmful (the row is rejected for the
-  topical and near-miss levels and replaced), but correct it anyway.
+  topical level and replaced), but correct it anyway.
 - **`unusable` for a real passage that just has some clutter**, or the reverse.
 - **Near-copies of an original passage** that should be `duplicate`.
 

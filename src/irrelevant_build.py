@@ -23,7 +23,7 @@ The human decision is final. Each (source, level) item then resolves to:
 
 Every run does whatever is possible: writes check workbooks for rounds whose AI labels are
 complete, writes the next round's tasks for rejected items, and, once every item is
-accepted, writes data/processed/irrelevant_{random,topical,nearmiss}_{dev,test}.jsonl.
+accepted, writes data/processed/irrelevant_{random,topical}_{dev,test}.jsonl.
 Exits 1 while work remains, 2 if an input file has problems that must be fixed.
 
 Usage:
@@ -252,7 +252,6 @@ def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
                     "donor_query_id": c["donor_query_id"],
                     "donor_query": c["donor_query"],
                     "donor_passage_index": c["donor_passage_index"],
-                    "nearmiss_tier": c.get("nearmiss_tier"),
                     "auto_answer_coverage": c["answer_coverage"],
                     "auto_question_overlap_words": c["question_overlap_words"],
                     "review_relation": None if draft else s["final_relation"],

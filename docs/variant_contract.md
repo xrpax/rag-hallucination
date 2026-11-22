@@ -1,7 +1,7 @@
 # The evidence-condition contract
 
-Every condition file — A's `original`, B's three irrelevant levels (`irrelevant_random`,
-`irrelevant_topical`, `irrelevant_nearmiss`), C's `contradictory` — is derived
+Every condition file — A's `original`, B's two irrelevant levels (`irrelevant_random`,
+`irrelevant_topical`), C's `contradictory` — is derived
 from the same 500 base records and must obey the rules below. They are **enforced**, not
 advisory: `src/validate_variants.py` checks all of them and exits nonzero, naming the
 offending `answer_id`s.
@@ -69,7 +69,7 @@ These must be copied without change: `answer_id`, `source_id`, `source_group_id`
 
 ### Condition semantics
 
-For **additive** conditions (the three `irrelevant_*` levels, `contradictory`):
+For **additive** conditions (the two `irrelevant_*` levels, `contradictory`):
 
 | Check | Fails when |
 |---|---|
@@ -89,7 +89,7 @@ evidence must be shorter than the original.
 
 | Condition | Must be present and nonempty |
 |---|---|
-| `irrelevant_random`, `irrelevant_topical`, `irrelevant_nearmiss` | `added_text`, `insert_position`, `source_of_added_text`, `review_relation` |
+| `irrelevant_random`, `irrelevant_topical` | `added_text`, `insert_position`, `source_of_added_text`, `review_relation` |
 | `contradictory` | `added_text`, `insert_position`, `target_claim` |
 | `support_removed` | `removed_text` |
 | `original` | none |
@@ -98,8 +98,8 @@ evidence must be shorter than the original.
 
 Each irrelevant level declares `accept_relations` in `configs/variants.yaml`. The final
 review label, `perturbation.review_relation`, must be present and be one the level
-accepts: `unrelated` for `irrelevant_random`, `related_no_answer` for the topical and
-near-miss levels. A file built from unreviewed candidates therefore fails, by design. The
+accepts: `unrelated` for `irrelevant_random`, `related_no_answer` for
+`irrelevant_topical`. A file built from unreviewed candidates therefore fails, by design. The
 validator trusts the recorded label; how labels are produced (AI first pass by Codex,
 then a human check of every label) is documented in `docs/irrelevant_levels.md`.
 

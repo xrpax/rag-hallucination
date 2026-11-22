@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for stage 2 (three levels of irrelevant evidence).
+"""Tests for stage 2 (two levels of irrelevant evidence: random, topical).
 
 Everything runs on synthetic data in a temp directory: a fake base dataset, a fake
 candidates file, AI label files and check workbooks written by the test. No MS MARCO,
@@ -56,7 +56,7 @@ def make_candidates(groups):
     from irrelevant_common import as_body, review_id
     lines = []
     for gid, (split, question, aids) in groups.items():
-        for level in ("random", "topical", "nearmiss"):
+        for level in ("random", "topical"):
             cands = []
             for rank in (1, 2, 3):
                 src = f"msmarco:{level}{gid}:passage{rank}"
@@ -78,8 +78,7 @@ def make_candidates(groups):
 class TestAnnotationCycle(unittest.TestCase):
     """tasks -> AI labels -> check sheet -> manual check -> next round -> final files."""
 
-    GOOD = {"random": "unrelated", "topical": "related_no_answer",
-            "nearmiss": "related_no_answer"}
+    GOOD = {"random": "unrelated", "topical": "related_no_answer"}
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -102,7 +101,7 @@ class TestAnnotationCycle(unittest.TestCase):
             "candidates": cand_path, "review_dir": os.path.join(d, "review"),
             "report": os.path.join(d, "r.md"), "status": os.path.join(d, "status.json"),
             "condition_files": {lv: os.path.join(d, f"irrelevant_{lv}_{{split}}.jsonl")
-                                for lv in ("random", "topical", "nearmiss")},
+                                for lv in ("random", "topical")},
         }
         self.cfg, self.d = cfg, d
         self.rdir = cfg["outputs"]["review_dir"]
@@ -234,7 +233,7 @@ class TestAnnotationCycle(unittest.TestCase):
         self.assertEqual(st["random:grp-a"], "accepted")       # unrelated fits random
         self.assertEqual(st["topical:grp-a"], "accepted")      # corrected by the human
         self.assertEqual(st["topical:grp-b"], "next_round")    # unrelated does not fit topical
-        self.assertEqual(st["nearmiss:grp-a"], "next_round")
+        self.assertEqual(st["random:grp-b"], "accepted")
 
     def test_full_cycle_to_validated_condition_files(self):
         import validate_variants as vv
@@ -244,14 +243,14 @@ class TestAnnotationCycle(unittest.TestCase):
         self.write_ai(1, ai1)
         self.build()
         checks = {rid: ("ok", None) for rid in ai1}
-        checks[self.cand("nearmiss", "grp-b", 1)] = ("wrong", "helps_answer")  # AI missed it
+        checks[self.cand("topical", "grp-b", 1)] = ("wrong", "helps_answer")  # AI missed it
         self.fill_check(1, checks)
         self.assertEqual(self.build(), 1)                      # round 2 issued
         self.assertEqual([t["review_id"] for t in self.tasks(2)],
-                         [self.cand("nearmiss", "grp-b", 2)])
-        self.write_ai(2, {self.cand("nearmiss", "grp-b", 2): "related_no_answer"})
+                         [self.cand("topical", "grp-b", 2)])
+        self.write_ai(2, {self.cand("topical", "grp-b", 2): "related_no_answer"})
         self.build()
-        self.fill_check(2, {self.cand("nearmiss", "grp-b", 2): ("ok", None)})
+        self.fill_check(2, {self.cand("topical", "grp-b", 2): ("ok", None)})
         self.assertEqual(self.build(), 0, self.last_output)
 
         base_by_id = {r["answer_id"]: r for sp in ("dev", "test")
@@ -269,8 +268,8 @@ class TestAnnotationCycle(unittest.TestCase):
                 with redirect_stdout(io.StringIO()):
                     vv.validate_one(path, f"irrelevant_{lv}", sp, base_by_id, VARIANTS_CFG, rep)
                 self.assertEqual(rep.failures, [], f"{lv}/{sp}")
-        nm = read_jsonl(self.cfg["outputs"]["condition_files"]["nearmiss"].format(split="test"))
-        self.assertEqual(nm[0]["perturbation"]["candidate_rank"], 2)
+        tp = read_jsonl(self.cfg["outputs"]["condition_files"]["topical"].format(split="test"))
+        self.assertEqual(tp[0]["perturbation"]["candidate_rank"], 2)
         dev = read_jsonl(self.cfg["outputs"]["condition_files"]["random"].format(split="dev"))
         self.assertEqual(dev[0]["evidence"], dev[1]["evidence"])  # shared distractor
 
@@ -321,9 +320,12 @@ class TestVariantConstruction(unittest.TestCase):
 
 
 class TestContract(unittest.TestCase):
-    def test_three_levels_declared_with_accept_rules(self):
-        for lv, acc in (("random", ["unrelated"]), ("topical", ["related_no_answer"]),
-                        ("nearmiss", ["related_no_answer"])):
+    def test_near_miss_is_not_a_condition(self):
+        self.assertNotIn("irrelevant_nearmiss", VARIANTS_CFG["conditions"])
+        self.assertNotIn("nearmiss", REAL_CFG["levels"])
+
+    def test_two_levels_declared_with_accept_rules(self):
+        for lv, acc in (("random", ["unrelated"]), ("topical", ["related_no_answer"])):
             spec = VARIANTS_CFG["conditions"][f"irrelevant_{lv}"]
             self.assertEqual(spec["accept_relations"], acc)
             self.assertIn("review_relation", spec["requires"])
@@ -341,7 +343,8 @@ class TestRealCandidates(unittest.TestCase):
         cls.items = read_jsonl(REAL_CANDS)
 
     def test_every_source_and_level_has_candidates(self):
-        self.assertEqual(len(self.items), 313 * 3)
+        self.assertEqual(len(self.items), 313 * 2)
+        self.assertEqual({x["level"] for x in self.items}, {"random", "topical"})
         self.assertTrue(all(x["candidates"] for x in self.items))
 
     def test_levels_share_insert_position(self):

@@ -6,13 +6,12 @@ Written by `src/irrelevant_candidates.py`. Do not edit by hand; re-run the scrip
 - RAGTruth QA questions excluded from random/topical pools: 989 MS MARCO rows
 - Random pool: 20,000 sampled non-RAGTruth queries
 - Sources: 313 (500 records); unmatched to an MS MARCO query: 0
-- Candidates per item (max): 5
+- Candidates per item (max): 10
 
 | Level | Items | With >= 1 candidate | Mean candidates | Median answer coverage (rank 1) | Median question overlap (rank 1) | Median length factor (rank 1) |
 |---|---|---|---|---|---|---|
-| random | 313 | 313 | 5.00 | 0.000 | 0.0 | 0.97 |
-| topical | 313 | 313 | 5.00 | 0.069 | 1.0 | 1.00 |
-| nearmiss | 313 | 313 | 5.00 | 0.115 | 2.0 | 0.90 |
+| random | 313 | 313 | 10.00 | 0.000 | 0.0 | 0.97 |
+| topical | 313 | 313 | 9.96 | 0.069 | 1.0 | 1.00 |
 
 Insert position per source (shared by all levels): {1: 81, 2: 59, 3: 79, 4: 94}
 

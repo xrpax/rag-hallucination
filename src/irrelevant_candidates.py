@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 2, step 1: rank distractor candidates for three levels of irrelevant evidence.
 
-For every source in the base dataset and every level (random, topical, nearmiss), find up
+For every source in the base dataset and each level (random, topical), find up
 to `n_candidates` MS MARCO passages that pass the level's automatic filters, rank them,
 and write:
 
@@ -166,10 +166,9 @@ def main() -> int:
     print(f"  {len(marco.rows)} queries; {len(excluded)} rows are RAGTruth QA questions "
           f"(excluded from random/topical pools)")
 
-    # ---- own row per source (needed for nearmiss) ------------------------------------
-    own_candidates = {gid: norm_rows.get(normalize_query(g["question"]), [])
-                      for gid, g in groups.items()}
-    unmatched = [gid for gid, rows in own_candidates.items() if not rows]
+    # ---- every base question should be an MS MARCO query (reported, not required) ----
+    unmatched = [gid for gid, g in groups.items()
+                 if not norm_rows.get(normalize_query(g["question"]))]
 
     # ---- random pool ------------------------------------------------------------------
     rcfg = cfg["levels"]["random"]
@@ -190,8 +189,7 @@ def main() -> int:
                         or jaccard(qwords[i], q) >= tcfg["max_donor_query_jaccard"])
         topical_rows[gid] = [i for i, _ in hits]
 
-    need = set(random_rows) | {r for rows in own_candidates.values() for r in rows} | \
-        {r for rows in topical_rows.values() for r in rows}
+    need = set(random_rows) | {r for rows in topical_rows.values() for r in rows}
     print(f"reading passages for {len(need)} queries ...")
     P = marco.passages(list(need))
     word_cache: Dict[tuple, set] = {}
@@ -270,76 +268,6 @@ def main() -> int:
                 taken += 1
         out_items.append(("topical", g, position, cands))
 
-        # -- nearmiss ------------------------------------------------------------------
-        ncfg = cfg["levels"]["nearmiss"]
-        pool = []
-        for row in own_candidates[gid]:
-            for p in P[row]:
-                if not usable(p) or is_own(p["text"]):
-                    continue
-                if not length_ok(p["text"], mean_len, ncfg["length_match"]):
-                    continue
-                w = pwords(row, p)
-                jac = max((jaccard(w, ow) for ow in own_words), default=0)
-                if jac >= ncfg["max_jaccard_with_original_passage"]:
-                    continue
-                cov = answer_coverage(w, answers)
-                if cov > ncfg["max_answer_coverage"]:
-                    continue
-                pool.append((-len(w & q), cov, row, p["index"], p, w, jac))
-        cands, seen_text = [], set()
-        # rank: most question overlap first (closest miss), then lowest answer coverage,
-        # then MS MARCO row and passage index as a deterministic tie-break
-        for negq, cov, row, _, p, w, jac in sorted(pool, key=lambda x: x[:4]):
-            if len(cands) >= K:
-                break
-            t = p["text"].strip()
-            if t in seen_text:
-                continue  # the same passage can appear twice in one MS MARCO row
-            seen_text.add(t)
-            cands.append(candidate_record("nearmiss", g, p, row, marco, {
-                "nearmiss_tier": "same_query",
-                "question_overlap_words": -negq, "answer_coverage": round(cov, 4),
-                "max_jaccard_with_original": round(jac, 4),
-                "length_factor": round(len(as_body(p["text"])) / mean_len, 3)}))
-
-        # Fallback tier: some questions have no unused passage that fails to answer them.
-        # Top up from the most similar OTHER queries, closest to the question first,
-        # never reusing a passage already offered as a topical candidate.
-        if len(cands) < K and ncfg.get("fallback_to_similar_queries", True):
-            topical_used = {c["source_of_added_text"]
-                            for lv, gg, _, cc in out_items
-                            if lv == "topical" and gg is g for c in cc}
-            fb = []
-            for rank_q, row in enumerate(topical_rows[gid], 1):
-                for p in P[row]:
-                    if not usable(p) or is_own(p["text"]):
-                        continue
-                    if not length_ok(p["text"], mean_len, ncfg["length_match"]):
-                        continue
-                    _, _, qid, _ = marco.rows[row]
-                    if f"msmarco:{qid}:passage{p['index']}" in topical_used:
-                        continue
-                    w = pwords(row, p)
-                    jac = max((jaccard(w, ow) for ow in own_words), default=0)
-                    cov = answer_coverage(w, answers)
-                    if jac >= ncfg["max_jaccard_with_original_passage"] \
-                            or cov > ncfg["max_answer_coverage"]:
-                        continue
-                    fb.append((-len(w & q), rank_q, p["index"], row, p, w, jac, cov))
-            for negq, rank_q, _, row, p, w, jac, cov in sorted(fb, key=lambda x: x[:3]):
-                if len(cands) >= K:
-                    break
-                t = p["text"].strip()
-                if t in seen_text:
-                    continue
-                seen_text.add(t)
-                cands.append(candidate_record("nearmiss", g, p, row, marco, {
-                    "nearmiss_tier": "similar_query_fallback", "donor_query_rank": rank_q,
-                    "question_overlap_words": -negq, "answer_coverage": round(cov, 4),
-                    "max_jaccard_with_original": round(jac, 4),
-                    "length_factor": round(len(as_body(p["text"])) / mean_len, 3)}))
-        out_items.append(("nearmiss", g, position, cands))
 
     # ---- write candidates -------------------------------------------------------------
     lines = []

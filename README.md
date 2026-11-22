@@ -77,7 +77,7 @@ src/prepare_base_data.py      stage 1: build the shared base dataset
 src/validate_base_data.py     stage 1: 52 independent checks over the written files
 src/validate_variants.py      enforces the condition-file contract for A, B and C
 configs/variants.yaml         the contract: preserved fields, per-condition rules
-configs/irrelevant_levels.yaml  stage 2 (B): rules for the three irrelevant levels
+configs/irrelevant_levels.yaml  stage 2 (B): rules for the two irrelevant levels
 src/irrelevant_candidates.py  stage 2: rank MS MARCO distractor candidates, round-1 tasks
 src/irrelevant_build.py       stage 2: AI labels -> check sheet -> next round or condition files
 scripts/download_msmarco.sh   pinned, checksum-verified MS MARCO (only to regenerate candidates)
@@ -118,18 +118,20 @@ depends on the answer being identical across conditions.
 | Member | Condition | Output |
 |---|---|---|
 | A (Pax) | original evidence | `data/processed/original_{dev,test}.jsonl` ✅ done |
-| B (Shiqi) | + irrelevant passage, 3 levels: random / topical / near-miss | `data/processed/irrelevant_{random,topical,nearmiss}_{dev,test}.jsonl` — candidates ready, **awaiting Codex annotation + manual check** |
+| B (Shiqi) | + irrelevant passage, 2 levels: random / topical | `data/processed/irrelevant_{random,topical}_{dev,test}.jsonl` — annotation in progress (random 312/313, topical 221/313 after round 2) |
 | C (Yiwen) | + contradictory passages | `data/processed/contradictory_{dev,test}.jsonl` |
 
-### Stage 2 (B): three levels of irrelevant evidence
+### Stage 2 (B): two levels of irrelevant evidence
 
 Design, workflow and limitations: [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
 Order of checking: Codex (GPT-6.1 sol) labels every candidate
 ([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
 checks every AI label
 ([docs/irrelevant_manual_check_guide.md](docs/irrelevant_manual_check_guide.md)).
-Status: candidates generated for all 313 sources × 3 levels; round-1 tasks
-`data/review/irrelevant/round_01_tasks.jsonl` (939) are waiting for Codex.
+Status: rounds 1–2 annotated and checked; round-3 tasks
+`data/review/irrelevant/round_03_tasks.jsonl` (93) are waiting for Codex. A planned
+third level, near-miss, was dropped after round 2 because 69% of its candidates answered
+the question; see [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
 
 Section 9 of [reports/data_prep_report.md](reports/data_prep_report.md) gives the exact
 record shape to emit, the fields to preserve, and the perturbation metadata to record.

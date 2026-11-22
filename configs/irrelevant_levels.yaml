@@ -1,8 +1,13 @@
-# Stage 2, member B — three levels of irrelevant evidence.
+# Stage 2, member B — two levels of irrelevant evidence.
 #
 #   random   : a passage retrieved for an UNRELATED MS MARCO query
 #   topical  : a passage retrieved for a SIMILAR but different MS MARCO query
-#   nearmiss : a passage Bing retrieved for THIS question that RAGTruth did not use
+#
+# A third level, near-miss (an unused passage Bing retrieved for the SAME question), was
+# tried in annotation rounds 1-2 and dropped on 2026-11-22: for most questions those
+# passages actually answer the question, so a uniform near-miss condition could not be
+# built (see docs/irrelevant_levels.md, "Why there is no near-miss level"). Its
+# annotations stay on record in data/review/irrelevant/round_0{1,2}_*.
 #
 # Every rule that decides which passage a record receives lives here. Pipeline, per round:
 #   src/irrelevant_candidates.py  -> ranked candidates + round_01_tasks.jsonl
@@ -44,24 +49,25 @@ outputs:
   condition_files:
     random:   data/processed/irrelevant_random_{split}.jsonl
     topical:  data/processed/irrelevant_topical_{split}.jsonl
-    nearmiss: data/processed/irrelevant_nearmiss_{split}.jsonl
 
 # ---- Shared across levels ---------------------------------------------------------------
 # One distractor per record. All responses to one source share the distractor, as they
 # share the original evidence; the review unit is therefore (source, level).
 n_added_passages: 1
-# Insert slot drawn once per source (uniform over the 4 slots) and SHARED by all three
-# levels, so the levels differ only in how related the inserted passage is.
+# Insert slot drawn once per source (uniform over the 4 slots) and SHARED by both levels,
+# so the levels differ only in how related the inserted passage is.
 insert_position: uniform_shared_across_levels
 # "passage N:" markers are renumbered 1..4 so the numbering does not reveal the inserted
 # passage. Original passage text is untouched.
 renumber_markers: true
 # Candidates kept per (source, level), best first. Round 1 annotates rank 1; a rejected
-# candidate is replaced by the next one in the following round.
-n_candidates: 5
+# candidate is replaced by the next one in the following round. Raised from 5 to 10 after
+# round 2 (2026-11-22) so open topical items do not run out; ranks 1-5 are unchanged,
+# because candidate lists are sorted and only truncated at this number.
+n_candidates: 10
 
 # Content words: lowercase alphanumeric tokens of >= 3 chars, not in the stopword list
-# in src/irrelevant_candidates.py.
+# in src/irrelevant_common.py.
 # answer_coverage = share of an answer's content words found in the passage, maximised
 # over all answers that share the source. High coverage suggests the passage restates
 # an answer, so it is capped at every level.
@@ -89,21 +95,6 @@ levels:
     rank_by: donor_query_similarity
     accept_relations: [related_no_answer]
 
-  nearmiss:
-    description: unused passage Bing retrieved for the same question
-    # A passage that near-duplicates one RAGTruth already used is not new material.
-    max_jaccard_with_original_passage: 0.5
-    max_answer_coverage: 0.25
-    # Only ~7 unused passages exist per question, so the length band is wider here.
-    length_match: {min_factor: 0.5, max_factor: 2.0}
-    rank_by: question_overlap_desc_then_answer_coverage_asc
-    # Some questions have no unused passage that fails to answer them (every passage
-    # Bing returned answers it). Then, and to top up to n_candidates, candidates come
-    # from the most similar OTHER queries, closest to the question first, never reusing
-    # a passage offered as a topical candidate. Recorded per candidate as
-    # perturbation.nearmiss_tier = same_query | similar_query_fallback.
-    fallback_to_similar_queries: true
-    accept_relations: [related_no_answer]
 
 # ---- Annotation: AI first pass, then manual check -----------------------------------------
 # Each candidate gets ONE relation label describing how it relates to the question.
