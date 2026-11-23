@@ -322,3 +322,55 @@ ones; annotated ranks and insert slots are unchanged (asserted by the script and
 against a backup: the other 573 items are byte-identical). Round 6 was first issued from
 the old rank 6 and immediately regenerated, before any labelling, so it uses the new
 candidates: 53 tasks. Tests added (94 pass).
+
+## Stage 2: manual round to finish topical (2026-11-23, member B)
+
+After round 9, random was complete (313/313) and topical at 281/313, with 32 items open and
+Codex rounds accepting only a few each. Shiqi chose to finish by labelling directly.
+
+- New `irrelevant_build.py --manual-round`: one workbook (`round_NN_manual.xlsx`) with every
+  remaining candidate of every open item, in rank order, for a person to label directly;
+  labelled until the first acceptable passage per question. Not blind (rank and needed
+  label shown), unlike the Codex rounds.
+- The round-9 candidates (AI-labelled, check sheet unfilled) are each question's first row;
+  a manual label there counts as the check. Conflicts with a filled check sheet stop the
+  build.
+- New record status `human_labelled`; reader finds sheets by `relation` as well as
+  `human_check` columns.
+- Round 10 written: 32 items, 363 rows (331 never labelled). Rehearsed on a scratch copy:
+  all 313 topical resolved, four condition files, zero validator failures. 96 tests pass
+  (2 new: manual-round flow, check/manual conflict).
+
+## Stage 2: web passages for the last 30 topical items (2026-11-23, member B)
+
+Shiqi asked to fill the remaining topical items with real web passages under the
+topical rule instead of more MS MARCO rounds.
+
+- Four search agents found one verbatim web excerpt per open item (32 questions; 2 were
+  accepted from round 9 meanwhile, so 30 used). First pass: 13 passed the automatic rules;
+  16 lacked an exact topic word and 1 was too long, so 17 were replaced.
+- All 32 passages verified verbatim against the live pages.
+- New `src/irrelevant_add_custom.py` validates and inserts them (`data/stage2/custom_passages.jsonl`);
+  annotated candidates unchanged (verified). The unfilled round-10 manual sheet from
+  earlier the same day was removed and regenerated so the web passage is each question's
+  first row (30 questions, 339 rows).
+- Flagged for the labeller as borderline: PSA (says PSA is in prostate tissue), Magellan
+  (behavioral health managed care), raffle (raffles dispose of high-value items), hickey
+  (medical complications), rust (Photoshop rust-effects marketing — check against the
+  row's original passages), urine (opens mid-paragraph; sunlight can change colour),
+  passive voice (meets the word rule only via "for example").
+- Tests: 2 new (custom insertion/build, refuse while a manual round is open); all pass.
+
+## Stage 2: round 10 checked; round 11 replaced with web passages (2026-11-23, member B)
+
+- Round 10 (30 web passages, Codex labels + manual check): 26 accepted. Rejected: passive
+  voice and comma (`unrelated`, too far), climate write-up and tobiano (`helps_answer`, too
+  close). Topical 309/313.
+- Round 11 had been issued with the next MS MARCO candidates and labelled by Codex, but not
+  checked. At Shiqi's request it was replaced: its two files were moved, not deleted, to
+  `data/review/irrelevant/superseded/` (the build ignores that folder), and a search agent
+  found new web passages for the 4, told why each previous one was rejected. All 4 verbatim
+  on their pages and pass the rules; appended to `data/stage2/custom_passages.jsonl` (34
+  entries) and inserted. New `round_11_tasks.jsonl`: 4 tasks, all web passages.
+- Test fix: the "no passage at two levels" test now identifies web passages by URL + text,
+  since one page (Comma) supplied two different excerpts for the same question.

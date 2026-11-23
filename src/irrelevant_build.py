@@ -29,6 +29,9 @@ Exits 1 while work remains, 2 if an input file has problems that must be fixed.
 Usage:
     python src/irrelevant_build.py                 # do the next step(s)
     python src/irrelevant_build.py --status-only   # report, write nothing
+    python src/irrelevant_build.py --manual-round  # one workbook with every remaining
+                                                   # candidate of each open item, labelled
+                                                   # directly by a person (no Codex)
     python src/irrelevant_build.py --draft         # rank-1 candidates ignoring annotation,
                                                    # into data/stage2/draft/ (pipeline
                                                    # testing only; never final)
@@ -47,8 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import PROJECT_ROOT, load_config, read_jsonl, resolve, write_jsonl  # noqa: E402
 from irrelevant_common import (  # noqa: E402
-    CHECK_COLUMNS, HUMAN_COLUMNS, LEVELS, load_groups, make_variant, read_workbook,
-    round_files, round_path, task_record, write_tasks, write_workbook,
+    CHECK_COLUMNS, HUMAN_COLUMNS, LEVELS, MANUAL_COLUMNS, MANUAL_HUMAN_COLUMNS, load_groups,
+    make_variant, read_workbook, round_files, round_path, task_record, write_tasks,
+    write_workbook,
 )
 
 CHECK_INSTRUCTIONS = [
@@ -163,15 +167,57 @@ def load_annotation(cfg) -> Dict[str, Any]:
                               "checker": row.get("checker", ""),
                               "notes": row.get("notes", ""), "round": n}
 
+    # -- manual rounds: a person labels candidates directly ------------------------------
+    # A manual sheet may also cover candidates already AI-labelled in an earlier round
+    # whose check sheet was not filled; the manual label then counts as the check.
+    manual_rounds = {n for n, f in rounds.items() if "manual" in f}
+    relations_ok = set(cfg["relations"])
+    for n in sorted(manual_rounds):
+        ai_complete[n] = True  # no AI labels expected in a manual round
+        for row in read_workbook(rounds[n]["manual"]):
+            rid, rel = row.get("review_id", ""), row.get("relation", "")
+            if not rid:
+                continue
+            if rid not in task_round:
+                problems.append(f"round {n} manual sheet: {rid} is not a task in any round")
+                continue
+            if not rel:
+                continue
+            if rel not in relations_ok:
+                problems.append(f"round {n} manual sheet: {rid} has unknown relation {rel!r}")
+                continue
+            prev = check.get(rid)
+            entry = {"checker": row.get("labeller", ""), "notes": row.get("notes", ""),
+                     "round": n, "via": "manual_sheet"}
+            if rid in ai:
+                entry.update(human_check="ok" if rel == ai[rid]["relation"] else "wrong",
+                             corrected_relation=None if rel == ai[rid]["relation"] else rel)
+            else:
+                entry.update(human_check="manual", manual_relation=rel,
+                             corrected_relation=None)
+            if prev and prev.get("via") != "manual_sheet" and \
+                    final_relation_of(prev, ai.get(rid)) != rel:
+                problems.append(f"{rid}: round {prev['round']} check sheet and round {n} "
+                                f"manual sheet disagree; fill only one of them")
+                continue
+            check[rid] = entry
+
     return {"rounds": rounds, "tasks": tasks, "task_round": task_round, "ai": ai,
-            "check": check, "ai_complete": ai_complete, "problems": problems}
+            "check": check, "ai_complete": ai_complete, "problems": problems,
+            "manual_rounds": manual_rounds}
+
+
+def final_relation_of(c: Dict[str, Any], a: Dict[str, Any]):
+    if c["human_check"] == "manual":
+        return c["manual_relation"]
+    return a["relation"] if c["human_check"] == "ok" else c["corrected_relation"]
 
 
 def final_relation(rid: str, ann: Dict[str, Any]):
     c = ann["check"].get(rid)
     if not c:
         return None
-    return ann["ai"][rid]["relation"] if c["human_check"] == "ok" else c["corrected_relation"]
+    return final_relation_of(c, ann["ai"].get(rid))
 
 
 def resolve_items(cfg, candidates, ann) -> List[Dict[str, Any]]:
@@ -185,12 +231,15 @@ def resolve_items(cfg, candidates, ann) -> List[Dict[str, Any]]:
             if rid not in ann["task_round"]:
                 state.update(status="next_round", candidate=c)
                 break
-            if rid not in ann["ai"]:
-                state.update(status="awaiting_ai", candidate=c)
-                break
             final = final_relation(rid, ann)
             if final is None:
-                state.update(status="awaiting_check", candidate=c)
+                if ann["task_round"][rid] in ann.get("manual_rounds", ()):
+                    status = "awaiting_manual"
+                elif rid not in ann["ai"]:
+                    status = "awaiting_ai"
+                else:
+                    status = "awaiting_check"
+                state.update(status=status, candidate=c)
                 break
             if final in accept:
                 state.update(status="accepted", candidate=c, final_relation=final)
@@ -223,6 +272,57 @@ def write_check_sheet(cfg, n: int, ann) -> str:
     return path
 
 
+MANUAL_INSTRUCTIONS = [
+    "Manual round: you label the candidates yourself; there is no AI step.",
+    "Rows are grouped by question. For each question, go DOWN the rows in candidate_rank order.",
+    "Fill 'relation' for each row until you reach an acceptable one: related_no_answer for topical items (unrelated for random items). That passage is accepted; you can leave the remaining rows for that question blank.",
+    "Do not skip a row: a blank row above blocks the ones below it.",
+    "ai_relation is shown where Codex already labelled the candidate (the earlier round); your relation replaces its check.",
+    "Same rule as always: torn between related_no_answer and helps_answer -> helps_answer.",
+    "Put your initials in 'labeller'. Edit only the yellow columns.",
+    "When done, save (Numbers: File > Export To > Excel, same name) and run: ./.venv/bin/python src/irrelevant_build.py",
+]
+
+
+def write_manual_round(cfg, states, groups, ann, review_dir):
+    open_states = [s for s in states
+                   if s["status"] in ("next_round", "awaiting_ai", "awaiting_check")]
+    if not open_states:
+        print("\nNo open items; nothing to put in a manual round.")
+        return None
+    if any(s["status"] == "awaiting_manual" for s in states):
+        print(f"\nA manual round is still open (round {max(ann['manual_rounds'])}); "
+              f"finish it first.")
+        return None
+    n = (max(ann["rounds"]) + 1) if ann["rounds"] else 1
+    new_tasks, rows = [], []
+    for s in sorted(open_states, key=lambda s: (s["item"]["question"].lower(),
+                                                s["item"]["source_group_id"],
+                                                s["item"]["level"])):
+        g = groups[s["item"]["source_group_id"]]
+        cands = s["item"]["candidates"]
+        start = next(i for i, c in enumerate(cands)
+                     if c["review_id"] == s["candidate"]["review_id"])
+        for c in cands[start:]:
+            rid = c["review_id"]
+            if rid not in ann["task_round"]:
+                new_tasks.append(task_record(rid, g["split"], g["question"], g["bodies"],
+                                             c["text"]))
+            rows.append({"review_id": rid, "split": g["split"], "question": g["question"],
+                         "original_passages": "\n\n".join(
+                             f"[passage {i}] {b.strip()}" for i, b in enumerate(g["bodies"], 1)),
+                         "candidate_rank": c["rank"], "candidate_passage": c["text"].strip(),
+                         "ai_relation": ann["ai"].get(rid, {}).get("relation", "")})
+    write_tasks(round_path(review_dir, n, "tasks"), new_tasks)
+    path = round_path(review_dir, n, "manual")
+    write_workbook(path, MANUAL_COLUMNS, rows, {"relation": list(cfg["relations"])},
+                   f"Manual round {n}: label candidates directly", MANUAL_INSTRUCTIONS,
+                   cfg["relations"], highlight=MANUAL_HUMAN_COLUMNS)
+    print(f"\nmanual round {n}: {len(open_states)} open items, {len(rows)} candidate rows "
+          f"({len(new_tasks)} never labelled before)")
+    return path
+
+
 def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
     seed = cfg["seed"]
     by_level: Dict[str, Dict[str, Any]] = {lv: {} for lv in LEVELS}
@@ -242,6 +342,8 @@ def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
                 a, k = ann["ai"].get(rid, {}), ann["check"].get(rid, {})
                 if draft:
                     status = "draft_unannotated"
+                elif k.get("human_check") == "manual":
+                    status = "human_labelled"
                 else:
                     status = "ai_label_confirmed" if k.get("human_check") == "ok" \
                         else "ai_label_corrected"
@@ -253,6 +355,9 @@ def build_files(cfg, states, groups, base_by_id, ann, draft: bool) -> List[str]:
                     "donor_query": c["donor_query"],
                     "donor_passage_index": c["donor_passage_index"],
                     "extension": c.get("extension"),
+                    "web_url": c.get("web_url"),
+                    "web_page_title": c.get("web_page_title"),
+                    "selected_by": c.get("selected_by"),
                     "auto_answer_coverage": c["answer_coverage"],
                     "auto_question_overlap_words": c["question_overlap_words"],
                     "review_relation": None if draft else s["final_relation"],
@@ -285,6 +390,9 @@ def main() -> int:
     ap.add_argument("--config", default="configs/irrelevant_levels.yaml")
     ap.add_argument("--status-only", action="store_true")
     ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--manual-round", action="store_true",
+                    help="write one workbook with every remaining candidate of each open "
+                         "item, for a person to label directly")
     args = ap.parse_args()
     cfg = load_config(resolve(args.config))
     review_dir = resolve(cfg["outputs"]["review_dir"])
@@ -312,7 +420,10 @@ def main() -> int:
     for n, files in ann["rounds"].items():
         n_tasks = len(ann["tasks"].get(n, []))
         n_ai = sum(1 for t in ann["tasks"].get(n, []) if t["review_id"] in ann["ai"])
-        if "ai" not in files:
+        if n in ann["manual_rounds"]:
+            print(f"round {n}: manual round -> "
+                  f"{os.path.relpath(files['manual'], PROJECT_ROOT)}")
+        elif "ai" not in files:
             print(f"round {n}: {n_tasks} tasks waiting for AI labels -> "
                   f"{os.path.relpath(round_path(review_dir, n, 'ai'), PROJECT_ROOT)}")
         elif not ann["ai_complete"][n]:
@@ -326,11 +437,12 @@ def main() -> int:
 
     states = resolve_items(cfg, candidates, ann)
     counts = collections.Counter((s["item"]["level"], s["status"]) for s in states)
-    cols = ("accepted", "awaiting_ai", "awaiting_check", "next_round", "exhausted")
+    cols = ("accepted", "awaiting_ai", "awaiting_check", "awaiting_manual", "next_round",
+            "exhausted")
     print("\nStatus (items = source x level):")
-    print("  " + f"{'level':<9}" + "".join(f"{c:>15}" for c in cols))
+    print("  " + f"{'level':<9}" + "".join(f"{c:>16}" for c in cols))
     for lv in LEVELS:
-        print("  " + f"{lv:<9}" + "".join(f"{counts[(lv, c)]:>15}" for c in cols))
+        print("  " + f"{lv:<9}" + "".join(f"{counts[(lv, c)]:>16}" for c in cols))
     if ann["check"]:
         n_chk = len(ann["check"])
         corrected = sum(1 for c in ann["check"].values() if c["human_check"] == "wrong")
@@ -353,6 +465,14 @@ def main() -> int:
               f"passage (add it to the candidates file) or relaxed filters:")
         for s in exhausted[:20]:
             print("  - " + s["item"]["item_id"])
+
+    # -- manual round: every remaining candidate of every open item, one workbook --------
+    if args.manual_round and not args.status_only:
+        path = write_manual_round(cfg, states, groups, ann, review_dir)
+        if path:
+            print(f"\nwrote {os.path.relpath(path, PROJECT_ROOT)} -> label it yourself, then "
+                  f"run this script again (without --manual-round)")
+        return 1
 
     # -- next round of tasks for rejected items ----------------------------------------
     nxt = [s for s in states if s["status"] == "next_round"]

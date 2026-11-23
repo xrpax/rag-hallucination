@@ -76,6 +76,29 @@ candidates for every rejected item. Codex labels that round
 (`docs/irrelevant_codex_annotation.md`), the build makes `round_02_check.xlsx`, you check
 it, and so on until everything is accepted. Then the build writes the condition files.
 
+## Manual round (labelling directly, no AI)
+
+`round_NN_manual.xlsx` is different from a check sheet: there is no AI label to confirm
+for most rows, and you choose the passage yourself.
+
+| Column | Meaning |
+|---|---|
+| `candidate_rank` | order to work in, per question |
+| `ai_relation` | Codex's label, only on rows from the previous Codex round |
+| **`relation`** | **your label** (drop-down, same five labels) |
+| **`labeller`** | your initials |
+| `notes` | optional |
+
+For each question, go down the rows in rank order and fill `relation` until you reach a
+passage you label `related_no_answer` (the label topical accepts). That one is accepted; leave the rest of that
+question's rows blank. Don't skip rows: a blank row above blocks the ones below. Use the
+same labelling rules as everywhere else, including *torn → `helps_answer`*. You can ignore
+the previous round's check sheet; this sheet covers its rows.
+
+In round 10, each question's **first row is a hand-picked web passage** chosen to be
+topical without answering. Usually you only need to label that row; if it does help
+answer (or is unrelated), label it so and continue to the next row.
+
 ## Rules for the check sheets
 
 - Edit only the yellow columns. Don't delete or add rows, and don't rename the file.

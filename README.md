@@ -129,9 +129,9 @@ Order of checking: Codex (GPT-6.1 sol) labels every candidate
 ([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
 checks every AI label
 ([docs/irrelevant_manual_check_guide.md](docs/irrelevant_manual_check_guide.md)).
-Status: rounds 1–5 annotated and checked (random 313/313, topical 260/313); round-6 tasks
-`data/review/irrelevant/round_06_tasks.jsonl` (53, from the topical extension) are waiting
-for Codex. A planned
+Status: rounds 1–10 annotated and checked (random 313/313, topical 309/313). The last
+topical items get hand-picked web passages (`data/stage2/custom_passages.jsonl`), labelled
+by Codex and checked like any round; round 11 (4 web passages) is waiting for Codex. A planned
 third level, near-miss, was dropped after round 2 because 69% of its candidates answered
 the question; see [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
 

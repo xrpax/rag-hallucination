@@ -1,0 +1,4 @@
+{"review_id": "rv-3827da180a", "ai_relation": "related_no_answer", "ai_rationale": "It describes the historical origin of the tobiano name without explaining how tobiano differs from overo.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-82eb48c91c", "ai_relation": "related_no_answer", "ai_rationale": "It discusses grammar checkers detecting passive voice without defining the construction or providing an example.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-24f2f2d84b", "ai_relation": "related_no_answer", "ai_rationale": "It describes the historical origin of the comma rather than explaining its use in modern writing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4f298c4bef", "ai_relation": "related_no_answer", "ai_rationale": "It describes COP26 appointments and preparatory event logistics without explaining climate change or its effects.", "annotator": "Codex (GPT-6.1 sol)"}

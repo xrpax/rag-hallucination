@@ -8,6 +8,8 @@ Annotation files per round NN (data/review/irrelevant/):
   round_NN_ai_labels.jsonl  written by Codex (GPT-6.1 sol); one label per task
   round_NN_check.xlsx       written by the pipeline from the AI labels; a person marks each
                             AI label ok, or wrong + corrected_relation
+  round_NN_manual.xlsx      manual round (no AI): every remaining candidate of each open
+                            item, which a person labels directly
 """
 
 from __future__ import annotations
@@ -163,20 +165,21 @@ def write_tasks(path: str, tasks: List[Dict[str, Any]]) -> None:
 
 
 def round_files(review_dir: str) -> Dict[int, Dict[str, str]]:
-    """{round: {"tasks": path, "ai": path, "check": path}} for files that exist."""
+    """{round: {"tasks"|"ai"|"check"|"manual": path}} for files that exist."""
     found: Dict[int, Dict[str, str]] = collections.defaultdict(dict)
-    pat = re.compile(r"round_(\d+)_(tasks\.jsonl|ai_labels\.jsonl|check\.xlsx)$")
+    pat = re.compile(r"round_(\d+)_(tasks\.jsonl|ai_labels\.jsonl|check\.xlsx|manual\.xlsx)$")
     for p in glob.glob(os.path.join(review_dir, "round_*")):
         m = pat.search(os.path.basename(p))
         if m:
             kind = {"tasks.jsonl": "tasks", "ai_labels.jsonl": "ai",
-                    "check.xlsx": "check"}[m.group(2)]
+                    "check.xlsx": "check", "manual.xlsx": "manual"}[m.group(2)]
             found[int(m.group(1))][kind] = p
     return dict(sorted(found.items()))
 
 
 def round_path(review_dir: str, n: int, kind: str) -> str:
-    name = {"tasks": "tasks.jsonl", "ai": "ai_labels.jsonl", "check": "check.xlsx"}[kind]
+    name = {"tasks": "tasks.jsonl", "ai": "ai_labels.jsonl", "check": "check.xlsx",
+            "manual": "manual.xlsx"}[kind]
     return os.path.join(review_dir, f"round_{n:02d}_{name}")
 
 
@@ -186,6 +189,14 @@ CHECK_COLUMNS = [
     ("human_check", 12), ("corrected_relation", 20), ("checker", 10), ("notes", 28),
 ]
 HUMAN_COLUMNS = ("human_check", "corrected_relation", "checker", "notes")
+
+# Manual round: a person labels candidates directly, going down each question's list.
+MANUAL_COLUMNS = [
+    ("review_id", 14), ("split", 7), ("question", 30), ("original_passages", 60),
+    ("candidate_rank", 9), ("candidate_passage", 55),
+    ("ai_relation", 16), ("relation", 20), ("labeller", 10), ("notes", 28),
+]
+MANUAL_HUMAN_COLUMNS = ("relation", "labeller", "notes")
 
 
 def write_workbook(path: str, columns: List[Tuple[str, int]], rows: List[Dict[str, Any]],
@@ -259,7 +270,7 @@ def read_workbook(path: str) -> List[Dict[str, Any]]:
         for name in names:
             candidate = list(wb[name].iter_rows(values_only=True))
             header = [str(h).strip() if h is not None else "" for h in (candidate[0] if candidate else [])]
-            if "review_id" in header and "human_check" in header:
+            if "review_id" in header and ("human_check" in header or "relation" in header):
                 rows = candidate
                 break
     finally:

@@ -165,6 +165,61 @@ annotation label, on purpose.
 
 The four condition files: `data/processed/irrelevant_{random,topical}_{dev,test}.jsonl`.
 
+## Manual round (finishing without Codex)
+
+Added 2026-11-23 after round 9, when 32 topical items were still open and each further
+Codex round accepted only a few. `--manual-round` writes one workbook,
+`round_NN_manual.xlsx`, listing **every remaining candidate of every open item**, in rank
+order and grouped by question, and a tasks file for the candidates never labelled before.
+
+```bash
+./.venv/bin/python src/irrelevant_build.py --manual-round   # writes round_10_manual.xlsx
+# label it (docs/irrelevant_manual_check_guide.md, "Manual round"), then:
+./.venv/bin/python src/irrelevant_build.py
+```
+
+- A person labels each candidate's `relation` directly, going down a question's rows until
+  one has the level's needed label (`related_no_answer` for topical). Rows after it can
+  stay blank; a blank row above blocks the ones below.
+- The sheet is not blind: it shows the candidate rank, because the labeller is
+  now choosing deliberately. Earlier rounds were blind.
+- The first row of each question is the candidate already AI-labelled in the last Codex
+  round; its `ai_relation` is shown, and the manual label counts as that label's check, so
+  that round's check sheet does not need filling. (Until then those items show as
+  `awaiting_check` in the status table.) If both sheets are filled and disagree, the build
+  stops and lists the conflict.
+- Records from a manual round have `review_status: human_labelled` and no AI fields;
+  records whose AI label was checked via the manual sheet keep `ai_label_confirmed` /
+  `ai_label_corrected`. Report the three counts separately.
+
+## Web passages for the last 30 topical items
+
+The MS MARCO candidates for the last 30 open topical items kept failing (too far or too
+close), so each got one **hand-picked passage from a real public web page**:
+
+- **Found by** search agents (Claude, 2026-11-23) given the question, its original
+  passages and answers, and the topical rule: same topic, must not help answer. Most come
+  from Wikipedia (history, terminology or business sections of the topic's article), a few
+  from topic sites (e.g. E-ZPass Group, Four Freedoms Park, a lawn-care company).
+- **Verbatim:** each is a contiguous excerpt; all 32 retrieved were checked word for word
+  against the live page (2 turned out not to be needed).
+- **Same automatic rules** as MS MARCO topical candidates (`src/irrelevant_add_custom.py`):
+  length band, at least one exact topic word from the question, answer coverage ≤ 0.20,
+  not a near-copy of an original passage. 17 first-pass passages failed the topic-word
+  rule or the length band and were replaced before insertion.
+- **Stored** in `data/stage2/custom_passages.jsonl` (passage, URL, page title, who
+  selected it, date, notes) and inserted into the candidates file right after each item's
+  annotated candidates; annotated candidates kept their ranks (verified).
+- **Still labelled by a person** in the manual round like any candidate. Records built
+  from them carry `extension: custom_web_v1`, `source_of_added_text: web:<url>`,
+  `web_url`, `web_page_title` and `selected_by`.
+- **Report it:** these ~10% of topical passages were chosen by a different process
+  (targeted web search, not BM25 over MS MARCO). Check that topical results hold with
+  and without them.
+
+Round 10 (the manual round): 30 open topical items, 339 candidate rows; the first row of
+each question is its web passage.
+
 ## About the AI annotation
 
 - **Role:** first pass. It speeds up the work; it does not decide. Every label is
@@ -186,7 +241,8 @@ On top of the shared contract fields (`docs/variant_contract.md`), `perturbation
 `auto_question_overlap_words`,
 `review_relation` (final label), `ai_relation`, `ai_rationale`, `ai_annotator`,
 `human_check`, `corrected_relation`, `checker`, `review_round`, and `review_status`
-(`ai_label_confirmed` or `ai_label_corrected`).
+(`ai_label_confirmed`, `ai_label_corrected`, or `human_labelled` for candidates labelled
+directly in a manual round).
 
 ## Limitations
 

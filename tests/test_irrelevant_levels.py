@@ -273,6 +273,58 @@ class TestAnnotationCycle(unittest.TestCase):
         dev = read_jsonl(self.cfg["outputs"]["condition_files"]["random"].format(split="dev"))
         self.assertEqual(dev[0]["evidence"], dev[1]["evidence"])  # shared distractor
 
+    def fill_manual(self, n, labels):
+        """labels: {review_id: relation} into the manual sheet of round n."""
+        from openpyxl import load_workbook
+        from irrelevant_common import round_path
+        path = round_path(self.rdir, n, "manual")
+        wb = load_workbook(path)
+        ws = wb["check"]
+        head = [c.value for c in ws[1]]
+        for row in ws.iter_rows(min_row=2):
+            rid = row[head.index("review_id")].value
+            if rid in labels:
+                row[head.index("relation")].value = labels[rid]
+                row[head.index("labeller")].value = "T"
+        wb.save(path)
+
+    def test_manual_round_finishes_open_items_without_ai(self):
+        from irrelevant_common import read_workbook, round_path
+        self.round1_tasks()
+        ai1 = {self.cand(lv, g, 1): rel for lv, rel in self.GOOD.items()
+               for g in ("grp-a", "grp-b")}
+        ai1[self.cand("topical", "grp-b", 1)] = "helps_answer"    # rejected -> open
+        self.write_ai(1, ai1)
+        self.build()
+        self.fill_check(1, {rid: ("ok", None) for rid in ai1})
+        self.assertEqual(self.build("--manual-round"), 1)
+        rows = read_workbook(round_path(self.rdir, 2, "manual"))
+        self.assertEqual([r["review_id"] for r in rows],
+                         [self.cand("topical", "grp-b", k) for k in (2, 3)])
+        self.assertEqual(self.states()["topical:grp-b"], "awaiting_manual")
+        # a person rejects rank 2 and accepts rank 3, no AI involved
+        self.fill_manual(2, {self.cand("topical", "grp-b", 2): "unrelated",
+                             self.cand("topical", "grp-b", 3): "related_no_answer"})
+        self.assertEqual(self.build(), 0, self.last_output)
+        rec = read_jsonl(self.cfg["outputs"]["condition_files"]["topical"].format(split="test"))[0]
+        p = rec["perturbation"]
+        self.assertEqual(p["candidate_rank"], 3)
+        self.assertEqual(p["review_status"], "human_labelled")
+        self.assertIsNone(p["ai_relation"])
+        self.assertEqual(p["review_relation"], "related_no_answer")
+
+    def test_manual_sheet_conflicting_with_check_sheet_is_a_problem(self):
+        self.round1_tasks()
+        ids = [t["review_id"] for t in self.tasks(1)]
+        self.write_ai(1, {rid: "unrelated" for rid in ids})
+        self.build()                                   # round-1 check sheet exists
+        self.assertEqual(self.build("--manual-round"), 1)  # covers the unchecked items
+        rid = self.cand("topical", "grp-a", 1)
+        self.fill_check(1, {rid: ("ok", None)})        # check says unrelated ...
+        self.fill_manual(2, {rid: "helps_answer"})     # ... manual sheet says otherwise
+        self.assertEqual(self.build(), 2)
+        self.assertIn("disagree", self.last_output)
+
     def test_all_rejected_is_exhausted(self):
         self.round1_tasks()
         rid1 = self.cand("random", "grp-a", 1)
@@ -288,6 +340,89 @@ class TestAnnotationCycle(unittest.TestCase):
             self.build()                                       # check sheet n
             self.fill_check(n, {self.cand("random", "grp-a", rank): ("ok", None)})
         self.assertEqual(self.states()["random:grp-a"], "exhausted")
+
+
+@unittest.skipUnless(HAVE_XLSX, "openpyxl not installed")
+class TestCustomWebPassages(TestAnnotationCycle):
+    """Hand-picked web passages for open topical items (irrelevant_add_custom.py)."""
+
+    def setUp(self):
+        super().setUp()
+        # answers that share no words with the custom passage below
+        for sp in ("dev", "test"):
+            path = self.cfg["base"][sp]
+            rows = read_jsonl(path)
+            for r in rows:
+                r["answer"] = "Knead the dough and heat the oven to 220C for 30 minutes."
+                r["answer_sha256"] = sha256_text(r["answer"])
+                r["pair_sha256"] = sha256_json({"answer": r["answer"], "evidence": r["evidence"]})
+            with open(path, "w") as fh:
+                fh.writelines(json.dumps(r) + "\n" for r in rows)
+
+    def run_add(self, entries, *extra):
+        import irrelevant_add_custom as ac
+        import yaml
+        cpath = os.path.join(self.d, "custom.jsonl")
+        with open(cpath, "w") as fh:
+            fh.writelines(json.dumps(e) + "\n" for e in entries)
+        cfg_path = os.path.join(self.d, "cfg.yaml")
+        with open(cfg_path, "w") as fh:
+            yaml.safe_dump(self.cfg, fh)
+        argv = sys.argv
+        sys.argv = ["irrelevant_add_custom.py", "--config", cfg_path, "--passages", cpath, *extra]
+        try:
+            with redirect_stdout(io.StringIO()) as out:
+                code = ac.main()
+            self.last_output = out.getvalue()
+            return code
+        finally:
+            sys.argv = argv
+
+    def test_web_passage_inserted_labelled_and_built(self):
+        import validate_variants as vv
+        self.round1_tasks()
+        ai1 = {self.cand(lv, g, 1): rel for lv, rel in self.GOOD.items()
+               for g in ("grp-a", "grp-b")}
+        ai1[self.cand("topical", "grp-a", 1)] = "helps_answer"     # open item
+        self.write_ai(1, ai1)
+        self.build()
+        self.fill_check(1, {rid: ("ok", None) for rid in ai1})
+        good = {"item_id": "topical:grp-a", "url": "https://example.org/bread-history",
+                "page_title": "Bread history", "selected_by": "test",
+                "passage": "Bread has been part of human diets for thousands of years."}
+        too_long = dict(good, passage="Bread " * 60)
+        self.assertEqual(self.run_add([good, too_long]), 1)        # one skipped
+        self.assertIn("outside", self.last_output)
+        item = [x for x in read_jsonl(self.cfg["outputs"]["candidates"])
+                if x["item_id"] == "topical:grp-a"][0]
+        self.assertEqual(item["candidates"][0]["review_id"], self.cand("topical", "grp-a", 1))
+        self.assertEqual(item["candidates"][1]["extension"], "custom_web_v1")   # next in line
+        self.assertEqual([c["rank"] for c in item["candidates"]], [1, 2, 3, 4])
+        self.assertEqual(self.build("--manual-round"), 1)
+        web_rid = item["candidates"][1]["review_id"]
+        self.fill_manual(2, {web_rid: "related_no_answer"})
+        self.assertEqual(self.build(), 0, self.last_output)
+        path = self.cfg["outputs"]["condition_files"]["topical"].format(split="dev")
+        recs = read_jsonl(path)
+        self.assertTrue(all(r["perturbation"]["web_url"] == good["url"] for r in recs))
+        self.assertTrue(all(r["perturbation"]["source_of_added_text"] == "web:" + good["url"]
+                            for r in recs))
+        base_by_id = {r["answer_id"]: r for sp in ("dev", "test")
+                      for r in read_jsonl(self.cfg["base"][sp])}
+        rep = vv.Report()
+        with redirect_stdout(io.StringIO()):
+            vv.validate_one(path, "irrelevant_topical", "dev", base_by_id, VARIANTS_CFG, rep)
+        self.assertEqual(rep.failures, [])
+
+    def test_refuses_while_a_manual_round_is_open(self):
+        self.round1_tasks()
+        ids = [t["review_id"] for t in self.tasks(1)]
+        self.write_ai(1, {rid: "unrelated" for rid in ids})
+        self.build()
+        self.fill_check(1, {rid: ("ok", None) for rid in ids})
+        self.build("--manual-round")                              # topical items open
+        with self.assertRaises(SystemExit):
+            self.run_add([{"item_id": "topical:grp-a", "url": "https://x.org", "passage": "x"}])
 
 
 class TestVariantConstruction(unittest.TestCase):
@@ -357,8 +492,12 @@ class TestRealCandidates(unittest.TestCase):
         seen = {}
         for x in self.items:
             for c in x["candidates"]:
-                key = (x["source_group_id"], c["source_of_added_text"])
-                self.assertNotIn(key, seen, f"{key} at {seen.get(key)} and {x['level']}")
+                # an MS MARCO source id names one passage; a web URL can supply several
+                # different excerpts, so web passages are identified by URL + text
+                src = c["source_of_added_text"]
+                key = (x["source_group_id"], src,
+                       c["text"].strip() if src.startswith("web:") else "")
+                self.assertNotIn(key, seen, f"{key[:2]} at {seen.get(key)} and {x['level']}")
                 seen[key] = x["level"]
 
     def test_level_filters_hold(self):
@@ -396,12 +535,24 @@ class TestTopicalExtension(unittest.TestCase):
             nq = len(content_words(x["question"]))
             for c in x["candidates"]:
                 tag = c.get("extension")
-                if not tag:
-                    continue
+                if not tag or not tag.startswith("topical_wider_pool"):
+                    continue  # web passages (custom_web_v1) follow the standard topical rule
                 self.assertLessEqual(c["answer_coverage"], self.ext["max_answer_coverage"])
                 need = (self.ext["relaxed"]["min_question_overlap_words"]
                         if tag.endswith("_relaxed") else self.ext["min_question_overlap_words"])
                 self.assertGreaterEqual(c["question_overlap_words"], min(need, nq))
+
+    def test_web_passages_meet_the_standard_topical_rule(self):
+        tl = REAL_CFG["levels"]["topical"]
+        for x in self.items:
+            for c in x["candidates"]:
+                if c.get("extension") == "custom_web_v1":
+                    self.assertEqual(x["level"], "topical")
+                    self.assertGreaterEqual(c["question_overlap_words"],
+                                            tl["min_question_overlap_words"])
+                    self.assertLessEqual(c["answer_coverage"], tl["max_answer_coverage"])
+                    self.assertTrue(c["source_of_added_text"].startswith("web:http"))
+                    self.assertTrue(c["web_url"])
 
     def test_ranks_are_consecutive_and_ids_unique(self):
         for x in self.items:
