@@ -29,10 +29,17 @@ from typing import Any, Dict, List, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import (  # noqa: E402
-    PROJECT_ROOT, build_record, canonical_json, git_revision, load_config,
+    PROJECT_ROOT, build_record, canonical_json, git_revision, is_pure_refusal, load_config,
     natural_sort_key, read_jsonl, render_evidence_for_review, resolve, sha256_file,
     source_group_id, write_jsonl,
 )
+
+CLASSES = ("hallucinated", "clean")
+
+
+def official_class(response: Dict[str, Any]) -> str:
+    """Official annotation class of a raw response (nonempty labels = hallucinated)."""
+    return "hallucinated" if response.get("labels") else "clean"
 
 
 # --------------------------------------------------------------------------------------
@@ -121,6 +128,10 @@ def build_pools(cfg: Dict[str, Any], responses: List[Dict], sources: List[Dict])
         if elig.get("require_question", True) and not str(si.get("question") or "").strip():
             exclusions["empty_question"] += 1
             continue
+        if elig.get("exclude_pure_refusals", False) and \
+                is_pure_refusal(r.get("response") or "", elig.get("pure_refusal_texts") or []):
+            exclusions["pure_refusal"] += 1
+            continue
 
         gid = source_group_id(si.get("question", ""), si.get("passages", ""))
         if cfg["leakage"].get("exclude_cross_split_groups", True) and gid in cross_split_groups:
@@ -147,6 +158,25 @@ def sample_pool(pool: List[Dict], k: int, seed: int) -> List[Dict]:
     rng = random.Random(seed)
     chosen = rng.sample(ordered, k)
     # Emit in stable identifier order rather than draw order, so file diffs stay readable.
+    return sorted(chosen, key=lambda r: natural_sort_key(r["id"], r["source_id"]))
+
+
+def sample_stratified(pool: List[Dict], per_class: Dict[str, int], seed: int) -> List[Dict]:
+    """Stratified uniform sample: `per_class[c]` records from each official class.
+
+    Each stratum is put in the same stable identifier order as sample_pool, and one
+    random.Random(seed) draws the hallucinated stratum first, then the clean stratum, so
+    the selection depends only on the seed and the pool contents, never on input order.
+    """
+    rng = random.Random(seed)
+    chosen: List[Dict] = []
+    for cls in CLASSES:
+        stratum = sorted((r for r in pool if official_class(r) == cls),
+                         key=lambda r: natural_sort_key(r["id"], r["source_id"]))
+        k = per_class.get(cls, 0)
+        if k > len(stratum):
+            raise ValueError(f"stratum {cls!r} has {len(stratum)} records, need {k}")
+        chosen.extend(rng.sample(stratum, k))
     return sorted(chosen, key=lambda r: natural_sort_key(r["id"], r["source_id"]))
 
 
@@ -231,6 +261,12 @@ def main() -> int:
     pools, qa_sources, stats = build_pools(cfg, responses, sources)
 
     targets = {"dev": cfg["targets"]["dev"], "test": cfg["targets"]["test"]}
+    per_class = cfg["targets"].get("per_class")
+    if per_class:
+        for sp in ("dev", "test"):
+            if sum(per_class[sp].get(c, 0) for c in CLASSES) != targets[sp]:
+                sys.exit(f"ERROR: targets.per_class.{sp} does not sum to targets.{sp} "
+                         f"({per_class[sp]} vs {targets[sp]})")
 
     print("=" * 78)
     print("RAGTruth QA base-dataset preparation")
@@ -243,10 +279,23 @@ def main() -> int:
           f" cross-split: {stats['content_groups_spanning_official_splits']})")
     print(f"  exclusions                 : {stats['exclusions'] or 'none'}")
     for sp in ("dev", "test"):
-        print(f"  eligible [{sp:>4}]            : {len(pools[sp])}  (target {targets[sp]})")
+        by_cls = collections.Counter(official_class(r) for r in pools[sp])
+        print(f"  eligible [{sp:>4}]            : {len(pools[sp])}  (target {targets[sp]})"
+              f"  hallucinated={by_cls['hallucinated']} clean={by_cls['clean']}")
 
     # --- feasibility gate -------------------------------------------------------------
-    shortfalls = {sp: targets[sp] - len(pools[sp]) for sp in targets if len(pools[sp]) < targets[sp]}
+    # With per-class targets, each stratum must meet its own target; the split total alone
+    # is not enough.
+    shortfalls: Dict[str, Any] = {}
+    for sp in targets:
+        if per_class:
+            by_cls = collections.Counter(official_class(r) for r in pools[sp])
+            for c in CLASSES:
+                need = per_class[sp].get(c, 0)
+                if by_cls[c] < need:
+                    shortfalls[f"{sp}/{c}"] = need - by_cls[c]
+        elif len(pools[sp]) < targets[sp]:
+            shortfalls[sp] = targets[sp] - len(pools[sp])
     if shortfalls and not cfg["targets"].get("allow_shortfall", False):
         report = resolve(os.path.join(cfg["paths"]["reports_dir"], "feasibility_shortfall.md"))
         os.makedirs(os.path.dirname(report), exist_ok=True)
@@ -254,9 +303,8 @@ def main() -> int:
             fh.write("# Feasibility shortfall\n\n")
             fh.write("The eligible pools cannot meet the requested targets under the "
                      "current rules. Targets were NOT silently reduced.\n\n")
-            for sp, missing in shortfalls.items():
-                fh.write(f"- `{sp}`: eligible {len(pools[sp])}, target {targets[sp]}, "
-                         f"short by {missing}\n")
+            for key, missing in shortfalls.items():
+                fh.write(f"- `{key}`: short by {missing}\n")
             fh.write(f"\nExclusion counts: `{stats['exclusions']}`\n")
         print(f"\nERROR: eligible pools cannot meet targets: {shortfalls}")
         print(f"Wrote feasibility report -> {os.path.relpath(report, PROJECT_ROOT)}")
@@ -269,7 +317,10 @@ def main() -> int:
     # --- sample ------------------------------------------------------------------------
     selected: Dict[str, List[Dict]] = {}
     for sp in ("dev", "test"):
-        selected[sp] = sample_pool(pools[sp], targets[sp], seed)
+        if per_class:
+            selected[sp] = sample_stratified(pools[sp], per_class[sp], seed)
+        else:
+            selected[sp] = sample_pool(pools[sp], targets[sp], seed)
 
     marker_regex = cfg["evidence"]["passage_marker_regex"]
     records: Dict[str, List[Dict]] = {}
@@ -317,6 +368,7 @@ def main() -> int:
         },
         "pool_stats": stats,
         "targets": targets,
+        "targets_per_class": per_class,
         "pool_annotation_distribution_before_sampling": pool_annotation_dist,
         "selection": {},
         "outputs": {},

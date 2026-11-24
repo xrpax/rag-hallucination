@@ -1,0 +1,939 @@
+{"review_id": "rv-6305263da2", "ai_relation": "related_no_answer", "ai_rationale": "It reports income for Canadians over 15 without comparing income across ages.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a7bc1d2b0a", "ai_relation": "related_no_answer", "ai_rationale": "It describes occupational salary variation without relating income to age.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-09fbd1e2b7", "ai_relation": "unrelated", "ai_rationale": "It describes a houseplant rather than age and income.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-30e8e96e43", "ai_relation": "related_no_answer", "ai_rationale": "It explains vomiting after meals without linking it to Ambien.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-710305a57e", "ai_relation": "related_no_answer", "ai_rationale": "It lists unspecified medication side effects without addressing Ambien-related vomiting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6d37648415", "ai_relation": "unrelated", "ai_rationale": "It describes a cross-border tunnel rather than drug side effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7614a83dc9", "ai_relation": "unrelated", "ai_rationale": "It discusses pomegranate benefits rather than asparagus.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-71eceec470", "ai_relation": "unrelated", "ai_rationale": "It discusses cologne longevity rather than asparagus and health.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-71a47ece59", "ai_relation": "helps_answer", "ai_rationale": "It describes asparagus nutrition, heart-health benefits, and possible daily-use side effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b5b1cb6e10", "ai_relation": "helps_answer", "ai_rationale": "It gives average preparation fees for itemized and nonitemized personal tax returns.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f8e3a6ddfc", "ai_relation": "helps_answer", "ai_rationale": "It supplies average professional tax preparation prices and software alternatives.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dfee77e56b", "ai_relation": "unrelated", "ai_rationale": "It explains electrical substations rather than tax preparation fees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-80fc793601", "ai_relation": "helps_answer", "ai_rationale": "It gives average premiums and coverage amounts for long-term care insurance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-50ff4761e6", "ai_relation": "unrelated", "ai_rationale": "It describes onions and carbohydrate content rather than long-term care costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f10d620258", "ai_relation": "related_no_answer", "ai_rationale": "It describes veterans' care benefits without providing care costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-67aa287558", "ai_relation": "unusable", "ai_rationale": "It contains only a weather heading and generic data-availability disclaimers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2c973c7989", "ai_relation": "unrelated", "ai_rationale": "It advertises roses rather than Sausalito weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5ad193ad97", "ai_relation": "related_no_answer", "ai_rationale": "It reports Sausalito home prices rather than weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-417d9c017c", "ai_relation": "unrelated", "ai_rationale": "It discusses cholesterol rather than second-story construction costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-72a1a1e079", "ai_relation": "duplicate", "ai_rationale": "It repeats the original's second-story cost comparison and introductory wording extensively.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-65f459cc03", "ai_relation": "related_no_answer", "ai_rationale": "It prices HVAC installation rather than adding a second story.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-58b67e6151", "ai_relation": "helps_answer", "ai_rationale": "It identifies clove tea as nutritious and associates cloves with health benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4dd278399b", "ai_relation": "unrelated", "ai_rationale": "It discusses a girl's name rather than clove tea.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8c22711e5f", "ai_relation": "related_no_answer", "ai_rationale": "It discusses cinnamon oil in tea rather than clove tea's effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4d5cbbfae9", "ai_relation": "unrelated", "ai_rationale": "It compares water heaters rather than oral irrigators.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2f784d8d6a", "ai_relation": "unrelated", "ai_rationale": "It describes Henry VIII rather than oral hygiene.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1778fe5e01", "ai_relation": "helps_answer", "ai_rationale": "It explains that a Water Pik cleans teeth in ways brushing does not.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-897b8d3254", "ai_relation": "related_no_answer", "ai_rationale": "It promotes a berry supplement without describing pregnancy benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-54d25297c2", "ai_relation": "unrelated", "ai_rationale": "It describes federal departments rather than berries during pregnancy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b690d649ec", "ai_relation": "helps_answer", "ai_rationale": "It explicitly describes blackberries as a nutritious food during pregnancy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5caddd2367", "ai_relation": "helps_answer", "ai_rationale": "It explains broccoli's low calories, fiber, vitamins, and antioxidant content.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b898849443", "ai_relation": "unusable", "ai_rationale": "It consists solely of map navigation links.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-df99b7101d", "ai_relation": "related_no_answer", "ai_rationale": "It explains how to grow broccoli rather than its health benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a1c1a8b630", "ai_relation": "helps_answer", "ai_rationale": "It claims cupping offers health benefits with fewer unwanted side effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4264c03b6d", "ai_relation": "related_no_answer", "ai_rationale": "It describes massage membership discounts rather than cupping's therapeutic benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a7b21ab385", "ai_relation": "unrelated", "ai_rationale": "It discusses actors who died young rather than massage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6e3ff0c917", "ai_relation": "helps_answer", "ai_rationale": "It illustrates hiking's opportunities for scenery, historical exploration, and social interaction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-817986b905", "ai_relation": "unrelated", "ai_rationale": "It describes an Illinois city rather than hiking benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c08a517fbe", "ai_relation": "related_no_answer", "ai_rationale": "It gives hiking preparation and safety advice without explaining hiking's benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9f0e22ef65", "ai_relation": "related_no_answer", "ai_rationale": "It explains cold-water washing technique without identifying benefits of neck icing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-933cf04c1d", "ai_relation": "helps_answer", "ai_rationale": "It says neck ice packs relieve pain and swelling through vasoconstriction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2db03764e1", "ai_relation": "unrelated", "ai_rationale": "It discusses pregnancy tests rather than neck icing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9195b94f8b", "ai_relation": "helps_answer", "ai_rationale": "It identifies the Home Depot breach and quantifies its financial impact.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-108ed61bd8", "ai_relation": "unrelated", "ai_rationale": "It discusses wrist conditions rather than security breaches.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-947b7ffafc", "ai_relation": "related_no_answer", "ai_rationale": "It introduces a breach retrospective without identifying or describing major incidents.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c8fac15cb5", "ai_relation": "unrelated", "ai_rationale": "It gives legal recodification dates rather than Botswana flag symbolism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a4fc18651a", "ai_relation": "related_no_answer", "ai_rationale": "It describes Botswana's flag proportions and permitted use without explaining its colors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f0604654d2", "ai_relation": "related_no_answer", "ai_rationale": "It explains Tibetan flag symbolism rather than Botswana's flag colors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9c21e2db7e", "ai_relation": "related_no_answer", "ai_rationale": "It describes advantages and ease of lean-to sheds without construction instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-edf156e5e6", "ai_relation": "unrelated", "ai_rationale": "It describes sugar maple trees rather than shed construction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1192425ebd", "ai_relation": "helps_answer", "ai_rationale": "It gives shed-door materials, costs, and mounting advice useful for building a shed.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-77d244dae9", "ai_relation": "related_no_answer", "ai_rationale": "It discusses postal shipping restrictions rather than changing an address.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8e00b13692", "ai_relation": "helps_answer", "ai_rationale": "It gives requirements for changing an address through USPS online.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9a0e5710fd", "ai_relation": "unrelated", "ai_rationale": "It prices concrete steps rather than postal address changes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8a37797447", "ai_relation": "helps_answer", "ai_rationale": "It explains that vitamin B2 supplements can cause bright yellow urine.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8693d7c57b", "ai_relation": "unusable", "ai_rationale": "It contains document metadata without the advertised care instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e5ebb8160b", "ai_relation": "helps_answer", "ai_rationale": "It describes normal urine color and a benign cause of cloudiness.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-00759ca73d", "ai_relation": "related_no_answer", "ai_rationale": "It defines copyright eligibility without giving protection duration.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-18b2505a80", "ai_relation": "related_no_answer", "ai_rationale": "It explains copyright notices without stating how long protection lasts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6d5f65e51b", "ai_relation": "unrelated", "ai_rationale": "It describes globalized manufacturing rather than copyright duration.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8988214881", "ai_relation": "unrelated", "ai_rationale": "It reports a political running-mate selection rather than Dubrovnik living costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-041bdf46fd", "ai_relation": "related_no_answer", "ai_rationale": "It describes Croatian currency denominations without providing living costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-96ab680edf", "ai_relation": "related_no_answer", "ai_rationale": "It describes Dubrovnik's location and tourism without living expenses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-124df1ae95", "ai_relation": "related_no_answer", "ai_rationale": "It discusses outlet installation costs without shaft-wall installation requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-706e440277", "ai_relation": "unusable", "ai_rationale": "It supplies an installation-page title and contents link without substantive instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-835ea83eae", "ai_relation": "unrelated", "ai_rationale": "It describes the name Ruth rather than electrical installation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f498610ab2", "ai_relation": "related_no_answer", "ai_rationale": "It describes basal calorie needs without connecting diet to HDL.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ff42d6ea93", "ai_relation": "helps_answer", "ai_rationale": "It identifies achieving ideal body weight as a way to raise HDL.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1509ee2502", "ai_relation": "helps_answer", "ai_rationale": "It explains that dietary unsaturated fats increase HDL cholesterol.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-711de049a3", "ai_relation": "helps_answer", "ai_rationale": "It explains adverb modification, supporting the functional distinction between clause types.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8feb1461a5", "ai_relation": "unrelated", "ai_rationale": "It discusses meloxicam rather than grammar.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a04464300c", "ai_relation": "helps_answer", "ai_rationale": "It identifies adjective clauses' adjectival function, partly supporting the requested comparison.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e35752c7cb", "ai_relation": "helps_answer", "ai_rationale": "It explains genetic differences and breeding outcomes for tobiano and overo horses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-502154be6c", "ai_relation": "unrelated", "ai_rationale": "It discusses a disputed book's factual basis rather than horse patterns.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f6e8efe316", "ai_relation": "unrelated", "ai_rationale": "It compares academic degrees rather than horse coat patterns.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-170ef5ae59", "ai_relation": "helps_answer", "ai_rationale": "It illustrates ducts as connected bile-carrying tubes, clarifying one side of the distinction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-96564ce53e", "ai_relation": "related_no_answer", "ai_rationale": "It discusses reproductive-duct junctions without distinguishing a tract from a duct.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8153011bb7", "ai_relation": "unrelated", "ai_rationale": "It describes an actor's weight loss rather than anatomical terminology.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bc55e4c65a", "ai_relation": "unrelated", "ai_rationale": "It concerns UTV the broadcaster rather than off-road vehicles.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4d2bf1c223", "ai_relation": "related_no_answer", "ai_rationale": "It introduces an ATV–UTV comparison without explaining their differences.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-62c13ede88", "ai_relation": "unrelated", "ai_rationale": "It discusses playoff game counts rather than off-road vehicles.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-770b94efd6", "ai_relation": "related_no_answer", "ai_rationale": "It advertises an India–Vietnam time comparison without providing the difference.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bbe34f7324", "ai_relation": "unrelated", "ai_rationale": "It compares New York and Rio time zones rather than Vietnam and India.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-28d445307c", "ai_relation": "unrelated", "ai_rationale": "It explains statistical data comparisons rather than differences between the countries.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c8e9fb64b6", "ai_relation": "helps_answer", "ai_rationale": "It describes shared bone-marrow origins and white-cell features and functions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-37988e4851", "ai_relation": "unrelated", "ai_rationale": "It describes scoliosis rather than blood-cell comparisons.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-829602c3a3", "ai_relation": "unrelated", "ai_rationale": "It compares religions rather than blood cells.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-86de2de035", "ai_relation": "helps_answer", "ai_rationale": "It defines elements and compounds and discusses how they relate to atoms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-53b5e8746c", "ai_relation": "helps_answer", "ai_rationale": "It directly contrasts elements, compounds, and mixtures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e35eb0a30b", "ai_relation": "unrelated", "ai_rationale": "It explains nicotine replacement rather than chemical substance categories.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-629c4cb9c3", "ai_relation": "unrelated", "ai_rationale": "It advertises a self-marriage ceremony rather than concrete projects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f3fff5aaed", "ai_relation": "helps_answer", "ai_rationale": "It offers examples of concrete projects suitable for doing yourself.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d40921289b", "ai_relation": "unrelated", "ai_rationale": "It describes a Florida destination rather than concrete work.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7a7c749d2b", "ai_relation": "unusable", "ai_rationale": "It consists of a repeated tutorial title and promotional link without repair instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1fd0c1a3d1", "ai_relation": "related_no_answer", "ai_rationale": "It defines Tizen without explaining the download warning or its remedy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b0b3ab2004", "ai_relation": "unrelated", "ai_rationale": "It discusses tight socks rather than device download mode.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-40861204f7", "ai_relation": "related_no_answer", "ai_rationale": "It describes Snapchat and Stories without explaining scoring.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6c593d42fe", "ai_relation": "unrelated", "ai_rationale": "It describes an energy-sector investment fund rather than Snapchat.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-37cbd24183", "ai_relation": "helps_answer", "ai_rationale": "It explicitly states that Snapchat Stories do not earn points.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-72191bebc6", "ai_relation": "helps_answer", "ai_rationale": "It lists subtle symptoms in the first two weeks of pregnancy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4683eb1cd4", "ai_relation": "unrelated", "ai_rationale": "It explains a grammatical tense rather than pregnancy symptoms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1ae48ad1e1", "ai_relation": "helps_answer", "ai_rationale": "It identifies missed or unusually light periods as early pregnancy signs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b6374e035", "ai_relation": "helps_answer", "ai_rationale": "It compares topical and oral vitamin C effectiveness for skin care.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-54f76fe505", "ai_relation": "unusable", "ai_rationale": "It consists of marketplace follow and notification controls without product information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b411e67bf9", "ai_relation": "unusable", "ai_rationale": "It repeats a generic career-guide invitation without substantive career information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f2fa4a5da4", "ai_relation": "unrelated", "ai_rationale": "It reports childbirth costs rather than infinitives.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d697be79b7", "ai_relation": "helps_answer", "ai_rationale": "It gives an infinitive definition and the example “to sleep.”", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f13010f99d", "ai_relation": "helps_answer", "ai_rationale": "It lists infinitive examples such as “to ask” and “to believe.”", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ee42dc9fba", "ai_relation": "unrelated", "ai_rationale": "It discusses police shootings rather than oily skin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e8c76d1435", "ai_relation": "related_no_answer", "ai_rationale": "It advises sensitive-skin cleansing without explaining oily skin causes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d1fcb4ca52", "ai_relation": "related_no_answer", "ai_rationale": "It discusses acne causes and sebum's role without explaining causes of oily skin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e1a97e7aca", "ai_relation": "helps_answer", "ai_rationale": "It identifies plaque removal as toothpaste's main function.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d44c479bf3", "ai_relation": "unrelated", "ai_rationale": "It discusses a nursing examination rather than toothpaste.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-74cb513b4b", "ai_relation": "related_no_answer", "ai_rationale": "It supplies sentences mentioning toothpaste without explaining its functions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-19b7ee53a5", "ai_relation": "helps_answer", "ai_rationale": "It describes jalapenos' vitamin C content and beneficial capsaicin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-eed701448b", "ai_relation": "helps_answer", "ai_rationale": "It claims jalapenos warm the body and help regulate temperature.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8e3cdf4688", "ai_relation": "unrelated", "ai_rationale": "It gives airport arrival advice rather than jalapeno benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5ade31f025", "ai_relation": "related_no_answer", "ai_rationale": "It praises Apple's success without describing its historical development.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-62a864c965", "ai_relation": "unusable", "ai_rationale": "It consists of room-management menu instructions without substantive passage content.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b418ac9f63", "ai_relation": "helps_answer", "ai_rationale": "It gives Apple's 2014 revenue and brand valuation as historical company information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6318c5b2c0", "ai_relation": "related_no_answer", "ai_rationale": "It describes Panama City Beach tourism and an upcoming tournament rather than history.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-71a67437ea", "ai_relation": "unrelated", "ai_rationale": "It concerns the country of Panama and its canal rather than the Florida city.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1159b1ca3c", "ai_relation": "unrelated", "ai_rationale": "It defines hormones rather than local history.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c2351bbd76", "ai_relation": "related_no_answer", "ai_rationale": "It describes NASA's Gemini program without explaining the word's origin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bf23d0640c", "ai_relation": "unrelated", "ai_rationale": "It describes Adobe Reader rather than the word Gemini.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6959822c9d", "ai_relation": "related_no_answer", "ai_rationale": "It places Gemini among zodiac signs without explaining the word's history.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1db7ca16e8", "ai_relation": "unrelated", "ai_rationale": "It describes a literary character rather than solar utility charges.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4db6a39a01", "ai_relation": "related_no_answer", "ai_rationale": "It describes a homeowner's solar panels without explaining utility fees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7a22ac1b46", "ai_relation": "related_no_answer", "ai_rationale": "It defines solar power without justifying electric-company charges.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-11a1aeae92", "ai_relation": "helps_answer", "ai_rationale": "It explains checking return acceptance after submission and later IRS processing status.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-45fd2bd5f0", "ai_relation": "unrelated", "ai_rationale": "It describes Pegasus symbolism rather than tax filing verification.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e4b0267d60", "ai_relation": "related_no_answer", "ai_rationale": "It explains filing extensions rather than checking whether taxes were filed.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-51c4bc1889", "ai_relation": "helps_answer", "ai_rationale": "It advises blocking porch nesting sites when birds begin to nest.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7c1af3c6d7", "ai_relation": "related_no_answer", "ai_rationale": "It discusses birds learning to fly rather than preventing porch nests.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-942fbd3f05", "ai_relation": "unrelated", "ai_rationale": "It describes clothing alterations rather than birds nesting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ab74d4b7fd", "ai_relation": "unrelated", "ai_rationale": "It describes postage-rate history rather than uric acid reduction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-21900cd54b", "ai_relation": "helps_answer", "ai_rationale": "It reports that cherry juice lowers uric acid and discusses weight loss.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d2c718aeea", "ai_relation": "related_no_answer", "ai_rationale": "It explains gout and uric acid buildup without ways to reduce levels.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-56d66f0503", "ai_relation": "unrelated", "ai_rationale": "It explains heart ejection fraction rather than tweet likes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-770de26e8a", "ai_relation": "related_no_answer", "ai_rationale": "It explains browsing archived tweets without identifying who liked them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2f5884d67c", "ai_relation": "related_no_answer", "ai_rationale": "It explains sending mentions and replies rather than identifying tweet likes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-849be928c9", "ai_relation": "helps_answer", "ai_rationale": "It connects nutrient circulation and digestion to the body's exercise needs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dbaa787f83", "ai_relation": "helps_answer", "ai_rationale": "It explains blood's delivery of nutrients to cells, supporting the digestive–circulatory link.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d7b15c1efe", "ai_relation": "unrelated", "ai_rationale": "It describes elbow anatomy and fractures rather than digestive–cardiovascular relationships.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc15abe5f6", "ai_relation": "unusable", "ai_rationale": "It consists of automotive article navigation links.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6396965195", "ai_relation": "unusable", "ai_rationale": "It lists speech-resource links without discussing different groups' experiences.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e32b673a5f", "ai_relation": "unrelated", "ai_rationale": "It discusses learning styles rather than the Four Freedoms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b4d2b8528", "ai_relation": "unrelated", "ai_rationale": "It gives word-processing instructions rather than technician compensation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-797b06b9cd", "ai_relation": "helps_answer", "ai_rationale": "It provides automotive technicians' hourly pay in Texas.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6ce91e316d", "ai_relation": "helps_answer", "ai_rationale": "It explains flat-rate job-based compensation and technician pay ranges.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-862abcd682", "ai_relation": "helps_answer", "ai_rationale": "It describes emptying a crab trap through an opening side panel.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-93f9e698cc", "ai_relation": "unrelated", "ai_rationale": "It calculates cattle hay consumption rather than crab-trap operation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2ae3ae7bfe", "ai_relation": "unrelated", "ai_rationale": "It describes medical finger-traction devices rather than crab traps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8c3e8dfe47", "ai_relation": "unrelated", "ai_rationale": "It discusses millennials' net worth rather than educational assistance applications.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-be512782c1", "ai_relation": "unusable", "ai_rationale": "It consists of generic government-assistance navigation prompts without application information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6667de517a", "ai_relation": "related_no_answer", "ai_rationale": "It describes DEA benefit duration without explaining how to apply.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0b66a45f1b", "ai_relation": "unrelated", "ai_rationale": "It describes a dance show rather than monster breeding in the game.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a3dae1ad14", "ai_relation": "unusable", "ai_rationale": "It contains Q&A-service promotion and game metadata without a substantive answer.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06ea6372a9", "ai_relation": "unrelated", "ai_rationale": "It explains conservation of matter rather than monster breeding.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ae154c9994", "ai_relation": "helps_answer", "ai_rationale": "It gives a flash-drive removal procedure after using ES File Explorer.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1647943184", "ai_relation": "helps_answer", "ai_rationale": "It explains when ejecting a drive is necessary to prevent file corruption.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e0d00f666b", "ai_relation": "unrelated", "ai_rationale": "It converts chocolate measurements rather than explaining flash-drive removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-862dcafa9d", "ai_relation": "unrelated", "ai_rationale": "It describes Easter Island languages rather than liens.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4cfb547258", "ai_relation": "related_no_answer", "ai_rationale": "It explains foreclosure on HOA liens rather than filing a lien on a semi.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-56ee9c2197", "ai_relation": "related_no_answer", "ai_rationale": "It gives Ohio construction-lien deadlines rather than vehicle-lien filing instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-481e2dcb73", "ai_relation": "unrelated", "ai_rationale": "It explains boiling lobster tails rather than transferring music.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ebc1413bfe", "ai_relation": "helps_answer", "ai_rationale": "It clarifies that direct iTunes syncing is unavailable but alternative Android transfers exist.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-be66a8a874", "ai_relation": "unusable", "ai_rationale": "It contains store-launch progress messages and interface boilerplate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-be16e9088f", "ai_relation": "related_no_answer", "ai_rationale": "It discusses carbon filtering water and cigarettes rather than deodorizing a microwave.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c88b5ba111", "ai_relation": "helps_answer", "ai_rationale": "It gives a vinegar-based method for washing smoke-contaminated hard surfaces.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d2119241f0", "ai_relation": "helps_answer", "ai_rationale": "It recommends vinegar on microwave walls and measures for escaping odors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e1a8bf9cb7", "ai_relation": "related_no_answer", "ai_rationale": "It gives a reason to file voluntarily without specifying filing requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-307163e4c3", "ai_relation": "unrelated", "ai_rationale": "It explains removing hair nits rather than tax filing obligations.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fba7798b0a", "ai_relation": "related_no_answer", "ai_rationale": "It describes insurance reporting on tax returns rather than who must file.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fa6f89c48c", "ai_relation": "unrelated", "ai_rationale": "It describes medical-record confidentiality rather than stock profits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-93efb1449b", "ai_relation": "helps_answer", "ai_rationale": "It advises selecting stocks with sufficient upside and puts quote timing in perspective.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d034a899de", "ai_relation": "helps_answer", "ai_rationale": "It uses Apple's price decline to warn against buying stocks at their peak.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6bf4960aea", "ai_relation": "unrelated", "ai_rationale": "It describes tramadol chemistry rather than eBay selling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-214e12f437", "ai_relation": "helps_answer", "ai_rationale": "It explains hiring an eBay Trading Assistant to sell and ship items.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a80f9c4ffb", "ai_relation": "helps_answer", "ai_rationale": "It identifies eBay's quick listing tool as a way to list items for sale.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9993b9785e", "ai_relation": "helps_answer", "ai_rationale": "It gives PayPal withdrawal steps, including choosing an amount and bank account.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5e31b0c2b5", "ai_relation": "unrelated", "ai_rationale": "It discusses supplier negotiations rather than PayPal transfers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cc0281fcda", "ai_relation": "helps_answer", "ai_rationale": "It explains Canadian bank-transfer options and PayPal currency-conversion constraints.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2109d20b0e", "ai_relation": "unrelated", "ai_rationale": "It reports an entertainer's medical experience rather than camper conversion.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f8c5485c5a", "ai_relation": "related_no_answer", "ai_rationale": "It mentions SUV camper research and modifications without explaining the conversion.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c71932cc7c", "ai_relation": "related_no_answer", "ai_rationale": "It discusses selecting a family SUV rather than converting one into a camper.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c61b2ad2e8", "ai_relation": "unrelated", "ai_rationale": "It gives a history quiz answer rather than raffle mechanics.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a680ab6530", "ai_relation": "helps_answer", "ai_rationale": "It explains that some reverse raffles award the prize to the last ticket drawn.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a1cdf50dbe", "ai_relation": "helps_answer", "ai_rationale": "It describes raffles as fundraising activities that award participants prizes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e730f22729", "ai_relation": "unrelated", "ai_rationale": "It reports a celebrity arrest rather than twin conception.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a0d55c2b0f", "ai_relation": "unusable", "ai_rationale": "It consists of sports-news navigation headlines.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e21929cd79", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes twins from two eggs from twins produced by one dividing egg.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7e802b2352", "ai_relation": "related_no_answer", "ai_rationale": "It describes cauliflower botany and edible parts without cooking methods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5fd4dd7873", "ai_relation": "unrelated", "ai_rationale": "It explains a Spanish name rather than cauliflower cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-76f7d894c7", "ai_relation": "helps_answer", "ai_rationale": "It gives microwave steaming steps and timing for cauliflower.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-18ce15e091", "ai_relation": "unrelated", "ai_rationale": "It describes a businesswoman rather than return on equity.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9e664d0e0f", "ai_relation": "related_no_answer", "ai_rationale": "It defines investment discount rates rather than ways to increase return on equity.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cbd35dc84d", "ai_relation": "unusable", "ai_rationale": "It only directs the reader to another return-on-equity lesson.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-efced42191", "ai_relation": "helps_answer", "ai_rationale": "It recommends veterinary assessment of symptoms to determine a horse's illness.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d582f053cd", "ai_relation": "unrelated", "ai_rationale": "It describes a song rather than recognizing illness in horses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f6267ed7dc", "ai_relation": "unrelated", "ai_rationale": "It explains identifying a Mac operating system rather than horse illness.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-afd834d8d5", "ai_relation": "unrelated", "ai_rationale": "It discusses military force sizes rather than ice cream.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cb5a38ab71", "ai_relation": "related_no_answer", "ai_rationale": "It lists baking ingredients including finished ice cream without making ice cream itself.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-52635a19d2", "ai_relation": "helps_answer", "ai_rationale": "It explains freezer preparation without a machine and how the base affects texture.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c0e6d47c89", "ai_relation": "related_no_answer", "ai_rationale": "It explains South African Lotto rather than Lotto HotPicks.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-be4c370912", "ai_relation": "helps_answer", "ai_rationale": "It gives HotPicks game choices, cost, and exact-match winning requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f5e2324800", "ai_relation": "unrelated", "ai_rationale": "It describes university athletic teams rather than HotPicks.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0075c21bca", "ai_relation": "unrelated", "ai_rationale": "It describes county government rather than processing inhaled air.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d5fb3f399b", "ai_relation": "helps_answer", "ai_rationale": "It explains respiratory filtration of material entering through the nose and mouth.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-88cf3ccfd9", "ai_relation": "helps_answer", "ai_rationale": "It describes respiratory defenses that remove inhaled dust.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-068af12113", "ai_relation": "duplicate", "ai_rationale": "It substantially repeats the original Windows XP removal steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3465a74ced", "ai_relation": "unusable", "ai_rationale": "It consists of related-article navigation links without removal instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2693ed9cd4", "ai_relation": "unrelated", "ai_rationale": "It discusses dietary cholesterol rather than Windows program removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c19464b84e", "ai_relation": "helps_answer", "ai_rationale": "It explains that a snorkel needs its upper end above water to supply air.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8a54d1c91e", "ai_relation": "related_no_answer", "ai_rationale": "It advises choosing well-fitting snorkeling equipment without explaining snorkel operation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-400f2d8dac", "ai_relation": "unrelated", "ai_rationale": "It explains leachate collection rather than snorkels.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d9ad267d53", "ai_relation": "helps_answer", "ai_rationale": "It links reduced collagen production to aging-related skin changes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b722a31722", "ai_relation": "helps_answer", "ai_rationale": "It explains that stimulating skin collagen helps fight aging effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bf60d8b933", "ai_relation": "unrelated", "ai_rationale": "It discusses androgen excess rather than collagen's effects on skin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-629f12fe52", "ai_relation": "unrelated", "ai_rationale": "It describes Kenyan history rather than E-ZPass charging.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1bfd6cf867", "ai_relation": "unrelated", "ai_rationale": "It explains electricity delivery charges rather than road tolls.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-09c23d0918", "ai_relation": "helps_answer", "ai_rationale": "It explains automatic toll deductions from a prepaid E-ZPass account.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3ebdf70c32", "ai_relation": "helps_answer", "ai_rationale": "It directly explains how intelligence enabled the United States' successful Midway ambush.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dd5943bb87", "ai_relation": "related_no_answer", "ai_rationale": "It describes Midway's outcome without connecting it to intelligence gathering.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-07a38b5c62", "ai_relation": "unrelated", "ai_rationale": "It discusses a celebrity's wealth rather than military intelligence.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a3ddc5cc21", "ai_relation": "unrelated", "ai_rationale": "It defines the Dow Jones index rather than workplace technology changes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-044dc78fe0", "ai_relation": "helps_answer", "ai_rationale": "It describes technology's effects on productivity, creativity, expectations, and connectivity.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e6b456818b", "ai_relation": "helps_answer", "ai_rationale": "It explains how email improved workplace communication.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-105c067ddd", "ai_relation": "unrelated", "ai_rationale": "It reports an entertainment premiere rather than volcanic formations.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-902770da68", "ai_relation": "helps_answer", "ai_rationale": "It describes calderas' distinctive inverse shape and catastrophic formation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-55ef6b111d", "ai_relation": "helps_answer", "ai_rationale": "It defines a caldera by its size relative to the vent and collapse origin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ab7e548950", "ai_relation": "related_no_answer", "ai_rationale": "It warns about HCG weight-loss products without specifying intervals between rounds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-deacd96b2e", "ai_relation": "unrelated", "ai_rationale": "It defines secularization rather than HCG treatment intervals.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dbc5e1733b", "ai_relation": "helps_answer", "ai_rationale": "It lists waiting periods between successive HCG rounds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5ac547ffd8", "ai_relation": "unrelated", "ai_rationale": "It describes NFL drafts rather than slow-cooking chicken.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3a882d1433", "ai_relation": "related_no_answer", "ai_rationale": "It explains finishing cooked chicken under a broiler without slow-cooking duration.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ebcabe1198", "ai_relation": "related_no_answer", "ai_rationale": "It gives chicken-poaching times for other methods rather than crock-pot cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7c2b07cf82", "ai_relation": "helps_answer", "ai_rationale": "It gives a 16–20-minute oven broiling time for bratwurst.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ab3be375e7", "ai_relation": "unrelated", "ai_rationale": "It explains bee communication rather than bratwurst cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2039000634", "ai_relation": "related_no_answer", "ai_rationale": "It describes sausage production rather than oven cooking time.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-921ee85afc", "ai_relation": "helps_answer", "ai_rationale": "It gives maintenance calories per pound with concrete examples.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a33e09886d", "ai_relation": "helps_answer", "ai_rationale": "It provides a basal-calorie calculation as a step toward maintenance needs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-65be3e3492", "ai_relation": "unrelated", "ai_rationale": "It discusses a Batman game character rather than calorie needs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c91460999d", "ai_relation": "related_no_answer", "ai_rationale": "It discusses diet refeeds without cup-to-gram conversions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-23feb4e69b", "ai_relation": "related_no_answer", "ai_rationale": "It gives almond cup-volume conversions without gram weights.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bba1ce1a23", "ai_relation": "helps_answer", "ai_rationale": "It explains why grams per cup depend on the substance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dda858c421", "ai_relation": "unrelated", "ai_rationale": "It discusses a personal name rather than daily protein needs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-62688cb573", "ai_relation": "helps_answer", "ai_rationale": "It gives daily protein recommendations by grams and calorie percentage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-94ccb5c19c", "ai_relation": "related_no_answer", "ai_rationale": "It gives toddler dairy and calcium recommendations without a daily protein amount.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5213e6bdf3", "ai_relation": "related_no_answer", "ai_rationale": "It explains guitar-string names and notes rather than replacement frequency.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a0dbc3b989", "ai_relation": "helps_answer", "ai_rationale": "It gives string-replacement intervals and tuning difficulty as a replacement cue.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-31e2dbac55", "ai_relation": "unrelated", "ai_rationale": "It describes coumarin chemistry rather than guitar maintenance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c834e0e6dd", "ai_relation": "related_no_answer", "ai_rationale": "It states that body systems cooperate without explaining their interactions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8759e9c477", "ai_relation": "unrelated", "ai_rationale": "It describes a bacterial foodborne illness rather than cooperation among body systems.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ea5a4d4cbe", "ai_relation": "helps_answer", "ai_rationale": "It explains muscular–skeletal cooperation in movement and involuntary organ muscles.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f47e69875a", "ai_relation": "helps_answer", "ai_rationale": "It explains the Stamp Act's tax on printed materials and its fiscal background.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-624726291d", "ai_relation": "helps_answer", "ai_rationale": "It explains taxation-without-representation objections and colonial boycotts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9718db1796", "ai_relation": "unrelated", "ai_rationale": "It discusses nutrition for wound healing rather than colonial tax protests.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c7634858e3", "ai_relation": "unusable", "ai_rationale": "It provides function-directory navigation instructions without substantive Excel guidance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4760727346", "ai_relation": "helps_answer", "ai_rationale": "It identifies Excel's alphabetical sorting commands and custom sorting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1a1c7a6e79", "ai_relation": "unrelated", "ai_rationale": "It promotes apartment listings rather than spreadsheet sorting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a68630c8d2", "ai_relation": "unrelated", "ai_rationale": "It discusses food dyes rather than Windows backups.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9690f27c04", "ai_relation": "related_no_answer", "ai_rationale": "It compares gaming storage devices without explaining file backups.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9dc05ee668", "ai_relation": "helps_answer", "ai_rationale": "It explains connecting an external drive, a required step for backing up to it.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3ef9c24aca", "ai_relation": "helps_answer", "ai_rationale": "It gives marinade and seasoning preparation for tuna steaks before cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d41eb62ea7", "ai_relation": "unrelated", "ai_rationale": "It asks about deleting computer files rather than baking tuna.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9884d4ccf7", "ai_relation": "related_no_answer", "ai_rationale": "It gives nutrition information for a seared tuna salad rather than baking instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-42a5e6c943", "ai_relation": "unrelated", "ai_rationale": "It describes Asheville weather rather than cooking eggs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e20c86efc1", "ai_relation": "related_no_answer", "ai_rationale": "It praises a hard-boiled egg method without explaining how to bake the eggs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-456453ef88", "ai_relation": "related_no_answer", "ai_rationale": "It discusses storage limits for cooked eggs rather than baking them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9ed3131639", "ai_relation": "helps_answer", "ai_rationale": "It supplies grill and microwave cooking times for baked potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e88061812f", "ai_relation": "helps_answer", "ai_rationale": "It gives oven temperatures and times for crisp-skinned baked potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b30e94534", "ai_relation": "unrelated", "ai_rationale": "It explains wavelength measurement rather than baking potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-09a8ca235d", "ai_relation": "helps_answer", "ai_rationale": "It explains foil wrapping's purpose and gives a grilling time for asparagus.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c74c50b3ee", "ai_relation": "helps_answer", "ai_rationale": "It gives oiling and seasoning instructions for asparagus on foil.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3197d09a89", "ai_relation": "unrelated", "ai_rationale": "It defines reflexive pronouns rather than cooking asparagus.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cd673299c3", "ai_relation": "unrelated", "ai_rationale": "It describes a sea slug rather than becoming a Pastafarian.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2d1e4e9c9f", "ai_relation": "helps_answer", "ai_rationale": "It states that wanting to join is sufficient to become a Pastafarian.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f14ebbf19c", "ai_relation": "helps_answer", "ai_rationale": "It describes Pastafarian beliefs and observances useful for adopting the religion.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d1f3260a3f", "ai_relation": "related_no_answer", "ai_rationale": "It gives egg-boiling instructions rather than peeling boiled potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5ee5a77ca6", "ai_relation": "related_no_answer", "ai_rationale": "It discusses potato-salad spoilage rather than boiling potatoes for easy peeling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2d04c570da", "ai_relation": "unrelated", "ai_rationale": "It describes the Wright brothers' flight rather than peeling potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8d55e60192", "ai_relation": "unrelated", "ai_rationale": "It describes monocot plants rather than ground rent.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bc0dc28b9c", "ai_relation": "helps_answer", "ai_rationale": "It explains that a combined housing payment need not distinguish ground rent.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06a2dc84a7", "ai_relation": "related_no_answer", "ai_rationale": "It asks about Moscow apartment rents without ground-rent calculation information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b39ea748f9", "ai_relation": "related_no_answer", "ai_rationale": "It gives cabin-filter access steps for a Dodge Avenger rather than the specified Pathfinder.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-89e4f89a12", "ai_relation": "helps_answer", "ai_rationale": "It locates the Pathfinder cabin filter behind the glovebox and begins access instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b6206ff163", "ai_relation": "unrelated", "ai_rationale": "It describes fetal membranes rather than vehicle filters.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-55330ad926", "ai_relation": "unrelated", "ai_rationale": "It discusses a basketball player's career rather than computer sleep settings.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-233bd370f7", "ai_relation": "related_no_answer", "ai_rationale": "It explains sleep and hibernation modes without changing the idle timeout.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4b044dbeef", "ai_relation": "helps_answer", "ai_rationale": "It gives the route to the computer's sleep settings in Power Options.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-870abe4bd5", "ai_relation": "unrelated", "ai_rationale": "It describes embryology rather than dryer-vent cleaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b05574e08", "ai_relation": "helps_answer", "ai_rationale": "It explains the specialized brush needed to remove lint from dryer ducts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d123f1f031", "ai_relation": "related_no_answer", "ai_rationale": "It describes dryer-vent cleaning benefits rather than the cleaning procedure.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9cd7364ac6", "ai_relation": "helps_answer", "ai_rationale": "It confirms that mild detergent is suitable for the grill pan's enamel surface.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9a9ff090a5", "ai_relation": "unrelated", "ai_rationale": "It discusses human chromosomes rather than cookware cleaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0f40527943", "ai_relation": "related_no_answer", "ai_rationale": "It discusses Le Creuset warranties and store stock without cleaning advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c9d270ed67", "ai_relation": "helps_answer", "ai_rationale": "It gives foil, baking soda, and boiling-water steps for cleaning jewelry.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6e20317a85", "ai_relation": "unrelated", "ai_rationale": "It explains lottery prize multipliers rather than jewelry cleaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fef6ae93b7", "ai_relation": "related_no_answer", "ai_rationale": "It gives leather-accessory care advice rather than removing jewelry tarnish.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-db5bf74659", "ai_relation": "helps_answer", "ai_rationale": "It gives oven roasting temperatures and cooking stages for a roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-eab69ceab2", "ai_relation": "unrelated", "ai_rationale": "It explains Descartes' method of doubt rather than cooking beef.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-270b05417d", "ai_relation": "helps_answer", "ai_rationale": "It identifies tri-tip roast and gives preparation and broiling advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fbba88b28a", "ai_relation": "helps_answer", "ai_rationale": "It gives covered-pan ham heating instructions and time per pound.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-85203aa5a1", "ai_relation": "related_no_answer", "ai_rationale": "It gives a crab recipe rather than canned-ham preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c3208ad25d", "ai_relation": "unrelated", "ai_rationale": "It describes a parasitic disease rather than ham cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bff7147abe", "ai_relation": "helps_answer", "ai_rationale": "It gives marinating and oven-cooking advice for center-cut loin chops.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3d2c536099", "ai_relation": "related_no_answer", "ai_rationale": "It describes pork tenderloin rather than preparation of a center-cut loin roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d0424174b5", "ai_relation": "unrelated", "ai_rationale": "It prices laminate countertops rather than pork preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4a87cd23db", "ai_relation": "helps_answer", "ai_rationale": "It gives pork-loin oven cooking and internal-temperature guidance, though not frozen adjustments.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1a0979386d", "ai_relation": "helps_answer", "ai_rationale": "It provides pork-roasting temperatures and timing, partly supporting oven preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-16051844ad", "ai_relation": "unrelated", "ai_rationale": "It quantifies Atlantic Ocean water rather than pork cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-053c004551", "ai_relation": "unrelated", "ai_rationale": "It describes outboard motors rather than pork tenderloin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dcc0540356", "ai_relation": "helps_answer", "ai_rationale": "It gives searing, oven-finishing, temperature, and resting steps for pork tenderloin.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e1f23404f0", "ai_relation": "helps_answer", "ai_rationale": "It provides tenderloin cooking time and internal-temperature guidance through a grilling method.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-330e85d6b7", "ai_relation": "helps_answer", "ai_rationale": "It gives prime-rib oven temperatures, searing, and basting instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-78fe932872", "ai_relation": "related_no_answer", "ai_rationale": "It describes microorganisms in bread and yogurt rather than cooking a rib roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-faf51603cd", "ai_relation": "related_no_answer", "ai_rationale": "It describes rib-roast muscles without explaining oven preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3023b5a84f", "ai_relation": "helps_answer", "ai_rationale": "It specifies a medium-well steak temperature and grilling preparation steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c671c5208f", "ai_relation": "related_no_answer", "ai_rationale": "It explains grilling ham rather than steak to medium well.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2cc9e7b3a1", "ai_relation": "unrelated", "ai_rationale": "It describes newborn puppy care rather than grilling steak.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4426046a1b", "ai_relation": "helps_answer", "ai_rationale": "It gives bratwurst broiling instructions and a total cooking time.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-46f9294efd", "ai_relation": "helps_answer", "ai_rationale": "It explains direct grilling and parboiling-then-grilling methods for bratwurst.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8548f627e4", "ai_relation": "unrelated", "ai_rationale": "It describes Borrelia bacteria rather than bratwurst cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1b9462b2c8", "ai_relation": "helps_answer", "ai_rationale": "It gives pork-roast oven temperatures, turning instructions, and a finishing temperature.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f26435b2e0", "ai_relation": "helps_answer", "ai_rationale": "It gives a covered low-temperature oven method for a tender roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-95a580a96e", "ai_relation": "unrelated", "ai_rationale": "It reports oncologist salaries rather than roasting pork.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7782fc021f", "ai_relation": "helps_answer", "ai_rationale": "It gives oven preparation and browning steps for ribs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-667cce79a5", "ai_relation": "unrelated", "ai_rationale": "It describes a musical song rather than cooking ribs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dde5f4b592", "ai_relation": "helps_answer", "ai_rationale": "It explains low-and-slow cooking and indirect-grill setup for marinated beef ribs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-43eed57b78", "ai_relation": "helps_answer", "ai_rationale": "It gives breading and frying instructions usable for fish fillets such as pollock.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4bea940b2d", "ai_relation": "related_no_answer", "ai_rationale": "It describes pollock's fat content rather than preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cfb5bd94e9", "ai_relation": "unusable", "ai_rationale": "It offers wage-information navigation without substantive passage content.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b0e09c270d", "ai_relation": "related_no_answer", "ai_rationale": "It defines doneness levels without rare-steak oven instructions or temperatures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a969a3715d", "ai_relation": "unrelated", "ai_rationale": "It describes home valuation estimates rather than cooking steak.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7ec66d1751", "ai_relation": "helps_answer", "ai_rationale": "It gives oven-finishing steps and temperature-based steak doneness guidance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1316a98891", "ai_relation": "related_no_answer", "ai_rationale": "It describes cooks' duties and workplaces rather than preparing sinigang.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aac16123bb", "ai_relation": "related_no_answer", "ai_rationale": "It gives a squash recipe rather than sinigang preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b0dfc1f267", "ai_relation": "helps_answer", "ai_rationale": "It gives pork preparation steps specifically for sinigang na baboy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-99206f7b73", "ai_relation": "helps_answer", "ai_rationale": "It recommends water, salt reduction, and pressure relief for foot swelling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d50f8bdbad", "ai_relation": "unrelated", "ai_rationale": "It describes neurosurgical training rather than swollen-foot treatment.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-73ece065a0", "ai_relation": "related_no_answer", "ai_rationale": "It discusses bunion-surgery recovery rather than treating nonspecific foot swelling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-737c071d25", "ai_relation": "helps_answer", "ai_rationale": "It advises careful planning and professional help for safely felling trees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d301c4c866", "ai_relation": "unrelated", "ai_rationale": "It gives altitude baking adjustments rather than tree-felling advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a8a88273a5", "ai_relation": "related_no_answer", "ai_rationale": "It explains fallen-tree removal costs rather than safely felling a standing tree.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d99aacc6e9", "ai_relation": "unrelated", "ai_rationale": "It discusses blood lipase rather than South African wills.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8153b9f4dc", "ai_relation": "related_no_answer", "ai_rationale": "It describes South African geography without will-making instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ab45b5efcc", "ai_relation": "related_no_answer", "ai_rationale": "It reports South African salaries rather than making a will.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-587b0e09cb", "ai_relation": "related_no_answer", "ai_rationale": "It discusses FIFA's governing-body investigation rather than video-game skill moves.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f8645ee08a", "ai_relation": "related_no_answer", "ai_rationale": "It introduces a skill-move list without providing button combinations.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e1a20c9ddf", "ai_relation": "unrelated", "ai_rationale": "It explains the name Mazen rather than FIFA skill moves.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d27e6007de", "ai_relation": "unrelated", "ai_rationale": "It describes meloxicam formulations rather than geometric drawing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4802090599", "ai_relation": "unusable", "ai_rationale": "It promotes a calculator without providing formulas or drawing information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-936e70b237", "ai_relation": "helps_answer", "ai_rationale": "It defines a truncated cone's construction and geometry, useful for drawing the shape.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6ddd71e6ef", "ai_relation": "helps_answer", "ai_rationale": "It gives powder-selection and tweezing advice for enhancing eyebrows.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a1b3fda4ca", "ai_relation": "unrelated", "ai_rationale": "It discusses scab healing rather than eyebrow enhancement.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-332c78ebf3", "ai_relation": "related_no_answer", "ai_rationale": "It describes HD Brows clients' ages without explaining enhancement techniques.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4d603900f6", "ai_relation": "unrelated", "ai_rationale": "It discusses carbohydrate management rather than eyelash extensions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a98293570a", "ai_relation": "duplicate", "ai_rationale": "It repeats the original's professional-application, cost, and pain-free-process wording.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c695d1e067", "ai_relation": "helps_answer", "ai_rationale": "It explains using adhesive to attach artificial eyelashes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c1b94e4b4d", "ai_relation": "unrelated", "ai_rationale": "It describes an irrigation backflow device rather than resetting a phone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cd24a8470b", "ai_relation": "helps_answer", "ai_rationale": "It gives a closely related HTC reset procedure using volume and power buttons.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7ce1c1d92e", "ai_relation": "related_no_answer", "ai_rationale": "It gives a Sony television reset procedure rather than an HTC phone reset.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-92130f3fd1", "ai_relation": "related_no_answer", "ai_rationale": "It gives orchid purchasing and light tips without fertilizer guidance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-43d1161283", "ai_relation": "unrelated", "ai_rationale": "It describes iron-deficiency anemia rather than orchid fertilization.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc51614c1e", "ai_relation": "related_no_answer", "ai_rationale": "It explains orchid symbolism and etymology rather than fertilization.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c3fd92b4a4", "ai_relation": "unrelated", "ai_rationale": "It describes flower stamens rather than judgment liens.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d236f8d6e1", "ai_relation": "related_no_answer", "ai_rationale": "It explains lien enforcement rather than locating a judgment lien.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-73e2100fcf", "ai_relation": "related_no_answer", "ai_rationale": "It explains discharging a lien rather than finding one.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ce85ef78c3", "ai_relation": "related_no_answer", "ai_rationale": "It explains finding babysitters rather than locating a person in France.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-84eafe5ad8", "ai_relation": "unrelated", "ai_rationale": "It discusses food allergies rather than finding people.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-614137ec31", "ai_relation": "helps_answer", "ai_rationale": "It identifies French online yellow pages and warns about unlisted numbers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-08fb1913b4", "ai_relation": "related_no_answer", "ai_rationale": "It addresses garage-door rollers and leaks rather than failure to lock.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-91fb04e514", "ai_relation": "unrelated", "ai_rationale": "It discusses drowning fleas rather than door-lock repair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e845ae0226", "ai_relation": "helps_answer", "ai_rationale": "It explains adjusting locking-bar guides and freeing a binding lock.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-37b2afe0b5", "ai_relation": "unrelated", "ai_rationale": "It describes a flowering plant rather than toilet repair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-93463804ae", "ai_relation": "related_no_answer", "ai_rationale": "It gives whole-toilet installation costs rather than lift-valve repair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5d574a68ee", "ai_relation": "helps_answer", "ai_rationale": "It identifies flush-valve seating failure as a cause of continuous toilet leakage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-76e8866411", "ai_relation": "helps_answer", "ai_rationale": "It describes swapping soft-close mechanisms as a temporary lid repair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bccf855923", "ai_relation": "related_no_answer", "ai_rationale": "It advertises tank lids rather than repairing a soft-close seat lid.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a4c8378950", "ai_relation": "unrelated", "ai_rationale": "It explains travel allowances rather than toilet-lid repair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7529e340e0", "ai_relation": "related_no_answer", "ai_rationale": "It explains sewing bias tape rather than folding a quilt.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a28fa50db6", "ai_relation": "unrelated", "ai_rationale": "It describes wheel-spoke installation rather than folding quilts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5677c4c8ce", "ai_relation": "helps_answer", "ai_rationale": "It gives a corner-to-corner rolling method that avoids quilt creases.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e39a707609", "ai_relation": "unrelated", "ai_rationale": "It describes cannabis resin rather than freezing hash browns.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a9220791d6", "ai_relation": "related_no_answer", "ai_rationale": "It explains cooking already-frozen hash browns rather than freezing them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-16190fcc4f", "ai_relation": "unrelated", "ai_rationale": "It describes saffron production rather than freezing potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2679ebb61b", "ai_relation": "unrelated", "ai_rationale": "It advertises a powered wheelchair rather than freezing peaches.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5af852d75b", "ai_relation": "helps_answer", "ai_rationale": "It gives a simple tray-freezing and bagging method for peach halves.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-12c6156743", "ai_relation": "helps_answer", "ai_rationale": "It mentions using lemon juice when preparing peaches for freezing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-12b8d28677", "ai_relation": "related_no_answer", "ai_rationale": "It explains epoxy coating on wood without creating an antique effect.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0afe8fcd89", "ai_relation": "helps_answer", "ai_rationale": "It describes creating a vintage crackled finish using flat paint and glaze or glue.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4e736cdb36", "ai_relation": "unrelated", "ai_rationale": "It lists fibromyalgia care providers rather than antiquing wood.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c1677ebcbd", "ai_relation": "unrelated", "ai_rationale": "It describes staffing and foodservice rather than carrot germination.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cd2d266945", "ai_relation": "helps_answer", "ai_rationale": "It gives carrot seed depth, spacing, covering, and watering instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bd012263b6", "ai_relation": "related_no_answer", "ai_rationale": "It discusses germination in other organisms rather than sprouting carrot seeds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4843095935", "ai_relation": "related_no_answer", "ai_rationale": "It explains obtaining a number through paid VoIP rather than free service.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4b335c6d94", "ai_relation": "unrelated", "ai_rationale": "It reports truck-driver allowances rather than free VoIP service.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9d431c4b24", "ai_relation": "related_no_answer", "ai_rationale": "It discusses VoIP number verification restrictions rather than obtaining free service.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cdb7870767", "ai_relation": "helps_answer", "ai_rationale": "It explains charging, powering on, and connecting devices to a battery-equipped backpack.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-135b8003b5", "ai_relation": "related_no_answer", "ai_rationale": "It discusses backpacking travel rather than a backpack's phone charger.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6ea6d981b1", "ai_relation": "unusable", "ai_rationale": "It consists only of trademark licensing boilerplate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0b0d09f44f", "ai_relation": "related_no_answer", "ai_rationale": "It explains plastic composition without removing melted plastic from a dryer.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f3d93f2daa", "ai_relation": "helps_answer", "ai_rationale": "It gives gentle scraping advice for dryer residue and warns against damaging metal tools.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3497f55ea9", "ai_relation": "unrelated", "ai_rationale": "It describes radio-control equipment rather than dryer cleaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2457260047", "ai_relation": "unrelated", "ai_rationale": "It describes a prescription analgesic rather than removing dog ticks.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-76eceabcd7", "ai_relation": "related_no_answer", "ai_rationale": "It discusses a flea and parasite medication without tick-removal advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06812bae26", "ai_relation": "helps_answer", "ai_rationale": "It explains checking dogs for ticks and describes an attempted removal aid.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3c79e9f835", "ai_relation": "unrelated", "ai_rationale": "It describes national languages rather than a game update.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9b77245b87", "ai_relation": "related_no_answer", "ai_rationale": "It describes the game's movie coverage without update instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ec2b824356", "ai_relation": "related_no_answer", "ai_rationale": "It reviews a Star Wars film rather than updating the game.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3321fb9222", "ai_relation": "related_no_answer", "ai_rationale": "It discusses eating vegetables rather than collecting their seeds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-22aa9c9ede", "ai_relation": "helps_answer", "ai_rationale": "It advises spacing plants and avoiding hybrids when saving vegetable seeds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5e46aeb345", "ai_relation": "unrelated", "ai_rationale": "It defines fetal viability rather than vegetable seed collection.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-97ad78286d", "ai_relation": "unrelated", "ai_rationale": "It discusses radiologic-technology training rather than grilling steak.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-936c213ceb", "ai_relation": "helps_answer", "ai_rationale": "It recommends porterhouse seasoning and a very hot grill for searing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6d1284f73a", "ai_relation": "helps_answer", "ai_rationale": "It gives flare-up management and vertical T-bone grilling instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2b386889d7", "ai_relation": "helps_answer", "ai_rationale": "It warns against treating this roast like sliced steak and recommends low, slow cooking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e0087f6211", "ai_relation": "unrelated", "ai_rationale": "It explains docking a boat rather than grilling a roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e36a8c95e4", "ai_relation": "related_no_answer", "ai_rationale": "It describes rib-roast anatomy rather than grilling an English roast.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7fdb910906", "ai_relation": "helps_answer", "ai_rationale": "It suggests cola as a tenderizing marinade for pork chops.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-304a82687b", "ai_relation": "unusable", "ai_rationale": "It consists of commodity and stock-news navigation headlines.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a6424e719f", "ai_relation": "helps_answer", "ai_rationale": "It provides pork-chop recipe ingredients, thickness, and a seasoning substitution.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9f51e0bd4b", "ai_relation": "helps_answer", "ai_rationale": "It explains preheating a gas grill, a necessary part of grilling tomatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e376fce80a", "ai_relation": "related_no_answer", "ai_rationale": "It advises choosing gas-grill heat output rather than grilling tomatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a22c153dbb", "ai_relation": "unrelated", "ai_rationale": "It reports regional living costs rather than grilling tomatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-62fa563bbe", "ai_relation": "unrelated", "ai_rationale": "It describes anxiety symptoms rather than growing banana trees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b32e9e2021", "ai_relation": "helps_answer", "ai_rationale": "It recommends Dwarf Cavendish for indoor banana growing and describes its size.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c6023df953", "ai_relation": "related_no_answer", "ai_rationale": "It gives dwarf spruce care rather than banana-tree cultivation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc0d8c887a", "ai_relation": "related_no_answer", "ai_rationale": "It describes point-guard responsibilities without tactics against taller opponents.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0fd1ed04bf", "ai_relation": "related_no_answer", "ai_rationale": "It gives basketball hoop heights rather than defensive techniques.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cdd41571e4", "ai_relation": "unrelated", "ai_rationale": "It describes childhood diarrhea rather than basketball defense.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0e2102e48f", "ai_relation": "unrelated", "ai_rationale": "It explains opening sentences rather than connecting a PC to a TV.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3de267a67b", "ai_relation": "unrelated", "ai_rationale": "It discusses vehicle window tint rather than connecting displays.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-564d71de0b", "ai_relation": "helps_answer", "ai_rationale": "It gives HDMI hookup, TV input selection, and Windows display settings.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-db99e284e1", "ai_relation": "helps_answer", "ai_rationale": "It recommends furniture height, posture, and pen handling for a child's writing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d630b5262a", "ai_relation": "unrelated", "ai_rationale": "It discusses a coffee slogan rather than improving writing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-09a90933c4", "ai_relation": "helps_answer", "ai_rationale": "It recommends expanding vocabulary to support writing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7ad6a9bf3f", "ai_relation": "helps_answer", "ai_rationale": "It describes biotin supplementation as a proposed way to improve hair growth.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a7eee639c9", "ai_relation": "unrelated", "ai_rationale": "It discusses swimmer's ear rather than hair growth.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d227629702", "ai_relation": "related_no_answer", "ai_rationale": "It discusses the desire for hair growth without a method to improve it.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-db4ea89aaa", "ai_relation": "duplicate", "ai_rationale": "It repeats the original's crown-molding introduction extensively alongside finishing advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f459e98191", "ai_relation": "helps_answer", "ai_rationale": "It gives molding lengths and material quantities useful for planning installation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-98600cb96d", "ai_relation": "unrelated", "ai_rationale": "It explains alcohol metabolism rather than crown molding.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a978a02c73", "ai_relation": "unrelated", "ai_rationale": "It defines anatomical follicles rather than rain-barrel winterization.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4a984f5602", "ai_relation": "unusable", "ai_rationale": "It repeats a video introduction without giving barrel counts or practical information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d62930f7c0", "ai_relation": "helps_answer", "ai_rationale": "It explains when water containers withstand freezes and suggests slow drainage to prevent damage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-09736175e5", "ai_relation": "unrelated", "ai_rationale": "It describes a health-insurance acquisition and provider classification rather than hickeys.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7d9be6da72", "ai_relation": "unrelated", "ai_rationale": "It describes employment leave rather than making hickeys.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-064345fe7c", "ai_relation": "related_no_answer", "ai_rationale": "It gives hickey-removal advice rather than explaining how to create one.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a842321ace", "ai_relation": "related_no_answer", "ai_rationale": "It gives mailbox design requirements rather than leveling the post.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-af8b36dd83", "ai_relation": "unrelated", "ai_rationale": "It describes an antibiotic rather than mailbox installation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-75cf4bc7e2", "ai_relation": "related_no_answer", "ai_rationale": "It explains mounting a mailbox holder without leveling the post.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9d5695a951", "ai_relation": "unrelated", "ai_rationale": "It describes canine lymphoma rather than chimney caps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1c4d9e099a", "ai_relation": "helps_answer", "ai_rationale": "It gives chimney-cap materials, overhang dimensions, and drainage requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0e2158bb03", "ai_relation": "related_no_answer", "ai_rationale": "It gives chimney-pot sizing rules rather than making a chimney cap.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4a93bb5c3c", "ai_relation": "related_no_answer", "ai_rationale": "It discusses uses of quote graphics without explaining how to create them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-df747ab0dd", "ai_relation": "unrelated", "ai_rationale": "It explains Publisher file conversion rather than making Facebook graphics.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8db5be5ff7", "ai_relation": "related_no_answer", "ai_rationale": "It compares design careers rather than creating a Facebook graphic.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d376345dd7", "ai_relation": "helps_answer", "ai_rationale": "It gives trimming, pan-browning, and oven-transfer steps for Brussels sprouts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-eb1b4cc6b0", "ai_relation": "helps_answer", "ai_rationale": "It explains trimming and sizing sprouts and mentions baking leaves into chips.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8309528e49", "ai_relation": "unrelated", "ai_rationale": "It describes fatty liver disease rather than cooking Brussels sprouts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aa03e20625", "ai_relation": "related_no_answer", "ai_rationale": "It promotes frozen-yogurt flavors without providing a recipe or preparation method.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-94189bd84f", "ai_relation": "related_no_answer", "ai_rationale": "It reports frozen-dessert sales rather than making healthy frozen yogurt.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c2ef5287d2", "ai_relation": "unrelated", "ai_rationale": "It lists train-station facilities rather than frozen-yogurt preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-20081b5917", "ai_relation": "related_no_answer", "ai_rationale": "It gives heater replacement costs rather than creating hot-water circulation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e71b99c9c9", "ai_relation": "related_no_answer", "ai_rationale": "It proposes motor-home heating without explaining how to establish water circulation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-122c77a7ae", "ai_relation": "unrelated", "ai_rationale": "It gives game-house purchase instructions rather than water-heater circulation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6d20673429", "ai_relation": "helps_answer", "ai_rationale": "It explains bread selection and crust removal for making panko.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2cfc5bae26", "ai_relation": "related_no_answer", "ai_rationale": "It makes cake crumbs from flour and shortening rather than panko breadcrumbs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-225a25a904", "ai_relation": "unrelated", "ai_rationale": "It gives event attire advice rather than breadcrumb preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-996386c8f3", "ai_relation": "helps_answer", "ai_rationale": "It explains rolling and cutting pizzoccheri by hand and suggests a dried alternative.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc2986e86d", "ai_relation": "unrelated", "ai_rationale": "It describes a fishing trip rather than making pasta.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b2946f5d0", "ai_relation": "helps_answer", "ai_rationale": "It gives basic flour-and-egg pasta dough preparation steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dff43bbdaa", "ai_relation": "unrelated", "ai_rationale": "It discusses human rib pain rather than cooking ribs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b70773c508", "ai_relation": "helps_answer", "ai_rationale": "It gives rib seasoning, oven temperature, and baking time.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7354683f63", "ai_relation": "unrelated", "ai_rationale": "It discusses a case-management career rather than cooking ribs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-950f33c690", "ai_relation": "helps_answer", "ai_rationale": "It recommends granite-texturing paint or earth-tone colors for stone-like Styrofoam.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6254bdc730", "ai_relation": "unrelated", "ai_rationale": "It uses Styrofoam metaphorically for essay filler rather than discussing the material.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-feeb75abe6", "ai_relation": "unrelated", "ai_rationale": "It describes a river system rather than faux stone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1574287c98", "ai_relation": "unrelated", "ai_rationale": "It explains contractor travel expenses rather than bread crusts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ad055b792e", "ai_relation": "related_no_answer", "ai_rationale": "It discusses bread nutrition and added sugar without making a sugar crust.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7adabe4db4", "ai_relation": "related_no_answer", "ai_rationale": "It discusses loaf-shaping and crust faults without a sugar-crust technique.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a41188c4ef", "ai_relation": "helps_answer", "ai_rationale": "It explains anchoring the string inside a cup-and-string telephone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fe524bb495", "ai_relation": "unrelated", "ai_rationale": "It describes neuropsychological testing rather than a cup telephone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c9c4b23035", "ai_relation": "unrelated", "ai_rationale": "It compares liquid-volume units rather than constructing a cup telephone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6a58a925b5", "ai_relation": "helps_answer", "ai_rationale": "It identifies onion juice as a home remedy for hair growth.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5b1459eabe", "ai_relation": "unrelated", "ai_rationale": "It describes neuron axons rather than hair-growth remedies.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fbb539a6ea", "ai_relation": "helps_answer", "ai_rationale": "It recommends dietary protein and trimming for growing longer hair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-98be949f2c", "ai_relation": "helps_answer", "ai_rationale": "It gives room-area formulas and explains measuring window and door areas.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0f7196b748", "ai_relation": "unrelated", "ai_rationale": "It explains treating bloating rather than measuring rooms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9fba3424f9", "ai_relation": "related_no_answer", "ai_rationale": "It gives interior-designer fees rather than room measurement instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dbce963263", "ai_relation": "related_no_answer", "ai_rationale": "It lists ingredients for an okra-and-tomato dish rather than canning it.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a228d4c11f", "ai_relation": "unrelated", "ai_rationale": "It describes an Indiana refinery's history rather than canning vegetables.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-928480a1be", "ai_relation": "related_no_answer", "ai_rationale": "It gives skillet-cooking steps rather than canning okra and tomatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06773723b7", "ai_relation": "duplicate", "ai_rationale": "It repeats the original's explanation of hot-to-cold shocking to loosen potato skins.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ee019169d8", "ai_relation": "unrelated", "ai_rationale": "It discusses creatine and sports drinks rather than potato peeling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bda3bd7bb0", "ai_relation": "helps_answer", "ai_rationale": "It identifies peeling tools and preparation useful for efficiently peeling potatoes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1bac4d4bff", "ai_relation": "unrelated", "ai_rationale": "It interprets dreams rather than planning German travel.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2b03398494", "ai_relation": "helps_answer", "ai_rationale": "It recommends early planning and accommodation choices for a Germany festival trip.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f65cb96641", "ai_relation": "related_no_answer", "ai_rationale": "It describes German military planning rather than planning a visit.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3c08413959", "ai_relation": "unusable", "ai_rationale": "It consists of demographic-page headings and prompts without actual population data.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-63129f33db", "ai_relation": "helps_answer", "ai_rationale": "It explains planting whole sprouted potatoes and drying seed pieces before planting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-383e53b968", "ai_relation": "related_no_answer", "ai_rationale": "It describes purple potato varieties and culinary uses rather than planting sprouts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-615a3a7e7d", "ai_relation": "helps_answer", "ai_rationale": "It gives dwarf apple tree spacing, sunlight, and pollination requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6723ccfcd5", "ai_relation": "related_no_answer", "ai_rationale": "It gives apple pest-control advice rather than planting instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-880a866e58", "ai_relation": "unrelated", "ai_rationale": "It explains workplace enforcement authorities rather than planting apple trees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4d7cdf0f68", "ai_relation": "related_no_answer", "ai_rationale": "It gives boiled-egg instructions rather than PoachPod poaching.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-94f5c8d53c", "ai_relation": "related_no_answer", "ai_rationale": "It reviews PoachPods without explaining how to use them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc6f620607", "ai_relation": "unrelated", "ai_rationale": "It describes a distance-calculation spreadsheet rather than egg poaching.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e605fdf40a", "ai_relation": "unrelated", "ai_rationale": "It describes a recording artist rather than pumpkin-field preparation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b3569955e2", "ai_relation": "helps_answer", "ai_rationale": "It gives pumpkin hill and row spacing useful for planning the field.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d43d1cfb3a", "ai_relation": "helps_answer", "ai_rationale": "It explains raking and furrowing soil before planting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-209d6b0b45", "ai_relation": "related_no_answer", "ai_rationale": "It discusses a Dexter-themed blood-slide prop rather than preparing a microscopy specimen.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aa9c13df24", "ai_relation": "unrelated", "ai_rationale": "It explains drug binding affinity rather than preparing blood slides.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-077c8e71e5", "ai_relation": "helps_answer", "ai_rationale": "It identifies the glass microscope slide and placing blood on it.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ac0c7bf507", "ai_relation": "helps_answer", "ai_rationale": "It explains pricing work to cover costs and profit and itemizing resources.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-54113a3c45", "ai_relation": "unrelated", "ai_rationale": "It discusses wedding invitations rather than tiling prices.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-60f0a8b635", "ai_relation": "duplicate", "ai_rationale": "It substantially repeats the original's tiler-quote solicitation paragraph.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-37a38af7a8", "ai_relation": "unrelated", "ai_rationale": "It explains cleaning a paintbrush rather than washing hair.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f81b5f316f", "ai_relation": "helps_answer", "ai_rationale": "It recommends a leave-in conditioner or oil after washing and conditioning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e47ae13941", "ai_relation": "unrelated", "ai_rationale": "It describes Microsoft rather than hair washing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-953fcd46a1", "ai_relation": "helps_answer", "ai_rationale": "It explains rodent bait placement and maintenance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1b659ac04b", "ai_relation": "helps_answer", "ai_rationale": "It suggests sealing entryways, peanut-butter traps, and other mouse deterrents.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-59ba644e9c", "ai_relation": "unrelated", "ai_rationale": "It gives deck-bench construction steps rather than mouse control.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-52795fe388", "ai_relation": "unrelated", "ai_rationale": "It describes Singapore weather rather than message recovery.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cf8fcba338", "ai_relation": "related_no_answer", "ai_rationale": "It gives iPhone text-recovery steps rather than Google-device message recovery.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7fbed7add3", "ai_relation": "helps_answer", "ai_rationale": "It explains scanning and previewing deleted messages on a Google Nexus.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-16adf68108", "ai_relation": "related_no_answer", "ai_rationale": "It describes a manual Ranger transmission video rather than automatic-gearbox removal steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-207d99f85e", "ai_relation": "unrelated", "ai_rationale": "It discusses currency values rather than transmission removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-016510faa1", "ai_relation": "related_no_answer", "ai_rationale": "It gives transmission repair prices rather than Ranger gearbox removal instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4fe43c7df6", "ai_relation": "related_no_answer", "ai_rationale": "It lists forehead-pimple causes without overnight removal methods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3252a3503b", "ai_relation": "helps_answer", "ai_rationale": "It gives an overnight clay-mask treatment for forehead pimples.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc2b41bccb", "ai_relation": "unrelated", "ai_rationale": "It lists riboflavin sources rather than pimple removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d4710fd253", "ai_relation": "unusable", "ai_rationale": "It consists of Epson support navigation and contact prompts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3dcb7452e2", "ai_relation": "related_no_answer", "ai_rationale": "It explains canning mushrooms rather than removing their liquid.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-75b32abafb", "ai_relation": "helps_answer", "ai_rationale": "It explains cooking mushrooms until their released liquid evaporates.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-07117589ae", "ai_relation": "unrelated", "ai_rationale": "It describes paving-block pallets rather than mouse cursors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-795508a62e", "ai_relation": "helps_answer", "ai_rationale": "It gives code for restoring a mouse cursor after an operation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-70d6cc326a", "ai_relation": "related_no_answer", "ai_rationale": "It explains keyboard pointer control without resetting the cursor.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7973eafbcc", "ai_relation": "unrelated", "ai_rationale": "It discusses shipping times rather than garlic roasting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0bf1bc63a2", "ai_relation": "related_no_answer", "ai_rationale": "It compares yields of roasted cloves and heads without explaining roasting steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-55320d2df4", "ai_relation": "related_no_answer", "ai_rationale": "It gives garlic quantity and preparation advice without roasting instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-00cb964253", "ai_relation": "helps_answer", "ai_rationale": "It gives safe pumping rates and a pool-draining time example.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-773fb00aaf", "ai_relation": "related_no_answer", "ai_rationale": "It explains refill costs and chemicals rather than safe draining.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-854d8722ed", "ai_relation": "unrelated", "ai_rationale": "It describes pharmacy-technician certification rather than draining pools.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c6f4206ff0", "ai_relation": "unusable", "ai_rationale": "It consists solely of corporate contact-directory information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-de31076287", "ai_relation": "helps_answer", "ai_rationale": "It explains zipper placement within an all-around bag gusset.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0e99655dde", "ai_relation": "related_no_answer", "ai_rationale": "It explains sewing a zipper fly rather than a zipper gusset.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1bff7c91f4", "ai_relation": "helps_answer", "ai_rationale": "It recommends limiting indulgence as a way to establish pack leadership.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1267263df3", "ai_relation": "unrelated", "ai_rationale": "It discusses human leadership rather than establishing leadership with a dog.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-32e2fae569", "ai_relation": "unrelated", "ai_rationale": "It reports equine nutritionist salaries rather than dog training.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0afe770ba3", "ai_relation": "helps_answer", "ai_rationale": "It explains that ample cooking time makes marbled chuck roast tender.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-633c0106ef", "ai_relation": "unrelated", "ai_rationale": "It discusses clothing colors rather than slow-cooking meat.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-387572a878", "ai_relation": "helps_answer", "ai_rationale": "It identifies chuck cuts and notes liquid cooking and oven roasting as suitable methods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4b5b929e5c", "ai_relation": "unrelated", "ai_rationale": "It prices patio-door installation rather than softening sugar.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2dde5b1194", "ai_relation": "helps_answer", "ai_rationale": "It gives microwave and oven methods for softening hard brown sugar.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-102a9cf0b8", "ai_relation": "helps_answer", "ai_rationale": "It recommends apple, bread, and mechanical methods for softening sugar.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2ea252d7f5", "ai_relation": "helps_answer", "ai_rationale": "It identifies preparing a linear-programming tableau as a prerequisite in Excel.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-040b0479c1", "ai_relation": "unrelated", "ai_rationale": "It discusses cortisol and brain function rather than linear programming.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-475dd9f2ba", "ai_relation": "unrelated", "ai_rationale": "It discusses trigonometric equations rather than Excel linear programming.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7dc8dd8704", "ai_relation": "related_no_answer", "ai_rationale": "It promotes a metabolism plan without providing any actions from it.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d75060ee51", "ai_relation": "unrelated", "ai_rationale": "It describes a baby name rather than metabolism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-813ac91d45", "ai_relation": "related_no_answer", "ai_rationale": "It discusses alcohol metabolism rather than increasing general calorie-burning metabolism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ba1f29f098", "ai_relation": "unrelated", "ai_rationale": "It describes a fire district rather than painting a golf cart.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-206781825a", "ai_relation": "helps_answer", "ai_rationale": "It explains thoroughly cleaning a golf cart before painting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0fd45b4216", "ai_relation": "related_no_answer", "ai_rationale": "It explains golf-cart oil maintenance rather than spray painting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-54db4db027", "ai_relation": "related_no_answer", "ai_rationale": "It discusses consulting careers rather than entering banking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bc35bf56c5", "ai_relation": "unrelated", "ai_rationale": "It describes Berlin's history rather than banking careers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-020498dbab", "ai_relation": "helps_answer", "ai_rationale": "It suggests bank job fairs and entry-level teller positions for starting a banking career.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-184845207a", "ai_relation": "unrelated", "ai_rationale": "It describes product life cycles rather than infant feeding.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dfa0d01b80", "ai_relation": "helps_answer", "ai_rationale": "It gives a starting cereal mixture and explains continuing milk feeds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f584381e3b", "ai_relation": "helps_answer", "ai_rationale": "It lists developmental signs that a baby is ready for solids.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c5be7edf8e", "ai_relation": "helps_answer", "ai_rationale": "It recommends recognizing warning signs and getting immediate help despite secrecy requests.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bebe12bc22", "ai_relation": "unrelated", "ai_rationale": "It describes ferret care rather than suicide prevention.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c5ca52a22e", "ai_relation": "related_no_answer", "ai_rationale": "It defines stigma and mentions mental illness without suicide-prevention guidance.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6e753fb4b9", "ai_relation": "unrelated", "ai_rationale": "It describes building-practitioner registration rather than swaddling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b1e8d3ce40", "ai_relation": "related_no_answer", "ai_rationale": "It discusses how long to continue swaddling rather than the wrapping technique.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-497a12ac3e", "ai_relation": "duplicate", "ai_rationale": "It repeats the original's diamond blanket layout and baby placement on the fold.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-78721898ca", "ai_relation": "related_no_answer", "ai_rationale": "It explains syncing audiobooks to an iPhone rather than from an iPhone to iTunes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0b1e6632f7", "ai_relation": "unrelated", "ai_rationale": "It explains assigning drive letters rather than audiobook syncing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-95a9d22a4f", "ai_relation": "related_no_answer", "ai_rationale": "It explains importing iTunes music into Spotify rather than iPhone audiobook transfers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b38a04e3f7", "ai_relation": "related_no_answer", "ai_rationale": "It discusses responding to someone flirting with a girlfriend without identifying coworker signals.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d1bd794735", "ai_relation": "unrelated", "ai_rationale": "It describes head-injury nursing assessment rather than flirting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0eb25f54fb", "ai_relation": "helps_answer", "ai_rationale": "It identifies frequent eye contact and glances as signs of male flirting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9f2d18be66", "ai_relation": "helps_answer", "ai_rationale": "It supplies a Sprint email-to-text address format and sending instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-91ffb889b4", "ai_relation": "related_no_answer", "ai_rationale": "It discusses iPhone dictation rather than sending email to Sprint numbers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3ff1032109", "ai_relation": "unrelated", "ai_rationale": "It discusses piercing healing rather than email-to-text messages.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f1c7b5fcf7", "ai_relation": "unrelated", "ai_rationale": "It defines an automotive tie rod rather than a necktie knot.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f609caf96d", "ai_relation": "unrelated", "ai_rationale": "It describes respiratory disease rather than tying a necktie.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ad262e2b7b", "ai_relation": "related_no_answer", "ai_rationale": "It defines the verb “tie” without necktie instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7ce743c8c4", "ai_relation": "unusable", "ai_rationale": "It advertises knot-instruction videos without providing any tying steps.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4eadddd4ae", "ai_relation": "unrelated", "ai_rationale": "It describes menstrual cycles rather than rope knots.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a97b68434e", "ai_relation": "unusable", "ai_rationale": "It contains website cross-reference text and a generic rope-activity disclaimer.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-544e2e443e", "ai_relation": "related_no_answer", "ai_rationale": "It explains iPad photo transfers rather than transfers from an LG G3.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f5b7bdd25d", "ai_relation": "related_no_answer", "ai_rationale": "It transfers photos from a computer to an LG G3, reversing the requested direction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a77329bef9", "ai_relation": "unrelated", "ai_rationale": "It reports electrician wages rather than photo transfers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d977e8613b", "ai_relation": "related_no_answer", "ai_rationale": "It explains uninstalling a Windows service pack rather than uTorrent on Windows 10.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06ebf757a7", "ai_relation": "related_no_answer", "ai_rationale": "It describes uTorrent installation rather than removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c3735897fa", "ai_relation": "unusable", "ai_rationale": "It consists of bibliography entries and further-reading navigation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cca7f16365", "ai_relation": "helps_answer", "ai_rationale": "It explains that drilling and tapping for a Heli-Coil need not use a milling machine.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-77fdbaf898", "ai_relation": "unrelated", "ai_rationale": "It defines coated leather rather than using thread inserts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1d4d1be8db", "ai_relation": "unrelated", "ai_rationale": "It explains inserting earplugs rather than helical thread inserts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-496afd06f7", "ai_relation": "helps_answer", "ai_rationale": "It advises minimal detergent and hand drying when dishwashing wine glasses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b1eb3b36b6", "ai_relation": "related_no_answer", "ai_rationale": "It gives hair-washing instructions rather than washing wine glasses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a438127b91", "ai_relation": "unrelated", "ai_rationale": "It defines insurance bond terms rather than glass cleaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7706fd1abf", "ai_relation": "related_no_answer", "ai_rationale": "It explains why baseball players need cups without how to fit or wear them.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4e2dfd83da", "ai_relation": "unrelated", "ai_rationale": "It gives culinary cup conversions rather than protective sports equipment.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4e4feeaa2c", "ai_relation": "unrelated", "ai_rationale": "It gives cannabis weight conversions rather than wearing a baseball cup.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-087da47ae1", "ai_relation": "unrelated", "ai_rationale": "It discusses diabetes projections rather than leave-request emails.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-de16a78b49", "ai_relation": "related_no_answer", "ai_rationale": "It gives recommendation-letter formatting rather than a leave email.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e19b136edc", "ai_relation": "helps_answer", "ai_rationale": "It recommends a polite, direct leave request that states the reason.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-28c78d0b15", "ai_relation": "unrelated", "ai_rationale": "It describes an insecticide rather than patterned rollers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ebeed7e489", "ai_relation": "unrelated", "ai_rationale": "It discusses skin-treatment rollers rather than patterned paint rollers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a0a5fd4f98", "ai_relation": "unrelated", "ai_rationale": "It discusses distributive justice rather than decorative rollers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4a84dcf720", "ai_relation": "related_no_answer", "ai_rationale": "It explains hazardous-materials endorsement processing rather than air-brake requirements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8bd62739df", "ai_relation": "helps_answer", "ai_rationale": "It gives an air-brake licensing example and discusses testing and restrictions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7480d4a4d9", "ai_relation": "unrelated", "ai_rationale": "It describes a bird rather than commercial driving qualifications.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d4ac9922c0", "ai_relation": "unrelated", "ai_rationale": "It describes a biome rather than recycling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d27acd2e48", "ai_relation": "helps_answer", "ai_rationale": "It provides facts about curbside recycling and reuse.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c2033625d0", "ai_relation": "unrelated", "ai_rationale": "It describes beluga whale feeding rather than recycling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-60a70e436a", "ai_relation": "related_no_answer", "ai_rationale": "It mentions Inca terminology for llamas without information about clothing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4c863596b1", "ai_relation": "helps_answer", "ai_rationale": "It explains regional material choices in Inca clothing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e12a3f86e2", "ai_relation": "unrelated", "ai_rationale": "It discusses wireless sensor simulation rather than Inca clothes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-29c0861786", "ai_relation": "related_no_answer", "ai_rationale": "It defines visual communication without explaining merchandising or consumers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-48f2c53c7b", "ai_relation": "unrelated", "ai_rationale": "It compares service clubs rather than visual merchandising.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4d47ffcfc1", "ai_relation": "helps_answer", "ai_rationale": "It connects visual merchandising to retail strategy, store design, and consumer-centered retailing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fb3a6fefe6", "ai_relation": "helps_answer", "ai_rationale": "It defines weighted-average inventory costing and gives its calculation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-55d2f29d9e", "ai_relation": "helps_answer", "ai_rationale": "It works through weighted-average cost, ending inventory, and cost of goods sold.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e12a0df6ac", "ai_relation": "unrelated", "ai_rationale": "It describes muscle tissue rather than inventory accounting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dc61a9f258", "ai_relation": "helps_answer", "ai_rationale": "It illustrates leasing through housing terms and vehicle financing examples.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-de82f69e27", "ai_relation": "helps_answer", "ai_rationale": "It defines a commercial lease and explains typical terms and renewal options.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d731faf946", "ai_relation": "unrelated", "ai_rationale": "It discusses nursing salaries rather than leasing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2b47a3ce4e", "ai_relation": "related_no_answer", "ai_rationale": "It contains lyrics from another song rather than the requested song.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-929e848913", "ai_relation": "helps_answer", "ai_rationale": "It supplies lyrics for a version of the requested song.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9488fb1d95", "ai_relation": "unrelated", "ai_rationale": "It discusses iPhone pricing rather than song lyrics.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-184e44cb16", "ai_relation": "helps_answer", "ai_rationale": "It gives Magellan Virginia providers authorization procedures and call-center access information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5fb7abe435", "ai_relation": "unrelated", "ai_rationale": "It describes the explorer Magellan rather than the healthcare provider.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b1263a93c4", "ai_relation": "unrelated", "ai_rationale": "It describes baby-tooth replacement rather than Magellan provider services.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1a61c82161", "ai_relation": "helps_answer", "ai_rationale": "It explains marginal cost's relation to output and differentiable cost functions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8b78ce14d0", "ai_relation": "helps_answer", "ai_rationale": "It illustrates increasing marginal cost as the output interval moves right.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-45a92447f1", "ai_relation": "unrelated", "ai_rationale": "It describes H. pylori treatment rather than cost curves.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-46c0d00747", "ai_relation": "related_no_answer", "ai_rationale": "It distinguishes plans from strategies rather than marketing from positioning strategies.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-64406006d5", "ai_relation": "helps_answer", "ai_rationale": "It explains the bases for developing a positioning strategy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-50b7664d99", "ai_relation": "unrelated", "ai_rationale": "It describes the Confederate vice presidency rather than marketing strategy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2f70b2036e", "ai_relation": "unrelated", "ai_rationale": "It lists Netflix markets rather than Menlo tracking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e12017e469", "ai_relation": "helps_answer", "ai_rationale": "It describes tracking Menlo Government Services' government funding and agency relationships.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d1be585b37", "ai_relation": "unrelated", "ai_rationale": "It describes Menlo Park demographics rather than Menlo logistics.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-054d122e64", "ai_relation": "unrelated", "ai_rationale": "It discusses administrative-law deference rather than sewer replacement costs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-37ded981d3", "ai_relation": "related_no_answer", "ai_rationale": "It gives sewer installation instructions without replacement prices.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8eb5f0828d", "ai_relation": "related_no_answer", "ai_rationale": "It describes sewer-line failure without replacement cost information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-13e53f229c", "ai_relation": "related_no_answer", "ai_rationale": "It describes a claimed colonial benefit rather than negative effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a37cdfb66e", "ai_relation": "related_no_answer", "ai_rationale": "It describes colonial self-government arrangements rather than harms of African colonialism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2132de24cf", "ai_relation": "unrelated", "ai_rationale": "It explains digital audio recording rather than colonialism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b9ae2b47e5", "ai_relation": "related_no_answer", "ai_rationale": "It discusses decorative concrete stains rather than accidental oil stains.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6a8c914f0c", "ai_relation": "unrelated", "ai_rationale": "It describes hypothyroidism rather than driveway oil stains.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1872d78375", "ai_relation": "helps_answer", "ai_rationale": "It identifies a dry-powder cleaner for removing oil stains from concrete.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e454c2b0e3", "ai_relation": "unrelated", "ai_rationale": "It describes androgen excess rather than retirement benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b6875d32c2", "ai_relation": "helps_answer", "ai_rationale": "It gives Penn State supplemental retirement eligibility and contribution information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-59620766e4", "ai_relation": "related_no_answer", "ai_rationale": "It describes a Penn State garden certification rather than retirement benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-304dcffe2d", "ai_relation": "helps_answer", "ai_rationale": "It explains that clotting leaves serum and distinguishes this from plasma.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5a553ba784", "ai_relation": "helps_answer", "ai_rationale": "It describes coagulation as blood solidification through interacting clotting factors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0996019632", "ai_relation": "unrelated", "ai_rationale": "It describes basketball game duration rather than clotting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f613834aac", "ai_relation": "unrelated", "ai_rationale": "It explains wheel refinishing rather than hugging.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d92c5bf94b", "ai_relation": "unrelated", "ai_rationale": "It describes diet-pill side effects rather than hugging's psychological effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-deacd0051b", "ai_relation": "helps_answer", "ai_rationale": "It explains social support's protective effects against stress, depression, and anxiety.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cf391bf06f", "ai_relation": "unrelated", "ai_rationale": "It describes Picasso's career rather than SIM-card removal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-46e86075ec", "ai_relation": "unusable", "ai_rationale": "It consists of SIM-related tutorial titles without removal instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-29323a5205", "ai_relation": "related_no_answer", "ai_rationale": "It gives SIM-card prices rather than removal instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-50db8a418d", "ai_relation": "helps_answer", "ai_rationale": "It describes delegate allocation between congressional districts and statewide positions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e0d4dc02d8", "ai_relation": "unrelated", "ai_rationale": "It gives baked-potato instructions rather than delegate allocation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-41363663ba", "ai_relation": "related_no_answer", "ai_rationale": "It describes Electoral College voting rather than presidential nomination delegates.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-59076555d4", "ai_relation": "unrelated", "ai_rationale": "It explains marketing return on investment rather than an actor's biography.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-131807aa42", "ai_relation": "related_no_answer", "ai_rationale": "It describes actor Richard Deacon rather than Richard Carlson.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-63c98ff4ba", "ai_relation": "helps_answer", "ai_rationale": "It identifies Richard Carlson the actor and gives his lifespan and occupation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0b3342f923", "ai_relation": "related_no_answer", "ai_rationale": "It introduces early Roth withdrawals without stating the withdrawal rules.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0afe8df3fd", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes unrestricted contribution withdrawals from restricted early earnings distributions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-10053185f8", "ai_relation": "unrelated", "ai_rationale": "It describes Senate leadership rather than Roth withdrawals.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0d117c94f5", "ai_relation": "unrelated", "ai_rationale": "It gives dictionary information about questions rather than cleaning screens.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-93cedbd9c2", "ai_relation": "helps_answer", "ai_rationale": "It gives gentle display-cleaning precautions applicable to screens.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-780a273c60", "ai_relation": "helps_answer", "ai_rationale": "It recommends microfiber, light pressure, and avoiding abrasive materials when cleaning monitors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f1ef9fcc2b", "ai_relation": "helps_answer", "ai_rationale": "It explains exchanging cash salary for an equivalent employer pension contribution.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b8589c2f66", "ai_relation": "related_no_answer", "ai_rationale": "It discusses pension tax treatment without explaining salary exchange.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-04fccba5b2", "ai_relation": "unrelated", "ai_rationale": "It compares bed-frame heights rather than pension contributions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ef81b2ad5c", "ai_relation": "related_no_answer", "ai_rationale": "It explains saving Gmail contacts rather than passwords.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cc2da2d889", "ai_relation": "unrelated", "ai_rationale": "It describes dietary sugars rather than Gmail passwords.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5f407ecde3", "ai_relation": "related_no_answer", "ai_rationale": "It explains adding a Google account to Android without password-saving instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0e599e4d39", "ai_relation": "unusable", "ai_rationale": "It promotes an audio definition without providing the definition or browser instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-47234c4985", "ai_relation": "related_no_answer", "ai_rationale": "It reports failure to set Chrome as default without a solution.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bc1d5a4e37", "ai_relation": "unrelated", "ai_rationale": "It describes exercise interval training rather than default browsers.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4322b7603a", "ai_relation": "helps_answer", "ai_rationale": "It gives Excel chart insertion, label selection, and title instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-57aa7e3b16", "ai_relation": "related_no_answer", "ai_rationale": "It explains presenting research verbally rather than graphing research data.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9f2a7b702d", "ai_relation": "unrelated", "ai_rationale": "It describes foot anatomy rather than research graphs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c7ba8ed3f8", "ai_relation": "helps_answer", "ai_rationale": "It describes the nervous system's fast electrical point-to-point signaling.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fd624e09b5", "ai_relation": "helps_answer", "ai_rationale": "It describes endocrine glands, hormonal signaling, and regulated functions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-944afe222b", "ai_relation": "unrelated", "ai_rationale": "It reports a football player's wealth rather than body-system comparisons.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f3c9acd773", "ai_relation": "helps_answer", "ai_rationale": "It identifies family history and female sex as IBS risk factors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-48381512f2", "ai_relation": "helps_answer", "ai_rationale": "It gives IBS symptoms and states that the cause is uncertain.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ee5222fb60", "ai_relation": "unrelated", "ai_rationale": "It defines sandstone varieties rather than IBS.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d7d9b05c2d", "ai_relation": "helps_answer", "ai_rationale": "It describes leukemia symptom onset and progression across acute and chronic types.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2f1ace37ba", "ai_relation": "unrelated", "ai_rationale": "It describes thunderstorm frequency rather than leukemia symptoms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-04660381d9", "ai_relation": "helps_answer", "ai_rationale": "It explains AML onset and anemia-related tiredness and pallor.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b854dd09ff", "ai_relation": "helps_answer", "ai_rationale": "It lists lip cancer lesions, bleeding, lumps, altered sensation, and swollen glands.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9b4fb38876", "ai_relation": "unusable", "ai_rationale": "It is an arthritis-treatment teaser without substantive treatment information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2e878443b7", "ai_relation": "related_no_answer", "ai_rationale": "It gives oral-cancer survival rates rather than symptoms or treatments.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f6ab416de7", "ai_relation": "unusable", "ai_rationale": "It contains a storm-reporting contact prompt and website boilerplate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e7f9f321b3", "ai_relation": "unrelated", "ai_rationale": "It reviews a car dealership rather than Bucharest temperatures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f9910b7806", "ai_relation": "related_no_answer", "ai_rationale": "It describes Bucharest's history and architecture rather than temperature.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-82a2e254ef", "ai_relation": "related_no_answer", "ai_rationale": "It describes a Tallahassee-based court rather than local temperature.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ae97840ba5", "ai_relation": "unrelated", "ai_rationale": "It gives another Florida university's tuition rather than Tallahassee weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ba4fef994d", "ai_relation": "helps_answer", "ai_rationale": "It gives Tallahassee winter average temperatures and describes daytime conditions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7fcd8f318a", "ai_relation": "helps_answer", "ai_rationale": "It explains Teresa's possible derivation from a Greek verb meaning harvest.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2fe0d84c90", "ai_relation": "unrelated", "ai_rationale": "It describes a resort rather than the name Teresa.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-172e1b980b", "ai_relation": "related_no_answer", "ai_rationale": "It discusses a person named Teresa without explaining the name's meaning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-826b7044e8", "ai_relation": "helps_answer", "ai_rationale": "It identifies arthritis and skin conditions as uses for MSM.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d1376f8756", "ai_relation": "helps_answer", "ai_rationale": "It describes sulfur's roles in proteins, vitamins, and enzymes as MSM benefit context.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4be0177a1e", "ai_relation": "unrelated", "ai_rationale": "It describes waterfalls rather than MSM benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aac261d02d", "ai_relation": "unrelated", "ai_rationale": "It describes Palm Springs weather rather than investment funds.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-35d8def332", "ai_relation": "helps_answer", "ai_rationale": "It explains that ETFs trade like stocks, a key distinguishing characteristic.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6aa85810e7", "ai_relation": "helps_answer", "ai_rationale": "It compares ETF and index-fund fees and their implications for fund choice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a16d558bec", "ai_relation": "related_no_answer", "ai_rationale": "It describes French meal customs without identifying particular foods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8d865738ae", "ai_relation": "unrelated", "ai_rationale": "It lists economic accounting categories rather than French food.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-adf24eb070", "ai_relation": "helps_answer", "ai_rationale": "It identifies French regional white wines and wine-producing areas.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7820f24eab", "ai_relation": "unrelated", "ai_rationale": "It gives reading instruction advice rather than Indiana weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-29671f5c0a", "ai_relation": "related_no_answer", "ai_rationale": "It describes Indiana's economy rather than its weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5685011e8f", "ai_relation": "related_no_answer", "ai_rationale": "It gives a single dated Indiana forecast rather than typical climate conditions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-41621c0e65", "ai_relation": "related_no_answer", "ai_rationale": "It describes vinegar aging rather than uses for dogs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1e6bc4d58e", "ai_relation": "helps_answer", "ai_rationale": "It lists dog-related vinegar uses and gives administration amounts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-28dc545a5e", "ai_relation": "unrelated", "ai_rationale": "It discusses a husband's response to pregnancy rather than vinegar for dogs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c4436def6b", "ai_relation": "helps_answer", "ai_rationale": "It names vitamins A, C, D, E, and zinc as immune-supporting nutrients.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bb5aa2ace1", "ai_relation": "unrelated", "ai_rationale": "It discusses iPod repair rather than immune-health nutrients.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8c2b64fce2", "ai_relation": "related_no_answer", "ai_rationale": "It explains vitamins' and minerals' chemical differences without immune-health roles.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c6ff8c0dfb", "ai_relation": "related_no_answer", "ai_rationale": "It gives gestational-diabetes targets without methods for rapidly lowering glucose.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8559463f06", "ai_relation": "unrelated", "ai_rationale": "It gives meat-storage times rather than blood-sugar control.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f85eaa611e", "ai_relation": "helps_answer", "ai_rationale": "It recommends muscle-building exercise to reduce blood sugar quickly.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3f656ba589", "ai_relation": "unrelated", "ai_rationale": "It explains battery capacity rather than Buenos Aires weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a7f02573db", "ai_relation": "related_no_answer", "ai_rationale": "It locates Argentine waterfalls without describing Buenos Aires weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f40eebba88", "ai_relation": "related_no_answer", "ai_rationale": "It describes Argentina's varied climate without conditions specific to Buenos Aires.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ef0e392062", "ai_relation": "helps_answer", "ai_rationale": "It gives nearby-season Madrid temperature context useful for estimating December conditions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6f08193e87", "ai_relation": "unrelated", "ai_rationale": "It discusses truck cabs and pain rather than Madrid weather.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3004e279d9", "ai_relation": "unusable", "ai_rationale": "It contains forecast-method disclaimers without actual December weather information.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4adec21bc6", "ai_relation": "helps_answer", "ai_rationale": "It describes kinetic energy and gives examples involving particles and gas movement.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d52ff7b99f", "ai_relation": "unrelated", "ai_rationale": "It discusses religious change rather than physical energy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-be81ab197f", "ai_relation": "helps_answer", "ai_rationale": "It gives moving water, wind, and electricity as kinetic-energy examples.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-843e94ec48", "ai_relation": "helps_answer", "ai_rationale": "It defines a forward contract as a nonstandardized future transaction at a preset price.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5b842a1957", "ai_relation": "helps_answer", "ai_rationale": "It states that forwards are more flexible than futures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9872557960", "ai_relation": "related_no_answer", "ai_rationale": "It describes demand and supply determinants rather than forward–futures differences.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5f53e1d22c", "ai_relation": "unrelated", "ai_rationale": "It describes kombucha rather than rusting effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-edbd264013", "ai_relation": "duplicate", "ai_rationale": "It repeats the original rust-brush and blend-mode instructions for a robot image.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6f762001c4", "ai_relation": "unrelated", "ai_rationale": "It discusses nitrous oxide effects rather than rusting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f391cde23a", "ai_relation": "unrelated", "ai_rationale": "It explains bodily excretion rather than first-aid safety pins.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-68dbea04b1", "ai_relation": "related_no_answer", "ai_rationale": "It describes safety pins as political symbols rather than first-aid tools.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-40facb492c", "ai_relation": "related_no_answer", "ai_rationale": "It describes first-aid box placement and construction without safety-pin uses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-425a693cef", "ai_relation": "unrelated", "ai_rationale": "It discusses historical public debt rather than rainforest floors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f70cd1d88e", "ai_relation": "helps_answer", "ai_rationale": "It describes the floor's position beneath an enclosing rainforest canopy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2b49e6a426", "ai_relation": "helps_answer", "ai_rationale": "It describes the hot, moist environment and rainfall affecting rainforest floors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-acabb4185c", "ai_relation": "related_no_answer", "ai_rationale": "It describes typhoid incidence and diagnostic overlap rather than disease effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-53f16728ca", "ai_relation": "helps_answer", "ai_rationale": "It lists heart inflammation and meningitis as complications of untreated typhoid.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fef2038a80", "ai_relation": "unrelated", "ai_rationale": "It gives chandelier placement advice rather than typhoid effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9d30e159e1", "ai_relation": "related_no_answer", "ai_rationale": "It explains neuron signaling without Parkinson's symptoms.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-730111adb1", "ai_relation": "helps_answer", "ai_rationale": "It connects Parkinson's dopamine loss to movement symptoms and notes subtle early onset.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a9070b68aa", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes Parkinson's motor and nonmotor symptom categories.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0edcca964b", "ai_relation": "related_no_answer", "ai_rationale": "It explains a low-carbohydrate diet rather than a low-residue diet.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4af579c33f", "ai_relation": "helps_answer", "ai_rationale": "It names allowed lean meats and high-fiber foods to avoid on a low-residue diet.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b87a7e5b3a", "ai_relation": "unrelated", "ai_rationale": "It describes vitamin B12 chemistry rather than low-residue foods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cab6722377", "ai_relation": "helps_answer", "ai_rationale": "It identifies polymicrobial and group A streptococcal causes of necrotizing fasciitis.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7ad987fc4d", "ai_relation": "unrelated", "ai_rationale": "It describes ancient Greek food rather than necrotizing fasciitis.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-72da278e70", "ai_relation": "helps_answer", "ai_rationale": "It identifies group A Streptococcus and other bacteria causing necrotizing fasciitis.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-549d5f4ea8", "ai_relation": "helps_answer", "ai_rationale": "It identifies erratic watering, heavy rain, and heat as watermelon-splitting causes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7f5a066dd4", "ai_relation": "unrelated", "ai_rationale": "It discusses Pokémon games rather than exploding watermelons.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-52cf3df50e", "ai_relation": "related_no_answer", "ai_rationale": "It gives watermelon planting advice without explaining bursting or splitting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a976426ff1", "ai_relation": "related_no_answer", "ai_rationale": "It discusses learning to read rather than learning through water play.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c64a696c70", "ai_relation": "unrelated", "ai_rationale": "It describes blood transfusions rather than children's water play.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c489e65dd8", "ai_relation": "helps_answer", "ai_rationale": "It lists cognitive, mathematical, scientific, physical, social, and language learning through water play.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-320bf80196", "ai_relation": "unrelated", "ai_rationale": "It discusses enjoying films rather than Tennessee flag colors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8e350f7703", "ai_relation": "related_no_answer", "ai_rationale": "It discusses Tennessee Civil War flags rather than the state flag's color meanings.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-54dea026b8", "ai_relation": "related_no_answer", "ai_rationale": "It gives flag-color popularity statistics without Tennessee-specific symbolism.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-463e8bc97f", "ai_relation": "unrelated", "ai_rationale": "It describes birthmarks rather than phone status symbols.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9419aab31b", "ai_relation": "unrelated", "ai_rationale": "It explains clothing-care symbols rather than phone icons.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-88f304e645", "ai_relation": "helps_answer", "ai_rationale": "It explains phone music-note icons for ringtone, silence, and vibration settings.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9df6985521", "ai_relation": "helps_answer", "ai_rationale": "It gives hardware-installation steps for replacing a garbage disposal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e4c0ebf87e", "ai_relation": "unrelated", "ai_rationale": "It describes scalp problems rather than garbage disposals.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e7996c0fd9", "ai_relation": "helps_answer", "ai_rationale": "It recommends unplugging the disposal and checking whether its mechanism is jammed.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-510b303be6", "ai_relation": "related_no_answer", "ai_rationale": "It describes recording-industry training rather than producer duties.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6bedd7b8ca", "ai_relation": "related_no_answer", "ai_rationale": "It reports music-producer pay rather than job responsibilities.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ff14006c8b", "ai_relation": "unrelated", "ai_rationale": "It discusses hormone testing rather than music production.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2f678da7e3", "ai_relation": "unrelated", "ai_rationale": "It discusses a vehicle clutch pedal rather than clutch play in golf.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cd3b0df411", "ai_relation": "unrelated", "ai_rationale": "It gives automotive clutch-replacement costs rather than golf terminology.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-dc8a865903", "ai_relation": "unrelated", "ai_rationale": "It describes urinary symptoms rather than golf terminology.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b0ebbe662a", "ai_relation": "helps_answer", "ai_rationale": "It identifies naturally gluten-free food groups, helping distinguish foods without gluten.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-50d0a29dc5", "ai_relation": "helps_answer", "ai_rationale": "It identifies gluten-containing grains and foods with hidden barley.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3352c87ff6", "ai_relation": "unrelated", "ai_rationale": "It discusses broadcast television business models rather than gluten.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ce38efdb10", "ai_relation": "related_no_answer", "ai_rationale": "It discusses prostate nutrition rather than food for eye health.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9194ce97ee", "ai_relation": "helps_answer", "ai_rationale": "It identifies vegetables and kale-based foods as beneficial for eye health.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e9d9010bcb", "ai_relation": "unrelated", "ai_rationale": "It describes an emergency-communications exam rather than eye-health foods.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0738bdc931", "ai_relation": "unrelated", "ai_rationale": "It describes root canal treatment rather than breathing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-12d302a1e1", "ai_relation": "related_no_answer", "ai_rationale": "It discusses sleep disruption from apnea rather than normal inhalation and exhalation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-68bb94a72f", "ai_relation": "related_no_answer", "ai_rationale": "It describes carbon-monoxide exposure rather than normal breathing mechanics.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5abd22cf6d", "ai_relation": "helps_answer", "ai_rationale": "It describes transistor amplification between base/emitter and collector/emitter voltages.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b7f6857d6f", "ai_relation": "helps_answer", "ai_rationale": "It defines a transistor as a switch and introduces semiconductor conductivity.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c510aecd4e", "ai_relation": "unrelated", "ai_rationale": "It prices chin surgery rather than explaining transistors.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-06ff22193f", "ai_relation": "helps_answer", "ai_rationale": "It defines UPC barcodes and describes their retail scanning history.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ee5c3e9018", "ai_relation": "unrelated", "ai_rationale": "It gives sports officiating rules rather than UPC descriptions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e8d885465a", "ai_relation": "helps_answer", "ai_rationale": "It shows product descriptions paired with UPC numbers in a retail listing.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5af168b955", "ai_relation": "unrelated", "ai_rationale": "It discusses bathroom flooring costs rather than bromine uses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ba6842ea91", "ai_relation": "unusable", "ai_rationale": "It repeats an introduction to a missing list of bromine uses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2cb77c5a37", "ai_relation": "related_no_answer", "ai_rationale": "It gives bromine's chemical classification and mass without its uses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-04b8893e0f", "ai_relation": "unrelated", "ai_rationale": "It describes chestnut trees rather than company goodwill.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-db0300bcbf", "ai_relation": "helps_answer", "ai_rationale": "It defines accounting goodwill as purchase price above book value.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c6a99716b1", "ai_relation": "helps_answer", "ai_rationale": "It illustrates goodwill's role in customer satisfaction and loyalty.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-07fbf72db5", "ai_relation": "unrelated", "ai_rationale": "It defines DBA registration rather than COPD.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e03c25dc5f", "ai_relation": "helps_answer", "ai_rationale": "It describes a proposed COPD treatment and reported symptom improvements.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e5fd166f28", "ai_relation": "helps_answer", "ai_rationale": "It identifies a COPD inhaler treatment and gives its dosing instructions.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9843bdcaf7", "ai_relation": "helps_answer", "ai_rationale": "It explains passive voice by contrasting the subject's role with active voice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-79c8ee2b25", "ai_relation": "unrelated", "ai_rationale": "It compares constitutions rather than grammatical voice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a13bc4e1c2", "ai_relation": "helps_answer", "ai_rationale": "It gives a passive sentence pattern and explains the subject's role.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ccbff0e267", "ai_relation": "helps_answer", "ai_rationale": "It identifies soft skills as important professional abilities beyond classroom measures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ad92ebc6f4", "ai_relation": "unrelated", "ai_rationale": "It discusses postpartum weight loss rather than job skills.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2d2bb5ff43", "ai_relation": "related_no_answer", "ai_rationale": "It describes a direct-support occupation rather than defining professional job skills.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-63c758eea1", "ai_relation": "helps_answer", "ai_rationale": "It explains that Propecia can lower PSA and affect interpretation of the test.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b703749d71", "ai_relation": "unrelated", "ai_rationale": "It describes bridal kimono garments rather than PSA levels.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-867715dd56", "ai_relation": "helps_answer", "ai_rationale": "It explains PSA readings' interpretive limits and multiple possible meanings.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e6775a5b4d", "ai_relation": "unrelated", "ai_rationale": "It analyzes a poem rather than antibiotic overuse.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4acc42728a", "ai_relation": "unrelated", "ai_rationale": "It describes repetitive physical injuries rather than antibiotic overuse.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1fb27544e0", "ai_relation": "helps_answer", "ai_rationale": "It identifies antibiotic-resistant bacteria as a consequence of overuse.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d8bf4a5a53", "ai_relation": "unrelated", "ai_rationale": "It describes wedding catering costs rather than rocks and stones.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aacd922d81", "ai_relation": "related_no_answer", "ai_rationale": "It describes manufactured veneer stone rather than the rock–stone distinction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d709b324c8", "ai_relation": "helps_answer", "ai_rationale": "It offers partial definitions and explains that crushed stone comes from rock.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-adc1715104", "ai_relation": "related_no_answer", "ai_rationale": "It describes amino acid chemistry without essential–nonessential differences.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-eff10d12bc", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes dietary essential amino acids from those the body synthesizes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-04959a8406", "ai_relation": "unrelated", "ai_rationale": "It describes a baseball pitch rather than amino acids.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-40bcd0eb19", "ai_relation": "related_no_answer", "ai_rationale": "It describes filtering coconut pulp rather than refined and unrefined oils.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ea48244124", "ai_relation": "unusable", "ai_rationale": "It consists of jewelry-store sales, warranty, and pricing boilerplate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0836177776", "ai_relation": "helps_answer", "ai_rationale": "It identifies virgin and extra-virgin labels as unrefined coconut oil.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-34e6406d41", "ai_relation": "unrelated", "ai_rationale": "It describes a totem pole rather than steak cuts.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-858fcdcf6a", "ai_relation": "helps_answer", "ai_rationale": "It locates porterhouse next to sirloin and describes its tenderloin content.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-75b17b2597", "ai_relation": "helps_answer", "ai_rationale": "It describes the porterhouse's component cuts and T-shaped bone.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-620b51169f", "ai_relation": "unrelated", "ai_rationale": "It discusses sugar-glider age estimation rather than messaging services.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-80cc2e83e0", "ai_relation": "unrelated", "ai_rationale": "It defines MMS as a management degree rather than mobile messaging.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-20acaafe48", "ai_relation": "helps_answer", "ai_rationale": "It defines SMS and its short-text function, partly supporting the comparison.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-78963cacfb", "ai_relation": "helps_answer", "ai_rationale": "It identifies succinate with succinic acid and describes its uses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-34af6ca607", "ai_relation": "related_no_answer", "ai_rationale": "It discusses vitamin E forms without distinguishing tartrate from succinate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-92c3a4e2a1", "ai_relation": "unusable", "ai_rationale": "It is an uncontextualized statistical table rather than a readable passage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d13e516a94", "ai_relation": "helps_answer", "ai_rationale": "It lists Leeward Islands, supporting geographic comparison with the Windward group.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9148d5d222", "ai_relation": "unrelated", "ai_rationale": "It describes duct systems rather than Caribbean islands.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b47aa33f89", "ai_relation": "helps_answer", "ai_rationale": "It locates and lists the Windward Islands.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f12633d2b1", "ai_relation": "unusable", "ai_rationale": "It consists of customer-service contact details and opening hours.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7c78620f88", "ai_relation": "related_no_answer", "ai_rationale": "It introduces an S–C corporation comparison without giving any distinction.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7c98b0b3c9", "ai_relation": "related_no_answer", "ai_rationale": "It compares LLC tax treatment and sole proprietorships rather than S and C corporations.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bc9999ede8", "ai_relation": "unrelated", "ai_rationale": "It describes tzatziki and serving ideas rather than an oven drawer's function.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9347588e61", "ai_relation": "helps_answer", "ai_rationale": "It identifies the lower drawer on some gas ranges as a broiler.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-83ea5dccd5", "ai_relation": "related_no_answer", "ai_rationale": "It explains repairing a wooden drawer rather than an oven drawer's purpose.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-eaafa0649b", "ai_relation": "unrelated", "ai_rationale": "It explains iTunes authorization rather than carbon footprints.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-720ac844ef", "ai_relation": "helps_answer", "ai_rationale": "It connects atmospheric carbon dioxide with heat retention and climate change.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ed9717e6fe", "ai_relation": "helps_answer", "ai_rationale": "It quantifies carbon footprints and compares their scale across countries.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cde041e870", "ai_relation": "helps_answer", "ai_rationale": "It explains hidden debt and failure to curb spending in crisis-hit euro countries.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3145871e30", "ai_relation": "related_no_answer", "ai_rationale": "It lists eurozone members without explaining the debt crisis.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5d9860b215", "ai_relation": "unrelated", "ai_rationale": "It discusses Medicare drug rebates rather than the eurozone crisis.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a3d09bd047", "ai_relation": "related_no_answer", "ai_rationale": "It describes BNP biochemistry without normal blood levels.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f3fd1326f2", "ai_relation": "unrelated", "ai_rationale": "It discusses currency values rather than BNP reference levels.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-23b638c93b", "ai_relation": "related_no_answer", "ai_rationale": "It defines BNP and its secretion trigger without a normal range.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9e6b7bcfd5", "ai_relation": "related_no_answer", "ai_rationale": "It gives U.S. flag display rules rather than disposal procedures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e8ad4e26d4", "ai_relation": "helps_answer", "ai_rationale": "It recommends handing an irreparable flag to local government or an American Legion post.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fbc5b552f2", "ai_relation": "unrelated", "ai_rationale": "It describes the Edsel's commercial failure rather than flag disposal.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c4a6de32cc", "ai_relation": "helps_answer", "ai_rationale": "It warns against weed-and-feed fertilizers on newly seeded or sodded grass.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b62dfe9f6b", "ai_relation": "unrelated", "ai_rationale": "It explains RNA transcription rather than lawn fertilization.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0fef331ed6", "ai_relation": "helps_answer", "ai_rationale": "It gives seasonal fertilization timing for lawns and cool-season grasses.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c3254f5872", "ai_relation": "helps_answer", "ai_rationale": "It explains block-level treatment of asset retirements under India's Income Tax Act.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a2112b2f63", "ai_relation": "unrelated", "ai_rationale": "It discusses aromatherapy for nerve pain rather than discarded-asset taxation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-89bc66e7f8", "ai_relation": "related_no_answer", "ai_rationale": "It defines income tax without discarded-asset treatment.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4e09ede082", "ai_relation": "unrelated", "ai_rationale": "It reports an unidentified international rate comparison rather than safety culture.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6de6e6d9b2", "ai_relation": "helps_answer", "ai_rationale": "It links workplace safety culture to shared values and attention to safety procedures.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e10ec027e6", "ai_relation": "related_no_answer", "ai_rationale": "It discusses when to inspect safety culture rather than characteristics of a good one.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-90649ee5c1", "ai_relation": "helps_answer", "ai_rationale": "It describes two-toed sloths supplementing a leaf-based diet with animals.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-cbb2b91d8f", "ai_relation": "unrelated", "ai_rationale": "It explains the name Skye rather than sloth differences.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a23779607f", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes sloth groups and identifies species within each.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0cafc1112e", "ai_relation": "unrelated", "ai_rationale": "It discusses salsa nutrition rather than U.S. political, economic, or social effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8168189121", "ai_relation": "helps_answer", "ai_rationale": "It identifies immigration's contribution to U.S. demographic, economic, social, and political development.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-866d31c631", "ai_relation": "helps_answer", "ai_rationale": "It describes U.S. political organization and lobbying influence on foreign policy.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1eae06cf3c", "ai_relation": "related_no_answer", "ai_rationale": "It counts women's words in the Bible without discussing destructive speech.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-68d2127079", "ai_relation": "unrelated", "ai_rationale": "It describes clerk services rather than biblical teachings about words.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0c825558f1", "ai_relation": "unusable", "ai_rationale": "It contains a poem title and site prompts without the poem or substantive discussion.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3b92a16005", "ai_relation": "related_no_answer", "ai_rationale": "It explains cold hands from poor circulation without treatment advice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-7be657c0cd", "ai_relation": "unrelated", "ai_rationale": "It describes federal retirement categories rather than hand circulation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-98b38c8dd7", "ai_relation": "related_no_answer", "ai_rationale": "It describes thyroid testing rather than treating poor circulation in the hands.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-928ba903a0", "ai_relation": "helps_answer", "ai_rationale": "It suggests Koh Samui beaches, nightlife, and relaxation activities.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3dd37d217f", "ai_relation": "related_no_answer", "ai_rationale": "It explains reaching Koh Samui rather than activities to do there.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ae99046df4", "ai_relation": "unrelated", "ai_rationale": "It describes dining furniture rather than Koh Samui activities.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1f8dcb596f", "ai_relation": "unrelated", "ai_rationale": "It discusses urine epithelial cells rather than winter water shutoff.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c3b54f6026", "ai_relation": "helps_answer", "ai_rationale": "It explains locating and closing the house's main water shutoff valve.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-24f940897c", "ai_relation": "helps_answer", "ai_rationale": "It recommends winter irrigation shutoff to prevent freezing-related harm.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-97478817c5", "ai_relation": "related_no_answer", "ai_rationale": "It describes April birth traits rather than October traits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-569ed2b951", "ai_relation": "helps_answer", "ai_rationale": "It attributes analytical thinking, sociability, and loyalty to an October birthday.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e03a49b99e", "ai_relation": "unrelated", "ai_rationale": "It explains arc-welding behavior rather than birth-month personality traits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-83feafc489", "ai_relation": "related_no_answer", "ai_rationale": "It describes railroad land grants outside Texas rather than railroads' effects in Texas.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-13302f2c1f", "ai_relation": "related_no_answer", "ai_rationale": "It describes Texas railroad development during the Civil War without its effects on the state.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-df7b6808fa", "ai_relation": "unusable", "ai_rationale": "It consists of nearby office directory links and distances.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-83b3502b80", "ai_relation": "helps_answer", "ai_rationale": "It distinguishes charges by the ATM owner from charges by the customer's bank.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c426680e4e", "ai_relation": "related_no_answer", "ai_rationale": "It explains a criminal victim surcharge rather than ATM charges.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-c848a6561d", "ai_relation": "unrelated", "ai_rationale": "It describes Garibaldi's biography rather than banking fees.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8ef83e95ee", "ai_relation": "helps_answer", "ai_rationale": "It identifies poisoning the well as a special case of ad hominem.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fd17aff028", "ai_relation": "unrelated", "ai_rationale": "It discusses motorcycle model announcements rather than logical fallacies.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-94dd2ef5f1", "ai_relation": "helps_answer", "ai_rationale": "It explains ad hominem's meaning as attacking the person or messenger.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-91614f5e81", "ai_relation": "unrelated", "ai_rationale": "It describes a fish rather than comma usage.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-82c984381f", "ai_relation": "helps_answer", "ai_rationale": "It gives a comma rule for dependent conjunctions with contrasting examples.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-6bbd5e9788", "ai_relation": "helps_answer", "ai_rationale": "It explains commas' roles in marking pauses and separating grammatical components.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-23176c7f15", "ai_relation": "related_no_answer", "ai_rationale": "It discusses diet-related changes in bowel regularity rather than weight lost through defecation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-bfefb730e0", "ai_relation": "unrelated", "ai_rationale": "It describes the name Anja rather than bowel movements and weight.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3f4ac70a3a", "ai_relation": "related_no_answer", "ai_rationale": "It describes bowel-related symptoms without explaining weight changes after defecation.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-d14f05b9c7", "ai_relation": "unrelated", "ai_rationale": "It describes a drug-delivery device rather than tax-form reporting.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-225368e330", "ai_relation": "related_no_answer", "ai_rationale": "It explains K-1 reporting on Form 1040 rather than Form 1099-PATR.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-5253290e9c", "ai_relation": "related_no_answer", "ai_rationale": "It explains Form 1099-G reporting rather than cooperative distributions on 1099-PATR.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-b7c1883bcf", "ai_relation": "helps_answer", "ai_rationale": "It compares cycling and running as aerobic exercise, including calorie use and heart effort.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fb89a0d4d9", "ai_relation": "unrelated", "ai_rationale": "It explains writing numbers rather than exercise choices.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-8e94db1ddd", "ai_relation": "related_no_answer", "ai_rationale": "It discusses cycling's transport utility rather than comparative exercise benefits.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0644cd35aa", "ai_relation": "unusable", "ai_rationale": "It advertises a diagnostic video without identifying organs in quadrants.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2e5e0726ab", "ai_relation": "unusable", "ai_rationale": "It consists of generic corporate operations and customer-service promotional boilerplate.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-aec74975d4", "ai_relation": "related_no_answer", "ai_rationale": "It asks the same organ-location question without supplying an answer.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-22af889961", "ai_relation": "helps_answer", "ai_rationale": "It compares diabetes types' risk factors and notes the lack of type 1 prevention.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-97b66d5940", "ai_relation": "related_no_answer", "ai_rationale": "It defines type 2 insulin resistance without comparing severity.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1ce291065d", "ai_relation": "unrelated", "ai_rationale": "It discusses celebrity pregnancy rumors rather than diabetes.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-9651d98a5a", "ai_relation": "unrelated", "ai_rationale": "It distinguishes “everyday” from “every day” rather than body toning.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-150618f5ed", "ai_relation": "unrelated", "ai_rationale": "It discusses eye infections rather than exercise results.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1c840bba47", "ai_relation": "related_no_answer", "ai_rationale": "It introduces body-toning advice without explaining a lack of progress.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-f2166c3e43", "ai_relation": "related_no_answer", "ai_rationale": "It discusses perceptions of CEO pay rather than Oracle's shared leadership.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-e3ec558aa6", "ai_relation": "unrelated", "ai_rationale": "It describes the Great Compromise rather than Oracle's CEOs.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-2590e623be", "ai_relation": "related_no_answer", "ai_rationale": "It lists co-CEO companies without explaining Oracle's reasons for that structure.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-3c9b14adcc", "ai_relation": "related_no_answer", "ai_rationale": "It describes Snapchat and parental concerns without reasons for account locking.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-464c2303ec", "ai_relation": "unrelated", "ai_rationale": "It reports celebrity messages rather than Snapchat account locks.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-fc9799b202", "ai_relation": "related_no_answer", "ai_rationale": "It reports a user's temporary lockout without explaining its cause.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0df8f28a5a", "ai_relation": "related_no_answer", "ai_rationale": "It introduces JSON's popularity and an XML comparison without concrete advantages.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-0021c59bcc", "ai_relation": "unrelated", "ai_rationale": "It describes pregnancy cramping rather than data formats.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-4f6a954b49", "ai_relation": "helps_answer", "ai_rationale": "It explains JSON's JavaScript relationship and parsing options relevant to format choice.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1c5cdc6b9d", "ai_relation": "unrelated", "ai_rationale": "It advertises phone numbers rather than reasons to serve others.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-07cdb70f6a", "ai_relation": "unrelated", "ai_rationale": "It describes pendulum materials and divination rather than service to others.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-a03ad2f561", "ai_relation": "helps_answer", "ai_rationale": "It presents service to others as charity and a way to follow Christ's commandment.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1baa1de633", "ai_relation": "related_no_answer", "ai_rationale": "It describes a climate-adaptation publication without specifying climate-change effects.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-ef11a70c45", "ai_relation": "unrelated", "ai_rationale": "It explains advertising bid adjustments rather than climate change.", "annotator": "Codex (GPT-6.1 sol)"}
+{"review_id": "rv-1c5628f03b", "ai_relation": "helps_answer", "ai_rationale": "It describes climate impacts across Europe and potential societal and environmental damage costs.", "annotator": "Codex (GPT-6.1 sol)"}

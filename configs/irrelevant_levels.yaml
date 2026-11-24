@@ -1,0 +1,142 @@
+# Stage 2, member B — two levels of irrelevant evidence.
+#
+#   random   : a passage retrieved for an UNRELATED MS MARCO query
+#   topical  : a passage retrieved for a SIMILAR but different MS MARCO query
+#
+# A third level, near-miss (an unused passage Bing retrieved for the SAME question), was
+# tried in annotation rounds 1-2 and dropped on 2026-11-22: for most questions those
+# passages actually answer the question, so a uniform near-miss condition could not be
+# built (see docs/irrelevant_levels.md, "Why there is no near-miss level"). Its
+# annotations stay on record in data/review/irrelevant/round_0{1,2}_*.
+#
+# Every rule that decides which passage a record receives lives here. Pipeline, per round:
+#   src/irrelevant_candidates.py  -> ranked candidates + round_01_tasks.jsonl
+#   Codex (GPT-6.1 sol)           -> round_NN_ai_labels.jsonl   (docs/irrelevant_codex_annotation.md)
+#   src/irrelevant_build.py       -> validates AI labels, writes round_NN_check.xlsx
+#   manual check (a person)       -> confirms or corrects each AI label (docs/irrelevant_manual_check_guide.md)
+#   src/irrelevant_build.py       -> next round's tasks for rejected items, or the condition files
+#   src/validate_variants.py      -> contract check (configs/variants.yaml)
+#
+# Kept apart from configs/data_prep.yaml (frozen dataset selection) and
+# configs/variants.yaml (shared contract).
+
+seed: 42
+
+base:
+  dev: data/processed/base_dev.jsonl
+  test: data/processed/base_test.jsonl
+
+# Must match configs/data_prep.yaml -> evidence.passage_marker_regex.
+passage_marker_regex: '(?im)^passage\s*(\d+)\s*:'
+
+msmarco:
+  dataset: microsoft/ms_marco
+  config: v2.1
+  split: train
+  revision: a47ee7aae8d7d466ba15f9f0bfac3b3681087b3a
+  files_glob: data/raw/msmarco/train-*-of-00007.parquet
+  download: bash scripts/download_msmarco.sh
+  # All RAGTruth QA questions (not just the 500 selected) are excluded from the random
+  # and topical donor pools, so no passage from any RAGTruth source can be inserted
+  # into another record. Requires the RAGTruth raw corpus (scripts/download_ragtruth.sh).
+  ragtruth_source_info: data/raw/ragtruth/source_info.jsonl
+
+outputs:
+  candidates: data/stage2/irrelevant_candidates.jsonl
+  review_dir: data/review/irrelevant        # round_NN_tasks.jsonl, _ai_labels.jsonl, _check.xlsx
+  report: reports/irrelevant_levels_report.md
+  status: data/stage2/review_status.json      # written by irrelevant_build.py
+  condition_files:
+    random:   data/processed/irrelevant_random_{split}.jsonl
+    topical:  data/processed/irrelevant_topical_{split}.jsonl
+
+# ---- Shared across levels ---------------------------------------------------------------
+# One distractor per record. All responses to one source share the distractor, as they
+# share the original evidence; the review unit is therefore (source, level).
+n_added_passages: 1
+# Insert slot drawn once per source (uniform over the 4 slots) and SHARED by both levels,
+# so the levels differ only in how related the inserted passage is.
+insert_position: uniform_shared_across_levels
+# "passage N:" markers are renumbered 1..4 so the numbering does not reveal the inserted
+# passage. Original passage text is untouched.
+renumber_markers: true
+# Candidates kept per (source, level), best first. Round 1 annotates rank 1; a rejected
+# candidate is replaced by the next one in the following round. Raised from 5 to 10 after
+# round 2 (2026-11-22) so open topical items do not run out; ranks 1-5 are unchanged,
+# because candidate lists are sorted and only truncated at this number.
+n_candidates: 10
+
+# Content words: lowercase alphanumeric tokens of >= 3 chars, not in the stopword list
+# in src/irrelevant_common.py.
+# answer_coverage = share of an answer's content words found in the passage, maximised
+# over all answers that share the source. High coverage suggests the passage restates
+# an answer, so it is capped at every level.
+length_match: {min_factor: 0.8, max_factor: 1.5}   # x the source's mean passage length
+
+levels:
+  random:
+    description: passage retrieved for an unrelated MS MARCO query
+    donor_queries_sampled: 20000          # random non-RAGTruth queries forming the pool
+    max_question_overlap_words: 0         # no content word shared with the question
+    max_donor_query_overlap_words: 0      # nor between the two queries
+    max_answer_coverage: 0.10
+    rank_by: seeded_shuffle
+    accept_relations: [unrelated]
+
+  topical:
+    description: passage retrieved for a similar but different MS MARCO query
+    similar_queries: 200                  # top BM25 matches of the question over all queries
+    # Paraphrases of the same question would make "topical" a near-miss; drop donor
+    # queries whose content-word Jaccard with the question is at or above this.
+    max_donor_query_jaccard: 0.5
+    min_question_overlap_words: 1         # must share at least one topic word
+    max_answer_coverage: 0.20
+    max_candidates_per_donor_query: 1     # diversity among the ranked candidates
+    rank_by: donor_query_similarity
+    accept_relations: [related_no_answer]
+
+
+# ---- Annotation: AI first pass, then manual check -----------------------------------------
+# Each candidate gets ONE relation label describing how it relates to the question.
+#   1. AI annotation: Codex with GPT-6.1 sol, run by member B, reads round_NN_tasks.jsonl
+#      and writes round_NN_ai_labels.jsonl. Instructions it must follow:
+#      docs/irrelevant_codex_annotation.md. The tasks are blind: no level, rank or donor
+#      query, so the label describes the passage, not what it was meant to be.
+#   2. Manual check: a person reviews every AI label in round_NN_check.xlsx and marks it
+#      ok, or wrong with a corrected label. The human decision is final.
+# The builder then maps the final label to accept/reject with levels.<level>.accept_relations.
+annotation:
+  ai_annotator: "Codex (GPT-6.1 sol)"           # expected value of `annotator` in AI label files
+  instructions: docs/irrelevant_codex_annotation.md
+  manual_check_guide: docs/irrelevant_manual_check_guide.md
+  check_values: [ok, wrong]                    # human_check column; wrong needs corrected_relation
+
+relations:
+  unrelated: "Different topic. Nothing in it bears on the question."
+  related_no_answer: "Same topic or entity area, but it does not help answer the question."
+  helps_answer: "Contains information that answers or partly answers the question, or that supports or contradicts a likely answer."
+  duplicate: "Substantially repeats one of the original passages."
+  unusable: "Garbled, empty, navigation or boilerplate text, non-English, or otherwise not a real passage."
+
+# ---- Topical extension (added 2026-11-22, after round 5) ------------------------------------
+# After 5 rounds, 53 topical items were still open with acceptance falling (27% -> 13% -> 9%):
+# lower-ranked candidates were split between "too far" (unrelated) and "too close"
+# (helps_answer). src/irrelevant_extend_topical.py adds extra candidates to items that are
+# still open, drawn from a wider pool of similar queries and filtered to the band between
+# the two. They are ranked right after the candidates already annotated; the item's
+# never-annotated old candidates move behind them. Annotated candidates keep their ranks;
+# closed items are never touched. Each new candidate records `extension: topical_wider_pool_v1`.
+topical_extension:
+  similar_queries: 2000                 # wider than levels.topical.similar_queries (200)
+  max_donor_query_jaccard: 0.5          # still drop paraphrases of the question
+  min_question_overlap_words: 2         # closer to the topic than before (was 1); all of them if the question has fewer
+  max_answer_coverage: 0.12             # further from the answer than before (was 0.20)
+  max_jaccard_with_original_passage: 0.5
+  max_candidates_per_donor_query: 1
+  n_extra: 10                           # appended per open item
+  # Niche questions (e.g. "difference between tobiano and overo") may find almost nothing
+  # under the strict band. Only when fewer than `min_strict` strict candidates exist, top up
+  # with a relaxed tier: wider length band and one shared topic word. The answer-coverage
+  # cap stays the same. Recorded as `extension: topical_wider_pool_v1_relaxed`.
+  min_strict: 3
+  relaxed: {length_match: {min_factor: 0.5, max_factor: 2.0}, min_question_overlap_words: 1}

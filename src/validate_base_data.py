@@ -25,8 +25,8 @@ from typing import Any, Dict, List
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import (  # noqa: E402
-    PROJECT_ROOT, canonical_json, load_config, read_jsonl, render_evidence_for_review,
-    resolve, sha256_json, sha256_text, source_group_id,
+    PROJECT_ROOT, canonical_json, is_pure_refusal, load_config, read_jsonl,
+    render_evidence_for_review, resolve, sha256_json, sha256_text, source_group_id,
 )
 
 MAX_SHOWN = 10  # how many offending IDs to print per failure
@@ -120,6 +120,25 @@ def main() -> int:
         b_ids = [r["answer_id"] for r in base[sp]]
         o_ids = [r["answer_id"] for r in orig[sp]]
         rep.check(b_ids == o_ids, f"original_{sp} answer_ids match base order exactly")
+
+    # class balance, when the config asks for per-class targets
+    per_class = cfg["targets"].get("per_class")
+    if per_class:
+        for sp in ("dev", "test"):
+            got = collections.Counter(
+                "hallucinated" if r.get("official_has_hallucination") else "clean"
+                for r in base[sp])
+            want = per_class[sp]
+            rep.check(all(got[c] == want.get(c, 0) for c in ("hallucinated", "clean")),
+                      f"base_{sp} class balance is exactly {want}",
+                      f"found hallucinated={got['hallucinated']} clean={got['clean']}")
+
+    # pure refusals excluded, when the config asks for it
+    elig = cfg["eligibility"]
+    if elig.get("exclude_pure_refusals"):
+        refusals = [r["answer_id"] for r in all_base
+                    if is_pure_refusal(r["answer"], elig.get("pure_refusal_texts") or [])]
+        rep.check(not refusals, "no pure-refusal answers in the dataset", ids=refusals)
 
     # ========================= IDENTITY AND LEAKAGE ===================================
     print("\n[identity and leakage]")

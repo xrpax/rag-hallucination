@@ -7,6 +7,12 @@ how much each hallucination detector's accuracy degrades when evidence is pertur
 
 **Current stage: 1 — shared base dataset. Complete and validated.**
 
+> **Revision proposed 2026-11-21 (branch `b/irrelevant-condition`, member B):** the base
+> dataset is now **balanced on the official hallucination label** (dev 100/100, test
+> 150/150) and **pure refusals are excluded**. All 500 records were re-drawn, so condition
+> files built on the earlier version must be rebuilt. Needs team sign-off before merging —
+> see [reports/data_prep_report.md](reports/data_prep_report.md) §0.
+
 ---
 
 ## If you are B or C, start here
@@ -19,7 +25,7 @@ python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
 That is enough to start. `data/processed/base_{dev,test}.jsonl` is committed, so you can
 read the 500 records immediately — you do **not** need the 36 MB raw corpus to build your
 condition. You only need it to run the full validation or to regenerate the dataset
-(`bash scripts/download_ragtruth.sh`; without it validation runs 41 of its 49 checks and
+(`bash scripts/download_ragtruth.sh`; without it validation runs 44 of its 52 checks and
 tells you which it skipped).
 
 Read [reports/data_prep_report.md](reports/data_prep_report.md) §9 for the record shape to
@@ -68,10 +74,17 @@ configs/data_prep.yaml        every rule that determines the selection
 scripts/download_ragtruth.sh  pinned, checksum-verified download of the official corpus
 src/common.py                 hashing, deterministic serialization, record construction
 src/prepare_base_data.py      stage 1: build the shared base dataset
-src/validate_base_data.py     stage 1: 49 independent checks over the written files
+src/validate_base_data.py     stage 1: 52 independent checks over the written files
 src/validate_variants.py      enforces the condition-file contract for A, B and C
 configs/variants.yaml         the contract: preserved fields, per-condition rules
-tests/                        64 tests: isolation, determinism, text preservation, contract
+configs/irrelevant_levels.yaml  stage 2 (B): rules for the two irrelevant levels
+src/irrelevant_candidates.py  stage 2: rank MS MARCO distractor candidates, round-1 tasks
+src/irrelevant_build.py       stage 2: AI labels -> check sheet -> next round or condition files
+src/irrelevant_extend_topical.py  stage 2: extra, tighter topical candidates for items still open
+scripts/download_msmarco.sh   pinned, checksum-verified MS MARCO (only to regenerate candidates)
+data/stage2/                  ranked candidates (tracked); draft builds (ignored)
+data/review/irrelevant/       per round: _tasks.jsonl, Codex _ai_labels.jsonl, _check.xlsx
+tests/                        90 tests: isolation, determinism, balance, refusals, text, contract, stage 2
 data/raw/ragtruth/            official corpus (not tracked in git)
 data/processed/               base_{dev,test}.jsonl, original_{dev,test}.jsonl, manifest
 data/review/                  blank human annotation sheet
@@ -83,11 +96,17 @@ reports/data_prep_report.md   full report: schema mapping, counts, decisions, ha
 | | dev | test |
 |---|---|---|
 | Responses | 200 | 300 |
-| Unique sources | 170 | 140 |
+| Unique sources | 180 | 133 |
 | From official split | `train` | `test` |
-| Officially hallucinated | 57 | 58 |
+| Officially hallucinated | 100 | 150 |
+| Officially clean | 100 | 150 |
 
-RAGTruth QA only (MARCO passages), commit `c103204b`. No source is shared between dev and
+RAGTruth QA only (MARCO passages), commit `c103204b`. Sampling is stratified on the
+official hallucination label, so both splits are exactly 50% hallucinated — far above the
+natural ~20–30%. Use AUROC, balanced accuracy and per-class rates; state the 50%
+prevalence (or reweight) for precision, F1 or accuracy. Pure refusals ("Unable to answer
+based on given passages." with nothing else) are excluded; refusals that also explain are
+kept. No source is shared between dev and
 test. Answers and evidence are stored byte-identical to the official fields, with SHA-256
 hashes over both.
 
@@ -100,8 +119,21 @@ depends on the answer being identical across conditions.
 | Member | Condition | Output |
 |---|---|---|
 | A (Pax) | original evidence | `data/processed/original_{dev,test}.jsonl` ✅ done |
-| B (Shiqi) | + irrelevant passages | `data/processed/irrelevant_{dev,test}.jsonl` |
+| B (Shiqi) | + irrelevant passage, 2 levels: random / topical | `data/processed/irrelevant_{random,topical}_{dev,test}.jsonl` — annotation in progress (random 312/313, topical 221/313 after round 2) |
 | C (Yiwen) | + contradictory passages | `data/processed/contradictory_{dev,test}.jsonl` |
+
+### Stage 2 (B): two levels of irrelevant evidence
+
+Design, workflow and limitations: [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
+Order of checking: Codex (GPT-6.1 sol) labels every candidate
+([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
+checks every AI label
+([docs/irrelevant_manual_check_guide.md](docs/irrelevant_manual_check_guide.md)).
+Status: rounds 1–10 annotated and checked (random 313/313, topical 309/313). The last
+topical items get hand-picked web passages (`data/stage2/custom_passages.jsonl`), labelled
+by Codex and checked like any round; round 11 (4 web passages) is waiting for Codex. A planned
+third level, near-miss, was dropped after round 2 because 69% of its candidates answered
+the question; see [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
 
 Section 9 of [reports/data_prep_report.md](reports/data_prep_report.md) gives the exact
 record shape to emit, the fields to preserve, and the perturbation metadata to record.
@@ -111,15 +143,11 @@ Shareable version of that handoff (no repo access needed): <https://claude.ai/co
 
 ## Open decisions
 
-Two things need a team call before the main sweep — both are in
-[reports/data_prep_report.md](reports/data_prep_report.md) §8:
+Details are in [reports/data_prep_report.md](reports/data_prep_report.md) §8:
 
-1. **Refusal answers.** 68 of 500 records (13.6%) involve the "Unable to answer based on
-   given passages" refusal. Perturbation conditions arguably do not mean the same thing for
-   a refusal. Keep them as a reported subgroup, or pre-register their exclusion?
+1. **Refusal answers — resolved in the 2026-11-21 revision** (pending team sign-off): pure
+   refusals are excluded; 63 refuse-and-explain answers remain.
 2. **Evidence chunking.** Whole answer + whole evidence exceeds DeBERTa's 512-token pair
    limit on roughly half the records; chunking by official passage boundaries drops that to
-   ~2%. Needs deciding before thresholds are frozen.
+   2–4%. Needs deciding before thresholds are frozen.
 
-The project is not yet a git repository — `git init` and the remote are the coordinator's
-call. A `.gitignore` is ready.
