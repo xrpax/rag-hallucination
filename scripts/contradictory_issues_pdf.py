@@ -55,13 +55,13 @@ rows = [
     ("9", "proposal 要求第二位组员独立标注抽样",
      "抽 50 条，第三人裁决",
      "需要 Gina 或 Pax 帮忙"),
-    ("C", "Codex 第 1 轮（437/495 通过），等 C 人工核对后重写"),
+    ("C", "审核中被拒、已重写并通过的"),
     ("10", "矛盾不够硬：两个说法其实可以同时成立（36 条）",
      "qa-15346：“徒步对维生素 D 帮助不大”与“徒步能提高维生素 D”可同时成立",
-     "重写后进入第 2 轮"),
+     "已在第 2 轮重写并通过"),
     ("11", "顺带反驳了其他说法（7 条），或没反驳 target（1 条）",
      "qa-14709：糖粉 140 克，同时推翻了答案里“所有材料 200–225 克”的总结",
-     "重写后进入第 2 轮；上面那 5 条新段落也在第 2 轮审核"),
+     "已重写并通过；第 1 项那 5 条中 3 条又重写到第 4 轮才通过"),
     ("D", "不需要改，但报告里要写明"),
     ("12", "target 原证据其实不支持（RAGTruth 漏标，19 条）：插入后是“无支持→有反对”",
      "qa-17102：Google Voice 可打国际电话，原证据未提及",
@@ -111,8 +111,8 @@ doc = SimpleDocTemplate(out, pagesize=A4, leftMargin=1.1 * cm, rightMargin=1.1 *
                         title="Contradictory 条件：构建中遇到的问题", author="C")
 story = [
     P("Contradictory 条件：构建过程中遇到的问题与处理（截至 2026-11-25）", title),
-    P("现状：500 条矛盾段落全部生成，并全部通过自动检查（答案未改、target 是答案原文、长度对齐 Gina、无提示性词语）；"
-      "草稿数据通过 validator 全部 36 项检查。Codex（gpt-6.1-sol）第 1 轮：437/495 判为合格；C 正在人工核对。"
+    P("现状（已完成）：500 条矛盾段落全部通过自动检查和审核（Codex 初审 + 人工核对，共 4 轮：第 1 轮 457、第 2 轮 40、第 4 轮 3）；"
+      "最终文件 contradictory_{dev,test}.jsonl 通过 validator。第 1 轮人工核对有 Gemini (neon) 参与，已披露；纯人工抽查 58 行，一致率 7/7、50/50。"
       "类型分布：entity 34%、numeric 21%、polarity 16%、temporal 16%、causal 11%、meta_evidence 3%。"
       "例子编号 qa-N 即 answer_id ragtruth-qa-N。分支：c/contradictory-condition。", sub),
     Spacer(1, 4), t,

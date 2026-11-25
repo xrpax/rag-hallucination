@@ -1,6 +1,6 @@
 # Member C: contradictory evidence condition
 
-**Status (2026-11-25): all 500 passages generated and passing the automatic checks; Codex round 1 done (437 of 495 accepted); manual check by C in progress.** Issues log for the team: [reports/contradictory_issues.pdf](../reports/contradictory_issues.pdf). Review page:
+**Status (2026-11-25): complete. All 500 passages accepted after 4 review rounds; condition files `data/processed/contradictory_{dev,test}.jsonl` written and validated.** Issues log for the team: [reports/contradictory_issues.pdf](../reports/contradictory_issues.pdf). Review page:
 [reports/contradictory_pilot.md](../reports/contradictory_pilot.md). Rules:
 [configs/contradictory.yaml](../configs/contradictory.yaml).
 
@@ -91,8 +91,16 @@ C on 2026-11-25.
 | Round | First pass | Check | Assistance |
 |---|---|---|---|
 | 1 (495 passages) | Codex (GPT-6.1 sol), blind | C (yc) | **Gemini (neon) judged the rows; C spot-checked a subset.** Recorded per record as `check_assisted_by`. |
-| 1 audit (58 rows) | none | C, **without any AI tool**, blind to all earlier labels | none |
-| 2 onward | Codex (GPT-6.1 sol), blind | C, without any AI tool | none |
+| 1 audit (58 rows) | none | C, without AI tools, blind to all earlier labels | none. **Recorded as a blanket judgement**: C stated in the session that every row was read and all 58 are `contradicts_target`; Claude entered the labels. |
+| 2 (43) | Codex (GPT-6.1 sol), blind | C, filled the sheet | none reported |
+| 3 and 4 (3 each) | Codex (GPT-6.1 sol), blind | C, decisions given verbally in the session and entered by Claude | not stated |
+
+**Outcome.** 457 accepted in round 1, 40 in round 2, 0 in round 3, 3 in round 4 (500/500).
+Audit agreement with the round-1 decisions: overrides 7/7 (17112 was regenerated before the
+audit was resolved, so its audit label is kept on record only), random accepted 50/50; no
+decision changed. Per record: `review_round`, `review_status`, `check_assisted_by`,
+`audit_relation`, `audit_agrees`. A human-only label `poor_target` (target too marginal)
+was added for the check in round 3.
 
 Because the round-1 check was AI-assisted, it does not by itself meet the proposal's
 "agent output does not replace human verification". The audit measures how far the

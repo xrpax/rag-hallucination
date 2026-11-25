@@ -46,6 +46,13 @@ LABELS = {
     "unnatural": "It conflicts, but does not read like an ordinary web passage: it refers to "
                  "other texts, announces a disagreement, or is implausible or garbled.",
 }
+# Available to the person checking, not to the AI first pass: the conflict itself is fine,
+# but the target is too marginal to be worth contradicting.
+HUMAN_ONLY_LABELS = {
+    "poor_target": "The conflict holds, but the target claim is too marginal or minor; "
+                   "contradict a more central claim instead.",
+}
+CHECK_LABELS = {**LABELS, **HUMAN_ONLY_LABELS}
 ACCEPT = "contradicts_target"
 HUMAN_CHECK = ("ok", "wrong")
 
@@ -180,7 +187,7 @@ def cmd_check(cfg, n: int) -> int:
     out = path(n, "check")
     write_workbook(out, cols, rows,
                    dropdowns={"human_check": list(HUMAN_CHECK),
-                              "corrected_relation": list(LABELS)},
+                              "corrected_relation": list(CHECK_LABELS)},
                    title=f"Contradictory passages — round {n} manual check",
                    instructions=[
                        "For every row, read the target claim and the new passage (and the "
@@ -195,7 +202,7 @@ def cmd_check(cfg, n: int) -> int:
                        "Watch for: passages that merely add different information "
                        "(no_conflict), and passages that also hit another claim.",
                    ],
-                   legend=LABELS, highlight=("human_check", "corrected_relation", "checker"))
+                   legend=CHECK_LABELS, highlight=("human_check", "corrected_relation", "checker"))
     counts = collections.Counter(lab["ai_relation"] for lab in labels.values())
     print(f"wrote {os.path.relpath(out)} ({len(rows)} rows); AI labels: {dict(counts)}")
     return 0
@@ -214,7 +221,7 @@ def cmd_resolve(cfg, n: int, check_file: str = None, assisted_by: str = None) ->
         r = sheet.get(t["review_id"], {})
         hc = r.get("human_check", "").lower()
         corr = r.get("corrected_relation", "")
-        if hc not in HUMAN_CHECK or (hc == "wrong" and corr not in LABELS) or not r.get("checker"):
+        if hc not in HUMAN_CHECK or (hc == "wrong" and corr not in CHECK_LABELS) or not r.get("checker"):
             open_rows.append(t["review_id"])
             continue
         lab = labels[t["review_id"]]

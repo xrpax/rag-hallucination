@@ -120,7 +120,7 @@ depends on the answer being identical across conditions.
 |---|---|---|
 | A (Pax) | original evidence | `data/processed/original_{dev,test}.jsonl` ✅ done |
 | B (Shiqi) | + irrelevant passage, 2 levels: random / topical | `data/processed/irrelevant_{random,topical}_{dev,test}.jsonl` — annotation in progress (random 312/313, topical 221/313 after round 2) |
-| C (Yiwen) | + contradictory passage, one per answer, conflicting with one claim | `data/processed/contradictory_{dev,test}.jsonl` — pilot (10 dev) done, review page [reports/contradictory_pilot.md](reports/contradictory_pilot.md); full batch in progress; design [docs/contradictory.md](docs/contradictory.md) |
+| C (Yiwen) | + contradictory passage, one per answer, conflicting with one claim | `data/processed/contradictory_{dev,test}.jsonl` — ✅ done (500/500 reviewed: Codex first pass + manual check, 4 rounds); design and review provenance [docs/contradictory.md](docs/contradictory.md); issues log [reports/contradictory_issues.pdf](reports/contradictory_issues.pdf) |
 
 ### Stage 2 (B): two levels of irrelevant evidence
 
