@@ -115,6 +115,18 @@ def cmd_merge(cfg: Dict[str, Any]) -> int:
             g.setdefault("generator", cfg["generator"])
             g["batch"] = "pilot" if "/pilot/" in path else "full"
             gens[g["answer_id"]] = g
+    # Rewrites after review override earlier versions (later rounds win). The earlier
+    # passage stays on record in that round's review tasks file.
+    for path in sorted(glob.glob(os.path.join(root, "work", "regen_r*_generations.jsonl"))):
+        rnd = int(os.path.basename(path)[len("regen_r"):].split("_")[0])
+        for g in read_jsonl(path):
+            if g["answer_id"] not in gens:
+                print(f"ERROR: rewrite for unknown answer {g['answer_id']} in {path}")
+                return 2
+            g.setdefault("generator", cfg["generator"])
+            g["batch"] = gens[g["answer_id"]]["batch"]
+            g["regenerated_round"] = rnd
+            gens[g["answer_id"]] = g
     missing = [t["answer_id"] for t in tasks if t["answer_id"] not in gens]
     extra = sorted(set(gens) - {t["answer_id"] for t in tasks})
     if extra:

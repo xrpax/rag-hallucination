@@ -86,9 +86,30 @@ rounds. `configs/variants.yaml` would then require `review_relation` with
 Pilot open questions on vague targets (item 7) and counterfactual content were accepted by
 C on 2026-11-25.
 
+## Review provenance and disclosure
+
+| Round | First pass | Check | Assistance |
+|---|---|---|---|
+| 1 (495 passages) | Codex (GPT-6.1 sol), blind | C (yc) | **Gemini (neon) judged the rows; C spot-checked a subset.** Recorded per record as `check_assisted_by`. |
+| 1 audit (58 rows) | none | C, **without any AI tool**, blind to all earlier labels | none |
+| 2 onward | Codex (GPT-6.1 sol), blind | C, without any AI tool | none |
+
+Because the round-1 check was AI-assisted, it does not by itself meet the proposal's
+"agent output does not replace human verification". The audit measures how far the
+round-1 decisions hold up under an AI-free human judgement: it re-labels every row where
+the round-1 check overrode Codex (8, excluding the 14 `meta_evidence` policy corrections)
+and a seeded random sample of 50 rows that both Codex and the round-1 check accepted
+(`src/contradictory_review.py audit`). Where the audit disagrees, the audit label is final
+(`review_status: human_audit_override`). Report the agreement rates with the results; the
+proposal's second-member sample (two people label independently, a third adjudicates)
+is still required on top of this.
+
 ## Limitations
 
 - Generated passages may be stylistically distinguishable from retrieved ones.
+- The round-1 manual check was AI-assisted (Gemini); see "Review provenance". Three model
+  families touched the passages: Claude (generation), GPT (first-pass labels), Gemini
+  (round-1 check assistance); none of the planned detectors belongs to these families.
 - One generator (Claude) writes every passage; none of the evaluated detectors is an LLM
   of that family, so independence is not at issue for the planned detectors.
 - Relevance of the target claim to the question is judged by the generator and reviewer,

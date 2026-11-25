@@ -165,8 +165,15 @@ def cmd_check(cfg, n: int) -> int:
                                              enumerate(t["original_passages"], 1)),
             "ai_relation": lab["ai_relation"], "ai_rationale": lab["ai_rationale"],
             "human_check": "", "corrected_relation": "", "checker": "", "notes": "",
+            "flag": "meta_evidence" if g["contradiction_type"] == "meta_evidence" else
+                    ("target_in_span" if g.get("target_in_span") else ""),
         })
-    cols = [("review_id", 14), ("answer_id", 18), ("question", 28), ("target_claim", 40),
+    # Rows needing a decision first: AI rejections, then the meta_evidence subgroup (whose
+    # labels C corrects by policy, docs/contradictory.md), then AI acceptances.
+    rank = {lab: i for i, lab in enumerate(LABELS)}
+    rows.sort(key=lambda r: (0 if r["ai_relation"] != ACCEPT and not r["flag"] else
+                             1 if r["flag"] else 2, rank[r["ai_relation"]], r["review_id"]))
+    cols = [("flag", 13), ("review_id", 14), ("answer_id", 18), ("question", 28), ("target_claim", 40),
             ("new_passage", 60), ("ai_relation", 18), ("ai_rationale", 40),
             ("human_check", 12), ("corrected_relation", 22), ("checker", 10),
             ("notes", 28), ("answer", 60), ("original_passages", 70)]
@@ -182,6 +189,9 @@ def cmd_check(cfg, n: int) -> int:
                        "If not: human_check = wrong, and pick corrected_relation.",
                        "Fill checker with your name. Notes are optional.",
                        "Only contradicts_target is accepted; anything else is regenerated.",
+                       "Row order: AI rejections first, then flag=meta_evidence (by C's decision "
+                       "of 2026-11-25 these are corrected to contradicts_target), then AI "
+                       "acceptances.",
                        "Watch for: passages that merely add different information "
                        "(no_conflict), and passages that also hit another claim.",
                    ],
@@ -191,12 +201,13 @@ def cmd_check(cfg, n: int) -> int:
     return 0
 
 
-def cmd_resolve(cfg, n: int) -> int:
+def cmd_resolve(cfg, n: int, check_file: str = None, assisted_by: str = None) -> int:
     _, _, gens = load_ctx(cfg)
     tasks = read_jsonl(path(n, "tasks"))
     labels = read_labels(n, tasks)
     by_rid = {rid(g): g for g in gens.values()}
-    sheet = {r["review_id"]: r for r in read_workbook(path(n, "check"))}
+    sheet = {r["review_id"]: r for r in read_workbook(resolve(check_file) if check_file
+                                                      else path(n, "check"))}
     status = load_status()
     open_rows, rejected = [], []
     for t in tasks:
@@ -217,6 +228,8 @@ def cmd_resolve(cfg, n: int) -> int:
             "corrected_relation": corr or None, "checker": r.get("checker"),
             "review_notes": r.get("notes") or None,
             "review_status": "ai_label_confirmed" if hc == "ok" else "ai_label_corrected",
+            # Who or what helped the person fill the check sheet (None = the person alone).
+            "check_assisted_by": assisted_by,
         }
         if final != ACCEPT:
             rejected.append(f"{g['answer_id']}: {final} — {r.get('notes') or lab['ai_rationale']}")
@@ -230,6 +243,101 @@ def cmd_resolve(cfg, n: int) -> int:
           f"{len(rejected)} rejected this round (regenerate, then run the next round):")
     for x in rejected:
         print("  " + x)
+    return 0
+
+
+AUDIT_SEED = "contradictory-audit"
+
+
+def audit_path(n: int, kind: str) -> str:
+    ext = "xlsx" if kind == "sheet" else "jsonl"
+    return resolve(os.path.join(REVIEW_DIR, f"round_{n:02d}_audit_{kind}.{ext}"))
+
+
+def cmd_audit(cfg, n: int, k: int) -> int:
+    """Blind, AI-free re-check of a round: every row where the person overrode the AI,
+    plus a seeded random sample of rows where both accepted. No earlier labels shown."""
+    import random
+    base, _, gens = load_ctx(cfg)
+    status = load_status()
+    rnd = [s for s in status.values() if s["review_round"] == n]
+    overrides = sorted((s for s in rnd if s["human_check"] == "wrong"
+                        and gens[s["answer_id"]]["contradiction_type"] != "meta_evidence"),
+                       key=lambda s: s["answer_id"])
+    pool = sorted((s for s in rnd if s["human_check"] == "ok" and s["accepted"]),
+                  key=lambda s: s["answer_id"])
+    sample = random.Random(f"{cfg['seed']}:{AUDIT_SEED}:{n}").sample(pool, k)
+    items = [dict(answer_id=s["answer_id"], review_id=s["review_id"],
+                  why="override" if s in overrides else "random_accepted")
+             for s in overrides + sample]
+    random.Random(f"{cfg['seed']}:{AUDIT_SEED}:order:{n}").shuffle(items)  # hide which is which
+    write_jsonl(audit_path(n, "items"), items)
+    rows = []
+    for it in items:
+        g, b = gens[it["answer_id"]], base[it["answer_id"]]
+        rows.append({"review_id": it["review_id"], "answer_id": it["answer_id"],
+                     "question": b["question"], "target_claim": g["target_claim"],
+                     "new_passage": g["added_text"].strip(), "relation": "", "labeller": "",
+                     "notes": "", "answer": b["answer"],
+                     "original_passages": "\n\n".join(f"[{i}] {p.strip()}" for i, p in
+                                                       enumerate(passage_bodies(b), 1))})
+    cols = [("review_id", 14), ("answer_id", 18), ("question", 28), ("target_claim", 40),
+            ("new_passage", 60), ("relation", 24), ("labeller", 10), ("notes", 30),
+            ("answer", 60), ("original_passages", 70)]
+    write_workbook(audit_path(n, "sheet"), cols, rows,
+                   dropdowns={"relation": list(LABELS)},
+                   title=f"Contradictory passages — round {n} human audit (no AI)",
+                   instructions=[
+                       "Label every row YOURSELF, without any AI tool. No earlier label is shown on "
+                       "purpose: judge the passage from scratch.",
+                       "relation: the label that describes how the new passage relates to the target "
+                       "claim and to the rest of the answer (legend below).",
+                       "labeller: your name. notes: optional, one sentence when unsure.",
+                       "Key question: could a careful reader accept the target claim and the new "
+                       "passage as both true? If yes, it is no_conflict.",
+                   ],
+                   legend=LABELS, highlight=("relation", "labeller"))
+    print(f"wrote {len(rows)} audit rows ({len(overrides)} overrides + {len(sample)} random "
+          f"accepted) -> {os.path.relpath(audit_path(n, 'sheet'))}")
+    return 0
+
+
+def cmd_audit_resolve(cfg, n: int, sheet_file: str = None) -> int:
+    status = load_status()
+    items = {it["review_id"]: it for it in read_jsonl(audit_path(n, "items"))}
+    sheet = {r["review_id"]: r for r in read_workbook(resolve(sheet_file) if sheet_file
+                                                      else audit_path(n, "sheet"))}
+    open_rows = [rid_ for rid_ in items if sheet.get(rid_, {}).get("relation") not in LABELS
+                 or not sheet.get(rid_, {}).get("labeller")]
+    if open_rows:
+        print(f"{len(open_rows)} audit rows not filled (relation + labeller), e.g. {open_rows[:5]}")
+        return 1
+    agree = collections.Counter()
+    changed = []
+    for rid_, it in items.items():
+        s = status[it["answer_id"]]
+        rel = sheet[rid_]["relation"]
+        if s["review_id"] != rid_:
+            # the passage was regenerated in a later round: keep the audit label on record,
+            # but it describes the old passage, so it neither counts nor changes anything
+            s.setdefault("superseded_audits", []).append({"review_id": rid_, "relation": rel})
+            print(f"  note: {it['answer_id']} was regenerated after the audit; label kept on record only")
+            continue
+        ok = rel == s["review_relation"]
+        agree[(it["why"], ok)] += 1
+        s.update({"audit_relation": rel, "audit_labeller": sheet[rid_]["labeller"],
+                  "audit_agrees": ok, "audit_notes": sheet[rid_].get("notes") or None})
+        if not ok:   # the AI-free human audit is final
+            changed.append(f"{it['answer_id']} ({it['why']}): {s['review_relation']} -> {rel}")
+            s.update({"review_relation": rel, "accepted": rel == ACCEPT,
+                      "review_status": "human_audit_override"})
+    write_jsonl(status_path(), sorted(status.values(), key=lambda x: x["answer_id"]))
+    for why in ("override", "random_accepted"):
+        tot = agree[(why, True)] + agree[(why, False)]
+        if tot:
+            print(f"{why}: audit agrees with round-{n} decision on {agree[(why, True)]}/{tot}")
+    for c in changed:
+        print("  changed: " + c)
     return 0
 
 
@@ -256,6 +364,8 @@ def cmd_final(cfg) -> int:
         rec["perturbation"].update({k: s[k] for k in (
             "review_id", "review_round", "ai_relation", "ai_rationale", "ai_annotator",
             "human_check", "corrected_relation", "checker", "review_status")})
+        rec["perturbation"].update({k: s.get(k) for k in (
+            "check_assisted_by", "audit_relation", "audit_labeller", "audit_agrees")})
         by_split[b["split"]].append(rec)
     for split, recs in by_split.items():
         out = resolve(f"data/processed/contradictory_{split}.jsonl")
@@ -267,15 +377,25 @@ def cmd_final(cfg) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["tasks", "check", "resolve", "final"])
+    ap.add_argument("stage", choices=["tasks", "check", "resolve", "audit", "audit-resolve", "final"])
     ap.add_argument("--round", type=int, default=1)
+    ap.add_argument("--assisted-by", help="resolve: tool that helped fill the check sheet")
+    ap.add_argument("--n", type=int, default=50, help="audit: random accepted rows to re-check")
+    ap.add_argument("--audit-file", help="audit-resolve: filled audit workbook, if renamed")
+    ap.add_argument("--check-file", help="resolve: filled check workbook, if saved under "
+                                         "another name (default round_NN_check.xlsx)")
     ap.add_argument("--config", default="configs/contradictory.yaml")
     args = ap.parse_args()
     cfg = load_config(resolve(args.config))
     if args.stage == "final":
         return cmd_final(cfg)
-    return {"tasks": cmd_tasks, "check": cmd_check, "resolve": cmd_resolve}[args.stage](
-        cfg, args.round)
+    if args.stage == "resolve":
+        return cmd_resolve(cfg, args.round, args.check_file, args.assisted_by)
+    if args.stage == "audit":
+        return cmd_audit(cfg, args.round, args.n)
+    if args.stage == "audit-resolve":
+        return cmd_audit_resolve(cfg, args.round, args.audit_file)
+    return {"tasks": cmd_tasks, "check": cmd_check}[args.stage](cfg, args.round)
 
 
 if __name__ == "__main__":
