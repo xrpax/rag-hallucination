@@ -69,6 +69,22 @@ class ContradictoryHelpers(unittest.TestCase):
         problems, _ = check_generation(g, h, ALIGN[h["source_group_id"]], CFG)
         self.assertTrue(any("hallucination span" in p for p in problems))
 
+    def test_target_in_span_flag(self):
+        h = pick(lambda r: r["official_annotations"]["labels"])
+        lab = h["official_annotations"]["labels"][0]
+        a = ALIGN[h["source_group_id"]]
+        g = dict(self.gen, answer_id=h["answer_id"], target_in_span=True,
+                 target_claim=h["answer"][lab["start"]:lab["end"]],
+                 added_text=filler(a["target_words"]))
+        problems, derived = check_generation(g, h, a, CFG)
+        self.assertFalse(any("span" in p for p in problems), problems)
+        if not problems:
+            rec = build_record(g, h, a, derived, CFG)
+            self.assertTrue(rec["perturbation"]["target_in_span"])
+        g2 = dict(self.gen, target_in_span=True)   # clean answer: no span to be inside
+        problems, _ = check_generation(g2, self.base, self.align, CFG)
+        self.assertTrue(any("target_in_span" in p for p in problems))
+
     def test_length_band_enforced(self):
         g = dict(self.gen, added_text=filler(self.align["target_words"] * 2))
         problems, _ = check_generation(g, self.base, self.align, CFG)
@@ -90,10 +106,26 @@ class ContradictoryHelpers(unittest.TestCase):
         problems, _ = check_generation(g, self.base, self.align, CFG)
         self.assertTrue(any("near-copy" in p or "length" in p for p in problems))
 
-    def test_meta_evidence_only_for_refuse_explain(self):
-        g = dict(self.gen, contradiction_type="meta_evidence")
-        problems, _ = check_generation(g, self.base, self.align, CFG)
+    def test_meta_evidence_needs_refusal_or_evidence_claim(self):
+        import re
+        pat = CFG["meta_evidence_claim_pattern"]
+        b = pick(lambda r: stratum(r, CFG) == "clean"
+                 and not re.search(pat, r["answer"].split(".")[0]))
+        a = ALIGN[b["source_group_id"]]
+        g = dict(self.gen, answer_id=b["answer_id"], contradiction_type="meta_evidence",
+                 target_claim=b["answer"].split(".")[0].strip(),
+                 added_text=filler(a["target_words"]))
+        problems, _ = check_generation(g, b, a, CFG)
         self.assertTrue(any("meta_evidence" in p for p in problems))
+        b2 = pick(lambda r: stratum(r, CFG) != "refuse_explain" and re.search(
+            r"the (given|provided) passages do not", r["answer"], re.I)
+            and not r["official_annotations"]["labels"])
+        m = re.search(r"[^.\n]*the (given|provided) passages do not[^.\n]*", b2["answer"], re.I)
+        a2 = ALIGN[b2["source_group_id"]]
+        g2 = dict(g, answer_id=b2["answer_id"], target_claim=m.group().strip(),
+                  added_text=filler(a2["target_words"]))
+        problems, _ = check_generation(g2, b2, a2, CFG)
+        self.assertFalse(any("meta_evidence" in p for p in problems), problems)
 
     def test_outside_span_text_blanks_spans_only(self):
         h = pick(lambda r: r["official_annotations"]["labels"])

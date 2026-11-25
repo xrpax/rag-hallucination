@@ -52,7 +52,13 @@ contradiction_types:
   temporal: a date, period, duration or order of events is replaced
   polarity: the claim is asserted not to hold (yes -> no, can -> cannot)
   causal: a different cause, reason, mechanism or condition is given
-  meta_evidence: for refuse-and-explain answers claiming the evidence lacks X, the passage states X
+  meta_evidence: the answer claims the evidence lacks X; the passage states X
+
+# meta_evidence is allowed for refuse-and-explain answers, and for any answer whose target
+# claim is itself a statement about the evidence (some refusals are worded without
+# "unable to answer", e.g. "I cannot answer the question based on the provided passages").
+# Strata are NOT changed by this, so the pilot selection stays reproducible.
+meta_evidence_claim_pattern: '(?i)\b(passages?|provided information|given information|context)\b'
 
 # Words that point at other passages or announce the conflict; the inserted passage must
 # read like an ordinary retrieved web passage.

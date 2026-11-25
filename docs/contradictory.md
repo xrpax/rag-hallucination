@@ -1,6 +1,6 @@
 # Member C: contradictory evidence condition
 
-**Status: pilot (10 dev answers) reviewed and accepted by C on 2026-11-25; full batch being generated. Team review of the pilot rules welcome.** Review page:
+**Status (2026-11-25): all 500 passages generated and passing the automatic checks; Codex round 1 done (437 of 495 accepted); manual check by C in progress.** Issues log for the team: [reports/contradictory_issues.pdf](../reports/contradictory_issues.pdf). Review page:
 [reports/contradictory_pilot.md](../reports/contradictory_pilot.md). Rules:
 [configs/contradictory.yaml](../configs/contradictory.yaml).
 
@@ -61,14 +61,30 @@ independently; the third adjudicates"); rejected passages are regenerated, at mo
 rounds. `configs/variants.yaml` would then require `review_relation` with
 `accept_relations: [contradicts_target]` for this condition, the same mechanism B uses.
 
-## Open questions for the team (from the pilot)
+## Decisions taken during the batch (C, 2026-11-25)
 
-1. **Refuse-and-explain answers**: is `meta_evidence` (item 9) acceptable? That passage
-   supplies what the answer says is missing, so it does *help answer* the question.
-2. **Vague target claims** (item 7): accept a contradiction of a broad claim, or exclude?
-3. **Counterfactual content**: every passage is false by construction (e.g. item 8,
-   medical). The files must not be reused outside this evaluation.
-4. **Polarity share**: 4 of 10 pilot passages are `polarity`; aim lower in the batch?
+1. **Fallback for answers with no usable claim outside the spans** (5 answers: 14806,
+   16419, 16420, 16630, 16810). The target may lie inside an official span and the record
+   carries `target_in_span: true`; the check enforces that the flag is honest. These 5 do
+   not create the "support plus contradiction" case, so analyses can exclude or separate
+   them by this flag. Coverage stays 500/500 and the design stays paired.
+2. **`meta_evidence` is kept and reported as its own subgroup** (14 answers). The target is
+   a claim about the evidence ("the passages do not provide X") and the passage supplies X.
+   Codex labelled all 14 `no_conflict`, reading "the passages" as the original three; in
+   the condition the detector sees all four passages, so C corrects these labels in the
+   manual check (`ai_label_corrected`) and the disagreement is reported. 8 of the 14 answers
+   have no official span at all, so no factual alternative exists. Filter with
+   `perturbation.contradiction_type == "meta_evidence"`.
+3. **`meta_evidence` is allowed whenever the target claim is about the evidence**
+   (`meta_evidence_claim_pattern`), not only for the `refuse_explain` stratum: some
+   refusals are worded without "unable to answer" (e.g. 15605, 16073). Strata are unchanged.
+4. **Polarity** capped at about 30% per shard (pilot 40%); the batch ended at 16%.
+5. **Counterfactual content**: passages are false by construction; when a choice existed,
+   generators contradicted details that are not dangerous to act on. Files must not be
+   reused outside this evaluation.
+
+Pilot open questions on vague targets (item 7) and counterfactual content were accepted by
+C on 2026-11-25.
 
 ## Limitations
 

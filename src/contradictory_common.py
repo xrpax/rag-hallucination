@@ -155,7 +155,13 @@ def check_generation(gen: Dict[str, Any], base: Dict[str, Any], align: Dict[str,
         derived["target_claim_span"] = list(loc)
         if answer.count(claim) > 1:
             problems.append("target_claim occurs more than once in the answer")
-        if any(s < loc[1] and e > loc[0] for s, e in hallucination_spans(base)):
+        in_span = any(s < loc[1] and e > loc[0] for s, e in hallucination_spans(base))
+        if gen.get("target_in_span") is True:
+            # Fallback agreed 2026-11-25 for answers with no usable claim outside the
+            # spans: the target may lie inside one, and the flag must be honest.
+            if not in_span:
+                problems.append("target_in_span is set but the target is outside every span")
+        elif in_span:
             problems.append("target_claim overlaps an official hallucination span")
         sents = sentence_spans(answer)
         derived["target_sentence_index"] = next(
@@ -168,8 +174,10 @@ def check_generation(gen: Dict[str, Any], base: Dict[str, Any], align: Dict[str,
 
     if gen["contradiction_type"] not in cfg["contradiction_types"]:
         problems.append(f"unknown contradiction_type {gen['contradiction_type']!r}")
-    if gen["contradiction_type"] == "meta_evidence" and stratum(base, cfg) != "refuse_explain":
-        problems.append("meta_evidence is only for refuse-and-explain answers")
+    if gen["contradiction_type"] == "meta_evidence" and stratum(base, cfg) != "refuse_explain" \
+            and not re.search(cfg["meta_evidence_claim_pattern"], str(claim or "")):
+        problems.append("meta_evidence is only for refuse-and-explain answers or for a "
+                        "target claim about the evidence")
 
     text = str(gen["added_text"]).strip()
     words = word_count(text)
@@ -220,6 +228,7 @@ def build_record(gen: Dict[str, Any], base: Dict[str, Any], align: Dict[str, Any
         "generator": gen.get("generator") or cfg["generator"],
         "generation_notes": gen.get("notes"),
         "review_relation": gen.get("review_relation"),
+        "target_in_span": gen.get("target_in_span") is True,
     }
     return make_variant(base, CONDITION, as_body(gen["added_text"]),
                         align["insert_position"],
