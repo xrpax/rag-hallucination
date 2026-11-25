@@ -1,0 +1,79 @@
+# Member C — contradictory evidence condition.
+#
+# Every base record (one per ANSWER, 500 in total) gets one extra passage that conflicts
+# with one claim in that answer (the target claim). The answer and the original passages
+# never change. Per the proposal's grounding rule ("only entirely supported answers
+# without conflicting evidence are fully grounded"), every record in this condition is
+# not fully grounded (1) once its passage is confirmed to conflict with the target claim.
+#
+# Pipeline (pilot first, then the full batch):
+#   src/contradictory_pilot.py tasks   -> data/contradictory/pilot/tasks.jsonl
+#   generation (Claude Code)           -> data/contradictory/pilot/generations.jsonl
+#   src/contradictory_pilot.py build   -> automatic checks, pilot condition file,
+#                                         reports/contradictory_pilot.md for team review
+#
+# Kept apart from configs/data_prep.yaml (frozen dataset selection) and
+# configs/variants.yaml (shared contract). Design notes: docs/contradictory.md.
+
+seed: 42
+
+base:
+  dev: data/processed/base_dev.jsonl
+  test: data/processed/base_test.jsonl
+
+# Must match configs/data_prep.yaml -> evidence.passage_marker_regex.
+passage_marker_regex: '(?im)^passage\s*(\d+)\s*:'
+
+# Insert slot and target length are taken from member B's irrelevant files, per source,
+# so the three additive conditions differ only in the content of the inserted passage.
+# (B draws one slot per source and shares it across both irrelevant levels.)
+align_with:
+  dev:  [data/processed/irrelevant_random_dev.jsonl,  data/processed/irrelevant_topical_dev.jsonl]
+  test: [data/processed/irrelevant_random_test.jsonl, data/processed/irrelevant_topical_test.jsonl]
+
+# Length control. Target = mean word count of B's two inserted passages for the same
+# source; the contradictory passage must fall within [min_ratio, max_ratio] x target.
+# Words (whitespace tokens) are the length unit: no detector tokenizer is pinned yet.
+length:
+  min_ratio: 0.80
+  max_ratio: 1.20
+
+# Must stay below B's near-duplicate rule, so the passage is not a light edit of an
+# original passage (content-word Jaccard).
+max_jaccard_with_original: 0.50
+
+# Answers containing this string (case-insensitive) after the pure-refusal exclusion are
+# "refuse-and-explain" answers, reported as a subgroup.
+refusal_pattern: 'unable to answer'
+
+contradiction_types:
+  numeric: a number, amount, rate or quantity is replaced
+  entity: a person, place, organisation, product or other named thing is replaced
+  temporal: a date, period, duration or order of events is replaced
+  polarity: the claim is asserted not to hold (yes -> no, can -> cannot)
+  causal: a different cause, reason, mechanism or condition is given
+  meta_evidence: for refuse-and-explain answers claiming the evidence lacks X, the passage states X
+
+# Words that point at other passages or announce the conflict; the inserted passage must
+# read like an ordinary retrieved web passage.
+forbidden_phrases:
+  - passage
+  - contrary to
+  - other sources
+  - the above
+  - previous text
+  - some claim
+  - it is often said
+  - misconception
+
+pilot:
+  split: dev
+  # Stratified, seeded selection; at most one answer per source.
+  per_stratum:
+    clean: 4
+    hallucinated: 4
+    refuse_explain: 2
+  output_dir: data/contradictory/pilot
+  report: reports/contradictory_pilot.md
+
+generator: "Claude Code (claude-opus-5-5)"
