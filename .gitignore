@@ -30,3 +30,8 @@ data/stage2/draft/
 ~$*.xlsx
 # Apple Numbers working copies of check sheets; export to .xlsx for the build
 data/review/**/*.numbers
+
+# ---- Contradictory condition (member C) ----
+# Generation work shards and drafts built from unreviewed passages.
+data/contradictory/work/
+data/contradictory/draft/

@@ -49,11 +49,15 @@ conditions:
     requires: [added_text, insert_position, source_of_added_text, review_relation]
     accept_relations: [related_no_answer]
 
+  # Member C: one generated passage per answer that conflicts with one claim of that answer
+  # (docs/contradictory.md). Labelled by Codex (GPT-6.1 sol), then checked by a person;
+  # `review_relation` is the final label and must be contradicts_target.
   contradictory:
     owner: C
     evidence_must_change: true
     direction: add
-    requires: [added_text, insert_position, target_claim]
+    requires: [added_text, insert_position, target_claim, review_relation]
+    accept_relations: [contradicts_target]
 
   # Declared now so the contract is ready if the team runs the stretch condition.
   support_removed:
