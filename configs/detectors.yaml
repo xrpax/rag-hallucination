@@ -1,0 +1,46 @@
+# Shared settings for the detector stage (all four detectors).
+#
+# The proposal requires that "evidence chunks and answer sentence boundaries are held fixed
+# across pipelines; no input is silently truncated". Chunking and sentence splitting
+# therefore live in ONE module, src/detector_inputs.py, used by every detector, and are
+# versioned here. Changing either is a team decision: bump the version and rerun all
+# detectors.
+#
+# STATUS: the chunking and segmentation below are PROVISIONAL defaults chosen by C for the
+# HHEM smoke test (2026-11-28), pending a team decision.
+
+conditions: [original, irrelevant_random, irrelevant_topical, contradictory]
+processed_dir: data/processed
+file_pattern: "{condition}_{split}.jsonl"
+
+chunking:
+  version: passage-v1
+  # One chunk per official passage (3 in original, 4 after an insertion), taken from
+  # official_passage_offsets, "passage N:" marker removed, whitespace stripped.
+  # Known consequence: with max-over-chunks aggregation, a detector that scores support
+  # (TF-IDF, MiniCheck, HHEM) cannot see a conflict between two passages.
+  unit: passage
+
+segmentation:
+  version: rule-v1
+  # Answers are split on line breaks, then on sentence-final punctuation followed by
+  # whitespace and an upper-case letter, digit, quote or bracket, except after common
+  # abbreviations and single-letter initials. List items are sentences. Nothing is
+  # filtered out: preambles ("Based on the given passages...") and refusal sentences are
+  # scored like any other sentence. Segments without a letter or digit are dropped.
+  unit: sentence
+
+aggregation:
+  # Proposal: sentence risk from the chunk scores, answer risk = max sentence risk.
+  answer: max_sentence_risk
+
+hhem:
+  model: vectara/hallucination_evaluation_model      # HHEM-2.1-Open, Apache-2.0
+  revision: de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8  # pinned: loading runs this repo's code
+  tokenizer_foundation: google/flan-t5-base          # loaded by the model code, unpinned there
+  tokenizer_revision_at_setup: 7bcac572ce56db69c1ea7c8af255c5d7c9672fc2
+  # premise = evidence chunk, hypothesis = answer sentence (HHEM is asymmetric).
+  # score = P(consistent); sentence risk = 1 - max over chunks.
+  device: cpu        # MPS crashes on macOS 14.3 with torch 2.15 (MPSNDArray selector missing)
+  batch_size: 16
+  max_length: null   # HHEM-2.1-Open has no length cap; no truncation is applied

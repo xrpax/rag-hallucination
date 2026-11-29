@@ -35,3 +35,7 @@ data/review/**/*.numbers
 # Generation work shards and drafts built from unreviewed passages.
 data/contradictory/work/
 data/contradictory/draft/
+
+# ---- Detector outputs ----
+# Raw scores and predictions; whether to commit final runs is a team decision.
+outputs/
