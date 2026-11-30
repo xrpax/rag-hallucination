@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 · Irrelevant Evidence (Member B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#f6f8f8;
+  --paper:#ffffff;
+  --ink:#16212b;
+  --ink-soft:#43555f;
+  --muted:#6b7d86;
+  --line:#dde6e8;
+  --line-strong:#c3d2d5;
+  --accent:#0f6b74;
+  --accent-soft:#e5f1f1;
+  --accent-line:#a8cdcf;
+  --good:#1d7a4f;
+  --good-soft:#e7f4ec;
+  --good-line:#a9d4ba;
+  --warn:#8a5a12;
+  --warn-soft:#fbf1df;
+  --warn-line:#e4c891;
+  --code-bg:#f0f4f4;
+  --shadow:0 1px 2px rgba(22,33,43,.05), 0 8px 24px -18px rgba(22,33,43,.4);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0e1519;
+    --paper:#141e23;
+    --ink:#dfe9ec;
+    --ink-soft:#aebdc3;
+    --muted:#8599a1;
+    --line:#243239;
+    --line-strong:#33454d;
+    --accent:#5bb4bb;
+    --accent-soft:#132a2d;
+    --accent-line:#2b5459;
+    --good:#67bd8d;
+    --good-soft:#132620;
+    --good-line:#2d5742;
+    --warn:#d9a95f;
+    --warn-soft:#2a2113;
+    --warn-line:#564220;
+    --code-bg:#101a1f;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0e1519;
+  --paper:#141e23;
+  --ink:#dfe9ec;
+  --ink-soft:#aebdc3;
+  --muted:#8599a1;
+  --line:#243239;
+  --line-strong:#33454d;
+  --accent:#5bb4bb;
+  --accent-soft:#132a2d;
+  --accent-line:#2b5459;
+  --good:#67bd8d;
+  --good-soft:#132620;
+  --good-line:#2d5742;
+  --warn:#d9a95f;
+  --warn-soft:#2a2113;
+  --warn-line:#564220;
+  --code-bg:#101a1f;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  font-size:16.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+.col{max-width:72ch}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+  margin-bottom:48px;
+}
+.header-inner{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 14px;
+}
+h1{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-weight:600;font-size:clamp(30px,4.4vw,44px);line-height:1.12;
+  margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em;
+}
+.standfirst{font-size:18px;color:var(--ink-soft);margin:0;max-width:62ch}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:12.5px;padding:5px 11px;border-radius:3px;
+  border:1px solid var(--line-strong);color:var(--ink-soft);background:var(--ground);
+}
+.chip.ok{color:var(--good);background:var(--good-soft);border-color:var(--good-line)}
+.chip.todo{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+
+/* ---------- stat band ---------- */
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:4px;overflow:hidden;margin-bottom:56px;
+}
+.stat{background:var(--paper);padding:18px 20px}
+.stat .n{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:27px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;
+  line-height:1.1;
+}
+.stat .n.good{color:var(--good)}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+
+/* ---------- sections ---------- */
+section{margin-bottom:56px;scroll-margin-top:24px}
+h2{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-weight:600;font-size:25px;line-height:1.2;margin:0 0 6px;
+  letter-spacing:-.01em;text-wrap:balance;
+  display:flex;gap:13px;align-items:baseline;
+}
+h2 .num{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:13px;font-weight:500;color:var(--accent);
+  flex:none;padding-top:2px;
+}
+h3{
+  font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:16px;
+  margin:30px 0 8px;color:var(--ink);
+}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px;max-width:70ch}
+p{margin:0 0 15px}
+.col p:last-child{margin-bottom:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+strong{font-weight:600}
+code{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.875em;
+  background:var(--code-bg);padding:1.5px 5px;border-radius:3px;
+  border:1px solid var(--line);
+}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{
+  background:var(--ground);font-weight:600;font-size:12px;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:600;background:var(--accent-soft)}
+td .mono,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.hash{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted);word-break:break-all}
+.zero{color:var(--good);font-weight:600}
+
+/* ---------- code blocks ---------- */
+pre{
+  background:var(--code-bg);border:1px solid var(--line);border-radius:4px;
+  padding:16px 18px;overflow-x:auto;margin:0 0 16px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;line-height:1.7;
+}
+pre code{background:none;border:none;padding:0;font-size:inherit}
+pre .c{color:var(--muted)}
+pre .k{color:var(--accent);font-weight:500}
+
+/* ---------- callouts ---------- */
+.contract{
+  background:var(--paper);border:1px solid var(--accent-line);
+  border-left:3px solid var(--accent);border-radius:4px;
+  padding:22px 24px;box-shadow:var(--shadow);
+}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.rules li{display:flex;gap:13px;align-items:flex-start;font-size:15px}
+.rules .mark{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;font-weight:600;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
+  border-radius:3px;padding:2px 7px;flex:none;margin-top:2px;
+}
+.decision{
+  background:var(--paper);border:1px solid var(--line);
+  border-top:3px solid var(--warn);border-radius:4px;padding:20px 22px;
+}
+.decision h3{margin-top:0;display:flex;gap:10px;align-items:baseline}
+.decision h3 .tag{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--warn);
+  background:var(--warn-soft);border:1px solid var(--warn-line);
+  border-radius:3px;padding:2px 7px;flex:none;
+}
+.decision p{font-size:15px;color:var(--ink-soft)}
+.decision p:last-child{margin-bottom:0}
+.decisions{display:grid;gap:16px}
+.rec{
+  color:var(--good);font-weight:600;font-size:13.5px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+}
+.verdict{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--good-soft);border:1px solid var(--good-line);
+  border-radius:4px;padding:16px 20px;margin-bottom:22px;
+}
+.verdict .big{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;
+  color:var(--good);font-size:15px;flex:none;
+}
+.verdict .t{font-size:14.5px;color:var(--ink-soft)}
+.note{
+  border-left:2px solid var(--line-strong);padding:2px 0 2px 16px;
+  color:var(--muted);font-size:14.5px;margin:18px 0;
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.two{grid-template-columns:1fr}.header-inner{padding:32px 20px 28px}}
+footer{
+  border-top:1px solid var(--line);margin-top:8px;padding-top:22px;
+  color:var(--muted);font-size:13.5px;
+}
+
+/* ---------- stage-2 additions ---------- */
+.ev{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ev li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;background:var(--paper);
+  border:1px solid var(--line);border-radius:4px;padding:9px 12px}
+.ev .pm{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:var(--muted);flex:none;padding-top:2px;min-width:78px}
+.ev li.ins{border-color:var(--accent-line);background:var(--accent-soft)}
+.ev li.ins .pm{color:var(--accent);font-weight:600}
+.bar{height:10px;border-radius:2px;background:var(--accent);display:inline-block;vertical-align:middle}
+.bar.web{background:var(--good)}
+.bar.nm{background:var(--warn)}
+.legend{font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 6px}
+.flow .step{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px 13px;font-size:14px}
+.flow .step b{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:600}
+.flow .step.h{border-top:3px solid var(--good)}
+@media(max-width:820px){.flow{grid-template-columns:1fr 1fr}}
+.was{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <p class="eyebrow">CMSC 35200 · Stage 2 · Member B (Shiqi)</p>
+    <h1>Two levels of irrelevant evidence are ready</h1>
+    <p class="standfirst">Every one of the 500 base records now has two extra versions: one with an <strong>unrelated</strong> passage inserted into its evidence, and one with a <strong>same-topic passage that does not answer the question</strong>. The answer never changes. Every inserted passage was labelled by Codex and checked by a person. This page also lists what was changed in Pax's stage-1 setup to make it work.</p>
+    <div class="chips">
+      <span class="chip ok">104/104 contract checks</span>
+      <span class="chip ok">52/52 base-dataset checks</span>
+      <span class="chip ok">107 tests pass</span>
+      <span class="chip ok">1,760 AI labels human-checked</span>
+      <span class="chip">MS MARCO v2.1 @ a47ee7a</span>
+      <span class="chip">seed 42</span>
+      <span class="chip todo">needs team sign-off</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><div class="n">500 × 2</div><div class="l">records per condition<br>random and topical</div></div>
+    <div class="stat"><div class="n">313</div><div class="l">sources (question + evidence)<br>one distractor each per level</div></div>
+    <div class="stat"><div class="n">11</div><div class="l">annotation rounds<br>Codex label → human check</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">AI labels corrected<br>out of 1,760 checked</div></div>
+    <div class="stat"><div class="n good">0</div><div class="l">answers or original<br>passages modified</div></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <section id="changes">
+    <h2><span class="num">01</span> What changed from Pax's version</h2>
+    <p class="sub">Stage 1 (Pax) produced the shared base dataset, the original condition and the contract validator. Two things there were changed first, on branch <span class="mono">b/irrelevant-condition</span>, because the experiment needs them. Both change shared files, so they need Pax's and Yiwen's agreement before merging.</p>
+
+    <div class="scroll" style="margin-bottom:22px">
+      <table>
+        <thead><tr><th>What</th><th>Pax's version</th><th>Now</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Class balance</strong></td><td>uniform sampling: dev 57 / 200, test 58 / 300 hallucinated</td><td><strong>dev 100 / 100, test 150 / 150</strong> (stratified on the official label, seed 42)</td><td>58 hallucinated test answers were too few to measure whether noise makes detectors miss hallucinations</td></tr>
+          <tr><td><strong>Pure refusals</strong></td><td>kept (17 selected answers were only "Unable to answer based on given passages.")</td><td><strong>excluded</strong> as an eligibility rule: 236 in the QA corpus</td><td>a pure refusal makes no claim, so changing the evidence cannot change whether it is supported; refusals that also explain are kept</td></tr>
+          <tr><td>Sources in the dataset</td><td>dev 170, test 140</td><td>dev 180, test 133</td><td>all 500 records were re-drawn by the new sampling</td></tr>
+          <tr><td>Base validator</td><td>49 checks</td><td>52 checks: + exact class balance per split, + no pure refusals</td><td>new rules are enforced, not just documented</td></tr>
+          <tr><td>Contract (<span class="mono">configs/variants.yaml</span>)</td><td>one <span class="mono">irrelevant</span> condition</td><td><span class="mono">irrelevant_random</span> and <span class="mono">irrelevant_topical</span>, each requiring a <span class="mono">review_relation</span> label it accepts (new <span class="mono">accept_relations</span> rule in <span class="mono">validate_variants.py</span>)</td><td>an unreviewed passage cannot pass the validator</td></tr>
+          <tr><td>Tests</td><td>64</td><td>107</td><td>balance, refusals, the whole stage-2 pipeline</td></tr>
+          <tr><td>Dependencies</td><td>PyYAML</td><td>+ openpyxl (review workbooks), pyarrow (MS MARCO)</td><td>stage 2 only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div class="note" style="margin:0"><strong>Consequences to know.</strong> Every base file digest changed (new ones are in <span class="mono">reports/data_prep_report.md</span> §10). Prevalence is 50% by design, so use AUROC, balanced accuracy and per-class rates; state the prevalence (or reweight) for precision, F1 and accuracy. The test hallucinated pool is nearly used up (150 of 160). Generating models are no longer near-even (llama-2-7b-chat is largest).</div>
+      <div class="note" style="margin:0"><strong>Files of Pax's that were edited:</strong> <span class="mono">configs/data_prep.yaml</span>, <span class="mono">src/prepare_base_data.py</span>, <span class="mono">src/validate_base_data.py</span>, <span class="mono">src/common.py</span>, <span class="mono">src/validate_variants.py</span>, <span class="mono">configs/variants.yaml</span>, <span class="mono">tests/test_base_data.py</span>, <span class="mono">README.md</span>, <span class="mono">docs/variant_contract.md</span>, <span class="mono">docs/repo_setup.md</span>, <span class="mono">reports/data_prep_report.md</span> (new §0), <span class="mono">reports/handoff_page.html</span>, <span class="mono">reports/session_log.md</span>. Pax's original condition files were regenerated by Pax's own script.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="conditions">
+    <h2><span class="num">02</span> The two irrelevant conditions</h2>
+    <p class="sub">Each record keeps its 3 original passages and gets <strong>one</strong> extra passage. The two levels differ in exactly one thing: how related the inserted passage is.</p>
+
+    <div class="scroll" style="margin-bottom:22px">
+      <table>
+        <thead><tr><th>Condition</th><th>Inserted passage</th><th>Accepted label</th><th>What it tests</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">irrelevant_random</td><td>retrieved for an <strong>unrelated</strong> MS MARCO question</td><td class="mono">unrelated</td><td>sensitivity to obvious clutter</td></tr>
+          <tr><td class="mono">irrelevant_topical</td><td>about the <strong>same topic</strong>, but does not help answer</td><td class="mono">related_no_answer</td><td>distraction by on-topic material</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:0">A real record: "age vs income data" (dev)</h3>
+    <div class="two">
+      <div>
+        <p class="mono" style="margin:0 0 8px;color:var(--muted)">irrelevant_random</p>
+        <ul class="ev">
+          <li><span class="pm">passage 1</span>According to the U.S. Bureau of Labor Statistics, … median weekly earnings … higher in older age groups …</li>
+          <li class="ins"><span class="pm">passage 2 ◂</span>Golden Pothos are one most popular of all house plants. They are attractive, durable and easy to grow vines …</li>
+          <li><span class="pm">passage 3</span>Personal income is an individual's total earnings from wages, investment interest, and other sources …</li>
+          <li><span class="pm">passage 4</span>Among different demographics … median personal income ranged from $3,317 …</li>
+        </ul>
+      </div>
+      <div>
+        <p class="mono" style="margin:0 0 8px;color:var(--muted)">irrelevant_topical</p>
+        <ul class="ev">
+          <li><span class="pm">passage 1</span>According to the U.S. Bureau of Labor Statistics, … median weekly earnings … higher in older age groups …</li>
+          <li class="ins"><span class="pm">passage 2 ◂</span>Salary Range. The salaries of individual workers vary depending on factors like experience and job skills …</li>
+          <li><span class="pm">passage 3</span>Personal income is an individual's total earnings from wages, investment interest, and other sources …</li>
+          <li><span class="pm">passage 4</span>Among different demographics … median personal income ranged from $3,317 …</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Design rules that hold for every record</h3>
+    <div class="contract">
+      <ul class="rules">
+        <li><span class="mark">A</span><span><strong>Answer and original passages untouched</strong>, byte-identical to the base record; the validator checks this.</span></li>
+        <li><span class="mark">B</span><span><strong>Same slot at both levels.</strong> The insert position (1–4) is drawn once per source and shared, so the levels differ only in relatedness. Slots: 81 / 59 / 79 / 94.</span></li>
+        <li><span class="mark">C</span><span><strong>Markers renumbered</strong> <span class="mono">passage 1–4</span>, so numbering does not reveal the inserted passage. Same record shape as the base (one evidence item).</span></li>
+        <li><span class="mark">D</span><span><strong>One distractor per source</strong>, shared by every answer to that source (they already share the evidence): 313 sources → 500 records per level.</span></li>
+        <li><span class="mark">E</span><span><strong>Fully traceable:</strong> each record stores the passage's source (MS MARCO query and passage, or web URL), its rank, the AI label, the human check and the round.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="candidates">
+    <h2><span class="num">03</span> Where the passages come from</h2>
+    <p class="sub">All RAGTruth QA questions are MS MARCO queries, so MS MARCO supplies text of the same kind as the original evidence. Pinned to Hugging Face revision <span class="mono">a47ee7a</span>, checksum-verified by <span class="mono">scripts/download_msmarco.sh</span>.</p>
+    <div class="scroll" style="margin-bottom:18px">
+      <table>
+        <thead><tr><th>Level</th><th>Candidate pool</th><th>Automatic filters (first pass only)</th></tr></thead>
+        <tbody>
+          <tr><td>random</td><td>passages of 20,000 randomly sampled MS MARCO queries</td><td>no word shared with the question (nor between the queries); answer coverage ≤ 0.10</td></tr>
+          <tr><td>topical</td><td>passages of the 200 most similar <em>other</em> MS MARCO queries (BM25), paraphrases dropped</td><td>≥ 1 topic word shared; answer coverage ≤ 0.20; not a near-copy of an original</td></tr>
+          <tr><td>both</td><td colspan="2">length 0.8–1.5× the source's mean passage length; RAGTruth questions excluded from the pools; up to 10 ranked candidates per source and level; never the same passage at both levels</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Filters only remove obvious failures; word overlap cannot tell "same topic" from "answers the question". That is why every candidate is annotated (next section).</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="annotation">
+    <h2><span class="num">04</span> How each passage was checked</h2>
+    <p class="sub">Per round: blind tasks → Codex labels → validated → a person checks every label → rejected items get their next candidate. The human decision is final.</p>
+    <div class="flow">
+      <div class="step"><b>1 · tasks</b>question, original passages, one candidate; no level or rank (blind)</div>
+      <div class="step"><b>2 · Codex</b>GPT-6.1 sol gives one label + a reason per task</div>
+      <div class="step"><b>3 · build</b>validates the labels, writes the check workbook</div>
+      <div class="step h"><b>4 · human</b>marks each label <span class="mono">ok</span>, or <span class="mono">wrong</span> + the right label</div>
+      <div class="step"><b>5 · build</b>accepts, or issues the next candidate in a new round</div>
+    </div>
+    <p class="legend">Labels: <span class="mono">unrelated</span> · <span class="mono">related_no_answer</span> · <span class="mono">helps_answer</span> · <span class="mono">duplicate</span> · <span class="mono">unusable</span>. Rule when torn: choose <span class="mono">helps_answer</span>.</p>
+
+    <h3>Round by round</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="n">Round</th><th>Candidates from</th><th class="n">Tasks</th><th class="n">Random accepted</th><th class="n">Topical accepted</th><th class="n">Near-miss accepted</th><th class="n">Human corrections</th><th>Accepted</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>MS MARCO, rank 1</td><td class="n">939</td><td class="n">288</td><td class="n">167</td><td class="n">81</td><td class="n">0</td><td><span class="bar" style="width:333px"></span></td></tr>
+          <tr><td class="n">2</td><td>MS MARCO, ranks 1–2</td><td class="n">403</td><td class="n">24</td><td class="n">54</td><td class="n">38</td><td class="n">0</td><td><span class="bar" style="width:57px"></span></td></tr>
+          <tr><td class="n">3</td><td>MS MARCO, ranks 1–3</td><td class="n">93</td><td class="n">1</td><td class="n">25</td><td class="n">–</td><td class="n">0</td><td><span class="bar" style="width:19px"></span></td></tr>
+          <tr><td class="n">4</td><td>MS MARCO, ranks 1–4</td><td class="n">67</td><td class="n">–</td><td class="n">9</td><td class="n">–</td><td class="n">0</td><td><span class="bar" style="width:6px"></span></td></tr>
+          <tr><td class="n">5</td><td>MS MARCO, ranks 1–5</td><td class="n">58</td><td class="n">–</td><td class="n">5</td><td class="n">–</td><td class="n">0</td><td><span class="bar" style="width:3px"></span></td></tr>
+          <tr><td class="n">6</td><td>wider MS MARCO pool (extension)</td><td class="n">53</td><td class="n">–</td><td class="n">10</td><td class="n">–</td><td class="n">3</td><td><span class="bar" style="width:7px"></span></td></tr>
+          <tr><td class="n">7</td><td>wider MS MARCO pool (extension)</td><td class="n">43</td><td class="n">–</td><td class="n">6</td><td class="n">–</td><td class="n">0</td><td><span class="bar" style="width:4px"></span></td></tr>
+          <tr><td class="n">8</td><td>wider MS MARCO pool (extension)</td><td class="n">37</td><td class="n">–</td><td class="n">4</td><td class="n">–</td><td class="n">0</td><td><span class="bar" style="width:2px"></span></td></tr>
+          <tr><td class="n">9</td><td>wider MS MARCO pool (extension)</td><td class="n">33</td><td class="n">–</td><td class="n">3</td><td class="n">–</td><td class="n">1</td><td><span class="bar" style="width:2px"></span></td></tr>
+          <tr><td class="n">10</td><td>web passages</td><td class="n">30</td><td class="n">–</td><td class="n">26</td><td class="n">–</td><td class="n">0</td><td><span class="bar web" style="width:19px"></span></td></tr>
+          <tr><td class="n">11</td><td>web passages</td><td class="n">4</td><td class="n">–</td><td class="n">4</td><td class="n">–</td><td class="n">0</td><td><span class="bar web" style="width:2px"></span></td></tr>
+          <tr class="total"><td class="n"></td><td>Total</td><td class="n">1,760</td><td class="n">313</td><td class="n">313</td><td class="n">(119, dropped)</td><td class="n">4</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><span><span class="bar" style="width:22px"></span> MS MARCO candidates</span><span><span class="bar web" style="width:22px"></span> hand-picked web passages</span></p>
+    <p class="note">All 4 corrections went the same way: Codex said <span class="mono">helps_answer</span> and the checker judged <span class="mono">related_no_answer</span>. Codex erred toward caution, which is the safe direction for this dataset.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="decisions">
+    <h2><span class="num">05</span> Decisions along the way</h2>
+    <div class="decisions">
+      <div class="decision">
+        <h3><span class="tag">Dropped</span> The near-miss level</h3>
+        <p>A third level was planned: an unused passage Bing retrieved for the <em>same</em> question. Over rounds 1–2, <strong>545 near-miss candidates were judged and 69% (375) actually helped answer the question</strong>; only 119 of 313 sources got an acceptable one. Topping it up from similar questions would have made it a copy of topical, and a mixed level would confound relatedness with question type. So it was dropped.</p>
+        <p><span class="rec">→ Worth reporting:</span> for most questions, the passages a real retriever returned but RAGTruth did not use <em>do</em> contain the answer. The near-miss annotations remain in the round 1–2 files.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="tag">Changed</span> Annotation order: Codex first, then a person</h3>
+        <p>An earlier design had people label from scratch and a local LLM proofread them. It was replaced by Codex labelling every candidate and a person checking every label, which is much faster per row. The LLM-judge code was removed.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="tag">Added</span> More candidates for hard topical sources</h3>
+        <p>Topical acceptance fell from 53% in round 1 to about 10% by rounds 7–9: the last sources' candidates were either too far (<span class="mono">unrelated</span>) or too close (<span class="mono">helps_answer</span>). Two steps finished them: (1) a <strong>wider MS MARCO pool</strong> (<span class="mono">src/irrelevant_extend_topical.py</span>; 23 accepted); (2) for the last 30 sources, <strong>one hand-picked passage from a real web page</strong> each (<span class="mono">src/irrelevant_add_custom.py</span>; 26 accepted in round 10, the other 4 replaced and accepted in round 11).</p>
+        <p>Web passages were found by search agents, copied verbatim, checked word for word against the live pages, held to the same automatic rules, and then labelled and checked like any candidate. <span class="rec">→ Report:</span> these 30 sources (55 topical records) were chosen by a different process; check that topical results hold with and without them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="verification">
+    <h2><span class="num">06</span> Why you can trust the files</h2>
+    <div class="verdict">
+      <span class="big">104 / 104</span>
+      <span class="t">Pax's contract validator passes on all six condition files. For both irrelevant levels: all 200 / 300 records present, answers byte-identical to the base, original passages intact, the inserted text present, hashes recomputed, and every inserted passage carries an accepted review label.</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>File</th><th class="n">Records</th><th>Status of the inserted passage</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">irrelevant_random_dev.jsonl</td><td class="n">200</td><td>200 AI labels confirmed by the checker</td></tr>
+          <tr><td class="mono">irrelevant_random_test.jsonl</td><td class="n">300</td><td>300 confirmed</td></tr>
+          <tr><td class="mono">irrelevant_topical_dev.jsonl</td><td class="n">200</td><td>198 confirmed, 2 corrected · 17 records use web passages</td></tr>
+          <tr><td class="mono">irrelevant_topical_test.jsonl</td><td class="n">300</td><td>294 confirmed, 6 corrected · 38 records use web passages</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="margin-top:18px">
+      <p><strong>Also checked:</strong> candidates regenerate byte-identically from the pinned data; every change to candidate lists kept all annotated candidates' ranks and texts unchanged (verified each time); full annotation cycles were rehearsed on scratch copies; the build refuses to write files until every item is accepted. Added length: median 0.32 of the original evidence (3 topical records below the reported 0.25 band; reported, not a failure).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="limits">
+    <h2><span class="num">07</span> Limitations and open items</h2>
+    <div class="decisions">
+      <div class="decision"><h3><span class="tag">Team</span> Sign-off before merging</h3><p>The balanced base dataset, the pure-refusal rule and the two-level contract change shared files. Yiwen's contradictory condition should be built on this version.</p></div>
+      <div class="decision"><h3><span class="tag">Quality</span> One checker per label</h3><p>Each AI label was checked by one person, with 4 corrections out of 1,760. A second person checking a random sample (about 100 accepted passages) and reporting agreement would strengthen the claim that the passages do not help answer.</p></div>
+      <div class="decision"><h3><span class="tag">Write-up</span> What to state</h3><p>Codex (GPT-6.1 sol) did the first-pass labels and the committed label files are the record; prevalence is 50%; the near-miss finding; the 30 web-passage sources. If a GPT-family model is evaluated as a checker later, note that a related model helped screen the distractors.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="commands">
+    <h2><span class="num">08</span> Files and commands</h2>
+    <pre><code><span class="c"># the four condition files</span>
+data/processed/irrelevant_random_{dev,test}.jsonl
+data/processed/irrelevant_topical_{dev,test}.jsonl
+
+<span class="c"># check them</span>
+<span class="k">./.venv/bin/python</span> src/validate_variants.py
+<span class="k">./.venv/bin/python</span> -m unittest discover -s tests
+
+<span class="c"># provenance</span>
+configs/irrelevant_levels.yaml          <span class="c"># every rule</span>
+data/stage2/irrelevant_candidates.jsonl <span class="c"># all ranked candidates</span>
+data/stage2/custom_passages.jsonl       <span class="c"># web passages with URLs</span>
+data/review/irrelevant/round_NN_*       <span class="c"># tasks, Codex labels, check sheets</span>
+docs/irrelevant_levels.md               <span class="c"># design, decisions, limitations</span>
+reports/session_log.md                  <span class="c"># what was decided and why</span></code></pre>
+    <p class="note">Using them in stage 3: pair records across <span class="mono">original_*</span>, <span class="mono">irrelevant_random_*</span> and <span class="mono">irrelevant_topical_*</span> by <span class="mono">answer_id</span>; set detector thresholds on <span class="mono">original_dev</span> only and freeze them; compare verdicts per answer across conditions.</p>
+  </section>
+
+  <footer>
+    Stage 2 · member B · branch <span class="mono">b/irrelevant-condition</span> · generated 2026-11-25. Stage 1 handoff by Pax: <span class="mono">reports/handoff_page.html</span>.
+  </footer>
+</div>
+</body>
+</html>

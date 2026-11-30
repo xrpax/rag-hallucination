@@ -125,6 +125,7 @@ depends on the answer being identical across conditions.
 ### Stage 2 (B): two levels of irrelevant evidence
 
 Design, workflow and limitations: [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
+One-page summary of stage 2 and of the changes to Pax's stage 1: [reports/handoff_irrelevant.html](reports/handoff_irrelevant.html).
 Order of checking: Codex (GPT-6.1 sol) labels every candidate
 ([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
 checks every AI label

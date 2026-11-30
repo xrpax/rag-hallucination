@@ -1,0 +1,80 @@
+# MiniCheck detector: every setting that affects a score lives here.
+#
+# Workflow (see Minicheck/README.md):
+#   1. score.py  --set tune     scores the tuning set (RAGTruth QA official train, original evidence)
+#   2. tune.py                  picks the settings + threshold on the tuning set, writes frozen.json
+#   3. score.py  --set dev      scores our dev condition files with the same model
+#   4. evaluate.py              applies frozen.json unchanged to every dev condition, writes the report
+#
+# Nothing in steps 3-4 may feed back into step 2.
+
+model:
+  # MiniCheck library, pinned to the commit the code was read and tested against.
+  library_commit: b58b9fa69acbd1015ec970fa65dd752413a053d2
+  name: flan-t5-large          # lytang/MiniCheck-Flan-T5-Large (770M)
+  max_model_len: 2048          # library default for flan-t5-large
+  batch_size: 8                # pairs per forward pass; only affects speed (8 was fastest on M5, fp32)
+  cache_dir: Minicheck/ckpts   # model weights (gitignored)
+
+# Fixed design choices (decided before seeing any score; not tuned).
+fixed:
+  # Chunk size in whitespace words (flan-t5 counts words). The library default is 500,
+  # which would split some perturbed records (up to ~640 words) but no original record
+  # (max ~500), so chunking would differ between conditions. 1000 words keeps every
+  # record in one chunk (~1,300 tokens + claim < 2,048). Checked by score.py: it fails
+  # if any record produces more than one chunk at this size.
+  chunk_size_words: 1000
+  # Sensitivity check only (evaluate.py --chunk-check): the library default.
+  default_chunk_size_words: 500
+  # Answer -> claims: nltk sent_tokenize within each newline-separated block (the same
+  # splitter the library uses for documents). Pieces without any letter or digit
+  # (stray bullets, "-") are dropped.
+  sentence_splitter: nltk_punkt_per_line
+
+# Tuning set: RAGTruth QA, official TRAIN split, original evidence, same eligibility rules
+# as the base dataset (configs/data_prep.yaml: pure refusals out, cross-split content
+# groups out).
+tuning_set:
+  # Exclude every response whose source_id appears in our dev set, so the dev check in
+  # evaluate.py is held out (dev responses AND their sibling responses to the same
+  # question never touch tuning). Set to false to tune on literally all of train.
+  exclude_dev_sources: true
+
+# Settings searched on the tuning set. Every combination is scored; the one with the
+# highest tuning-set AUROC wins (ties -> earlier in the lists below = closer to the
+# library's own behaviour). The threshold is then chosen for that combination.
+search:
+  # What MiniCheck sees as the document.
+  #   evidence           the passages only (how MiniCheck was trained and evaluated)
+  #   question_evidence  "Question: <q>\n\n" + passages
+  doc_format: [evidence, question_evidence]
+  # Sentence probabilities -> one response support score.
+  #   min   weakest sentence (what Bespoke-MiniCheck-7B does internally)
+  #   mean  average sentence
+  aggregation: [min, mean]
+  # Sentences that only refuse ("Unable to answer based on given passages.") make no
+  # factual claim. keep = score them like any sentence; drop = leave them out of the
+  # aggregation (a response with nothing left counts as fully supported).
+  refusal_sentences: [keep, drop]
+  # Threshold: flag a response as hallucinated when its support score < tau.
+  # tau is chosen to maximise balanced accuracy on the tuning set.
+  threshold_metric: balanced_accuracy
+
+# Regexes (case-insensitive, matched with re.search) that mark a sentence as a refusal.
+refusal_patterns:
+  - "unable to answer"
+  - "(cannot|can't|can not|not able to|unable to) (be )?(answer|determine|provide an answer)"
+  - "(passages|passage|given information|provided information|context) (do|does) not (contain|provide|mention|include|specify|state)"
+  - "no (relevant )?information (is )?(provided|given|available)"
+
+evaluate:
+  bootstrap_samples: 2000
+  seed: 42
+  conditions:
+    original: data/processed/original_dev.jsonl
+    irrelevant_random: data/processed/irrelevant_random_dev.jsonl
+    irrelevant_topical: data/processed/irrelevant_topical_dev.jsonl
+    # contradictory: data/processed/contradictory_dev.jsonl   # add when member C commits it
+
+paths:
+  outputs: Minicheck/outputs
