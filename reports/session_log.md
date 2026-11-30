@@ -374,3 +374,7 @@ topical rule instead of more MS MARCO rounds.
   entries) and inserted. New `round_11_tasks.jsonl`: 4 tasks, all web passages.
 - Test fix: the "no passage at two levels" test now identifies web passages by URL + text,
   since one page (Comma) supplied two different excerpts for the same question.
+
+## Stage 2 handoff page (2026-11-25, member B)
+
+`reports/handoff_irrelevant.html`: one-page summary of the two irrelevant conditions, how passages were sourced and checked (all 11 rounds), the decisions (near-miss dropped, Codex-then-human order, extension and web passages), verification, open items, and a table of what was changed in Pax's stage-1 setup. Same styling as Pax's `handoff_page.html`, which is unchanged by this. All figures were computed from the committed round files and condition files.
