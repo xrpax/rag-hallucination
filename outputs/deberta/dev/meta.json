@@ -1,0 +1,42 @@
+{
+  "detector": "DeBERTa-v3-NLI",
+  "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+  "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7",
+  "device": "mps",
+  "batch_size": 16,
+  "max_length": 512,
+  "label_index": {
+    "entailment": 0,
+    "contradiction": 2
+  },
+  "premise": "evidence chunk",
+  "hypothesis": "answer sentence",
+  "segmentation": "rule-v1",
+  "chunking": "passage-v1",
+  "sentence_risk": "max(1 - max_chunk_entailment, max_chunk_contradiction)",
+  "answer_risk": "max sentence risk",
+  "set": "dev",
+  "conditions": [
+    "original",
+    "irrelevant_random",
+    "contradictory"
+  ],
+  "splits": [
+    "dev"
+  ],
+  "limit": null,
+  "seed": 42,
+  "n_items": 600,
+  "n_pairs": 17358,
+  "truncated_pairs": 0,
+  "seconds": {
+    "load": 3.3,
+    "score": 1132.0
+  },
+  "pairs_per_second": 15.33,
+  "torch": "2.15.0",
+  "transformers": "5.24.1",
+  "python": "3.14.8",
+  "platform": "macOS-15.3.2-arm64-arm-64bit-Mach-O",
+  "code_revision": "24804c3a02ddf851a3319811bf0499d73bf42a82"
+}
