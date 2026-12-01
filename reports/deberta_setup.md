@@ -130,8 +130,18 @@ Measured on 207 real pairs, batch 16:
 |---|---|---|---|---|
 | base (184M) | CPU | 9.2 | 31 min | 142 min |
 | base (184M) | **MPS** | **65.1** | **4.4 min** | **20 min** |
-| large (435M) | CPU | _pending_ | | |
-| large (435M) | MPS | _pending_ | | |
+| large (435M) | CPU | 2.7 | 106 min | 480 min |
+| large (435M) | MPS | 29.4 | 9.8 min | 45 min |
+
+Large is about 2.2× slower than base on both devices. On the GPU even large is cheap
+(~45 min for the full tuning set), so **speed does not force the choice** — the deciding
+argument is which checkpoint the write-up should cite. The submitted proposal's
+bibliography names the large `mnli-fever-anli-ling-wanli` model, so the default should
+probably move to large unless the team prefers otherwise; the config pins both, and
+switching is a one-line change plus a rerun.
+
+On CPU alone the picture is different: large would take 8 hours for the tuning set against
+2.4 hours for base, which is why the device question below matters.
 
 Both checkpoints are pinned by commit in `configs/detectors.yaml`, mirroring how C pinned
 HHEM.
@@ -158,8 +168,10 @@ versus library inference and fp32 versus bf16 for MiniCheck. **That check is not
 
 **Still open:**
 
-1. **base or large.** Pending the large benchmark. Base is cited by an older draft; large
-   is cited by the submitted proposal's bibliography.
+1. **base or large.** Measured: large is 2.2× slower but still ~45 min for tuning on the
+   GPU. The proposal's bibliography cites large; an older draft guide cites base. A's
+   recommendation is **large**, to match what the report will cite, provided the device
+   question resolves to MPS. Config currently defaults to base.
 2. **CPU or MPS**, pending the equivalence check described above.
 3. **Ground truth for evaluation.** `human_label` is still null on all 500 records;
    MiniCheck evaluated against the RAGTruth official labels. This is decision 1 in the
