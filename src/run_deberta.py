@@ -173,6 +173,9 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=None)
     ap.add_argument("--model", default=None, help="override the model id")
     ap.add_argument("--revision", default=None)
+    ap.add_argument("--no-resume", dest="resume", action="store_false",
+                    help="discard any existing pairs.jsonl and score from scratch")
+    ap.set_defaults(resume=True)
     args = ap.parse_args()
 
     cfg = load_config(resolve(args.config))
@@ -212,11 +215,47 @@ def main() -> int:
     print(f"[{args.run}] model loaded in {load_s:.0f}s; "
           f"entailment=idx{e_idx}, contradiction=idx{c_idx}")
 
-    # Longest pairs first so padding stays small and progress estimates are pessimistic.
-    order = sorted(range(len(pairs)), key=lambda i: -len(pairs[i][0]) - len(pairs[i][1]))
+    out_dir = resolve(os.path.join("outputs", "deberta", args.run))
+    os.makedirs(out_dir, exist_ok=True)
+    pairs_path = os.path.join(out_dir, "pairs.jsonl")
+
+    # --- resume -----------------------------------------------------------------------
+    # Scores are appended to pairs.jsonl as they are computed, so an interrupted run (a
+    # closed laptop will do it: the GPU context does not survive sleep) picks up where it
+    # stopped instead of repeating an hour of work. A pair is identified by
+    # (answer_id, condition, sentence_index, chunk_index).
+    key_of = {i: (items[k]["answer_id"], items[k]["condition"], si, ci)
+              for i, (k, si, ci) in enumerate(owners)}
     probs: List[Any] = [None] * len(pairs)
+    done_keys = {}
+    if args.resume and os.path.exists(pairs_path):
+        for line in open(pairs_path, encoding="utf-8"):
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                break          # a truncated final line from a hard kill; ignore the rest
+            done_keys[(r["answer_id"], r["condition"], r["sentence_index"],
+                       r["chunk_index"])] = r
+        for i, k in key_of.items():
+            if k in done_keys:
+                r = done_keys[k]
+                probs[i] = (r["p_entailment"], r["p_contradiction"])
+        print(f"[{args.run}] resuming: {sum(p is not None for p in probs)}/{len(pairs)} "
+              f"pairs already scored")
+    elif os.path.exists(pairs_path):
+        os.remove(pairs_path)
+
+    todo = [i for i in range(len(pairs)) if probs[i] is None]
+    if not todo:
+        print(f"[{args.run}] nothing left to score")
+
+    # Longest pairs first so padding stays small and progress estimates are pessimistic.
+    order = sorted(todo, key=lambda i: -len(pairs[i][0]) - len(pairs[i][1]))
     truncated = 0
     t1 = time.time()
+    sink = open(pairs_path, "a", encoding="utf-8")
     for b in range(0, len(order), batch_size):
         idx = order[b:b + batch_size]
         enc = tok([pairs[i][0] for i in idx], [pairs[i][1] for i in idx],
@@ -230,7 +269,17 @@ def main() -> int:
         enc = {k: v.to(device) for k, v in enc.items()}
         p = torch.softmax(model(**enc).logits, -1).float().cpu().tolist()
         for i, row in zip(idx, p):
-            probs[i] = row
+            probs[i] = (row[e_idx], row[c_idx])
+            aid, cond, si, ci = key_of[i]
+            sink.write(json.dumps({
+                "answer_id": aid, "condition": cond,
+                "split": items[owners[i][0]]["split"],
+                "sentence_index": si, "chunk_index": ci,
+                "p_entailment": round(row[e_idx], 6),
+                "p_contradiction": round(row[c_idx], 6),
+                "p_neutral": round(1.0 - row[e_idx] - row[c_idx], 6),
+            }) + "\n")
+        sink.flush()          # survive a hard kill, not just a clean exit
         done = b + len(idx)
         if done % (batch_size * 100) < batch_size or done == len(order):
             el = time.time() - t1
@@ -243,22 +292,15 @@ def main() -> int:
               f"truncated. The proposal forbids silent truncation — investigate before "
               f"using these scores.")
 
-    out_dir = resolve(os.path.join("outputs", "deberta", args.run))
-    os.makedirs(out_dir, exist_ok=True)
-
-    with open(os.path.join(out_dir, "pairs.jsonl"), "w", encoding="utf-8") as fh:
-        for (k, si, ci), row in zip(owners, probs):
-            it = items[k]
-            fh.write(json.dumps({
-                "answer_id": it["answer_id"], "condition": it["condition"],
-                "split": it["split"], "sentence_index": si, "chunk_index": ci,
-                "p_entailment": round(row[e_idx], 6),
-                "p_contradiction": round(row[c_idx], 6),
-                "p_neutral": round(1.0 - row[e_idx] - row[c_idx], 6),
-            }) + "\n")
+    sink.close()
+    missing = sum(p is None for p in probs)
+    if missing:
+        print(f"ERROR: {missing} pairs were never scored; rerun with --resume")
+        return 1
 
     # Aggregate: per sentence take max entailment and max contradiction over chunks.
-    per: Dict[int, Dict[int, Dict[int, List[float]]]] = {}
+    # probs[i] is (p_entailment, p_contradiction).
+    per: Dict[int, Dict[int, Dict[int, Any]]] = {}
     for (k, si, ci), row in zip(owners, probs):
         per.setdefault(k, {}).setdefault(si, {})[ci] = row
 
@@ -270,12 +312,12 @@ def main() -> int:
                 by_chunk = got.get(s["index"], {})
                 if not by_chunk:
                     continue
-                E = max(v[e_idx] for v in by_chunk.values())
-                C = max(v[c_idx] for v in by_chunk.values())
+                E = max(v[0] for v in by_chunk.values())
+                C = max(v[1] for v in by_chunk.values())
                 sent_e.append(round(E, 6))
                 sent_c.append(round(C, 6))
                 risks.append(round(max(1 - E, C), 6))
-                best.append(max(by_chunk, key=lambda ci: by_chunk[ci][e_idx]))
+                best.append(max(by_chunk, key=lambda ci: by_chunk[ci][0]))
             r = it["record"]
             top = max(range(len(risks)), key=risks.__getitem__) if risks else None
             fh.write(json.dumps({
