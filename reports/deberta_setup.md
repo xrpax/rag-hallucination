@@ -240,13 +240,46 @@ B tuned the threshold on these same splits, so the pipeline is internally consis
 the reported AUROC of 0.82 is respectable — but the proposal's claim that boundaries are
 held fixed across pipelines is currently not true.
 
+### How much does it actually cost the experiment?
+
+Measured, not guessed: MiniCheck's per-claim scores are committed, so its results can be
+recomputed with the contentless claims removed, without re-running the model.
+
+| dev condition | markers | AUROC | BAcc | flagged |
+|---|---|---|---|---|
+| original | kept | 0.842 | 0.775 | 89 |
+| original | dropped | 0.858 | 0.785 | 79 |
+| irrelevant_random | kept | 0.853 | 0.785 | 91 |
+| irrelevant_random | dropped | 0.867 | 0.800 | 82 |
+
+Dropping them is worth about **+0.015 AUROC** and changes about **5% of predictions**
+(10/200 and 9/200). The marker claims are not harmless — their median support is 0.135 and
+21% of them fall below MiniCheck's threshold, so they do sometimes decide an answer by
+themselves through the `min` aggregation.
+
+But the quantity the experiment actually reports barely moves:
+
+| H1 contrast (irrelevant − original) | markers kept | markers dropped |
+|---|---|---|
+| ΔAUROC | +0.0107 | +0.0083 |
+| ΔBAcc | +0.0100 | +0.0150 |
+
+The junk claims are identical in every condition, so their effect largely cancels in the
+condition-to-condition change. **The splitter mismatch does not threaten H1 or H2.** What
+it costs is a little of MiniCheck's absolute accuracy, and the truth of a sentence in the
+proposal.
+
 **Options for the team** (this is not A's call alone):
 
-| | What | Cost |
-|---|---|---|
-| A | All detectors use `detector_inputs.py` | B re-scores and re-tunes MiniCheck (~5 h, resumable) |
-| B | Keep separate splitters, document as a limitation | Free, but contradicts an explicit proposal commitment |
-| C | B adds list-marker handling to her splitter, then re-runs | A few lines plus one re-run; removes the contentless claims |
+| | What | A (Pax) | B (Shiqi) | C (Yiwen) |
+|---|---|---|---|---|
+| **A** | All detectors use `detector_inputs.py` | ~0: DeBERTa already does; update plan wording | swap the splitter (small), re-score + re-tune (~5 h, unattended) | ~0: HHEM already does |
+| **B** | Keep separate splitters, document the limitation | ~1 h of honest methodology writing | 0 | 0 |
+| **C** | B adds list-marker handling to her own splitter | ~0, but still must document that splitters differ | more code than option A, and the same re-run | 0 |
 
-A's suggestion is **C**, or **A** if B would rather not maintain a second splitter. Either
-way B has to re-run, and re-running before the test sweep is far cheaper than after.
+**Revised recommendation: option A** (this supersedes an earlier suggestion of C in an
+draft of this report). Option C costs B the same compute as A, requires *more* code than a
+one-line import swap, and still leaves the splits non-identical — so it buys the quality
+fix without the consistency fix. Option B is defensible now that the cost is quantified at
+~0.015 AUROC with no effect on the hypotheses; it is the right choice only if B's time is
+the binding constraint before the test sweep.
