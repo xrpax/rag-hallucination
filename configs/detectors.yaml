@@ -44,3 +44,41 @@ hhem:
   device: cpu        # MPS crashes on macOS 14.3 with torch 2.15 (MPSNDArray selector missing)
   batch_size: 16
   max_length: null   # HHEM-2.1-Open has no length cap; no truncation is applied
+
+deberta:
+  # DeBERTa-v3 NLI (member A). The proposal's bibliography cites the large
+  # mnli-fever-anli-ling-wanli checkpoint; an earlier draft guide named the base
+  # mnli-fever-anli one. Both are MIT and share the same label order. Default below;
+  # see reports/deberta_setup.md for the measured speed comparison behind the choice.
+  model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  revision: 6f5cf0a2b59cabb106aca4c287eed12e357e90eb
+  alternatives:
+    large:
+      model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+      revision: b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7
+
+  # premise = evidence chunk, hypothesis = answer sentence (NLI is asymmetric; this
+  # matches the direction HHEM uses, so the two detectors see the same pairing).
+  premise: evidence_chunk
+  hypothesis: answer_sentence
+
+  # Label indices are resolved by NAME from config.id2label at run time, never hard-coded.
+  # Verified empirically by scripts/deberta_setup_checks.py (9/9 probes, negation traps
+  # included) rather than trusted from the model card.
+  label_order_verified: true
+
+  # Proposal scoring, and the one place this detector differs from the support-only three:
+  #   E = max over chunks of P(entailment)
+  #   C = max over chunks of P(contradiction)
+  #   sentence risk = max(1 - E, C)
+  # The C term is itself a max over chunks, so adding a contradicting passage CAN raise
+  # risk. That is why DeBERTa is the only detector in the study that can register added
+  # conflict under the shared S1 aggregation.
+  sentence_risk: max(1 - max_chunk_entailment, max_chunk_contradiction)
+  answer_risk: max_sentence_risk          # shared convention, see `aggregation` above
+
+  device: cpu          # match HHEM; MPS is not used for comparability
+  batch_size: 16
+  max_length: 512      # model limit. Measured: 0 of 23,670 dev pairs reach it, so no
+                       # pair is truncated. The runner must fail loudly if one ever does.
+  settings_status: provisional   # thresholds are NOT set here; chosen on dev original later

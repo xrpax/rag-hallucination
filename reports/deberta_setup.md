@@ -1,0 +1,170 @@
+# DeBERTa detector: setup and pre-flight checks
+
+**Member A · 2026-12-01 · no scoring code written yet, by design**
+
+Before writing a line of scoring code, two things had to be proved rather than assumed,
+because both fail *silently* and would invalidate every number the detector later produces.
+This records what was checked, what was measured, and which choices are still open.
+
+Reproduce everything here with:
+
+```bash
+./.venv/bin/python scripts/deberta_setup_checks.py
+```
+
+---
+
+## 1. Why this detector is the one that matters
+
+The other three detectors score **support** only: "how well does the evidence back this
+claim?" Their answer risk is `1 − max support over chunks`. Adding a passage can only keep
+or raise that maximum, so their risk can never rise when a contradicting passage is
+inserted. That is a property of the aggregation, not a bug, and `docs/analysis_plan.md` §1
+frames them accordingly as support-only baselines.
+
+DeBERTa is scored differently, per the proposal:
+
+```
+E = max over chunks of P(entailment)
+C = max over chunks of P(contradiction)
+sentence risk = max(1 − E, C)
+answer risk   = max sentence risk        (shared convention)
+```
+
+The `C` term is itself a max over chunks, so a newly inserted contradicting passage **can**
+raise risk. DeBERTa is therefore the only detector in the study that can register added
+conflict under the shared S1 aggregation, which puts H2 largely on it. C flagged this in
+the repo and asked A to settle chunking and scoring before thresholds are frozen; this
+document is that settlement.
+
+---
+
+## 2. Label order — verified, not trusted
+
+NLI checkpoints disagree about which output index means entailment and which means
+contradiction. Our risk formula reads **both**, so a swap would not crash or look odd; it
+would produce confident, plausible, exactly-inverted scores.
+
+Both candidate checkpoints *claim* `{0: entailment, 1: neutral, 2: contradiction}` in
+`config.json`. That claim is made by the uploader, so it was tested against nine pairs
+whose answer is not debatable, including two negation traps where the wording barely
+changes and only the meaning flips:
+
+| expected | premise | hypothesis | result |
+|---|---|---|---|
+| entailment | "The capital of Zorlon is Vex and its currency is the Kral." | "Zorlon's capital is Vex." | 0.998 ✓ |
+| contradiction | "The capital of Zorlon is Vex." | "The capital of Zorlon is Quell." | 0.998 ✓ |
+| contradiction | "The museum is open on Mondays." | "The museum is closed on Mondays." | 0.999 ✓ |
+| neutral | "The capital of Zorlon is Vex." | "Zorlon has a population of nine million." | 0.998 ✓ |
+| entailment | "The treaty was **not** ratified by the senate." | "The senate did **not** ratify the treaty." | 0.999 ✓ |
+| contradiction | "The treaty was **not** ratified by the senate." | "The senate **ratified** the treaty." | 0.999 ✓ |
+
+**9 of 9 agree with the claimed order**, negation traps included. The model is not fooled
+by surface word overlap, which is exactly the capability the contradictory condition
+depends on.
+
+Two consequences for the runner:
+
+- Indices are resolved **by name** from `config.id2label` at run time, never hard-coded.
+- This probe set lives in `scripts/deberta_setup_checks.py` and runs as a gate, so a model
+  or revision swap cannot quietly change the label order underneath us.
+
+---
+
+## 3. Token limits — measured, and they settle the chunking question
+
+DeBERTa-v3 caps a pair at 512 tokens, and the proposal forbids silent truncation. Measured
+with the real tokenizer over **every** dev pair (premise = one evidence passage, hypothesis
+= one answer sentence):
+
+| condition | pairs | median | p99 | max | over 512 |
+|---|---|---|---|---|---|
+| original | 4,734 | 124 | 228 | 281 | **0** |
+| irrelevant_random | 6,312 | 121 | 221 | 281 | **0** |
+| irrelevant_topical | 6,312 | 123 | 223 | 339 | **0** |
+| contradictory | 6,312 | 118 | 221 | 281 | **0** |
+| **total** | **23,670** | | | | **0 (0.00%)** |
+
+Nothing is truncated, with large headroom — the longest pair uses two thirds of the budget.
+
+### Why not put the whole evidence in one premise
+
+Premise = the whole evidence string, hypothesis = one answer sentence:
+
+| condition | median | max | over 512 |
+|---|---|---|---|
+| original | 350 | 624 | 38 / 1,578 (**2%**) |
+| irrelevant_random | 453 | 772 | 515 / 1,578 (**33%**) |
+| irrelevant_topical | 457 | 795 | 521 / 1,578 (**33%**) |
+| contradictory | 448 | 779 | 419 / 1,578 (**27%**) |
+
+(whole answer × whole evidence, `original`: 76 / 200 = 38%)
+
+The decisive number is not how much would be truncated but how **unevenly**: 2% in
+`original` against 27–33% in every perturbed condition — a 31-point spread. Inserted
+passages are appended last, so a whole-evidence premise would cut away precisely the
+material the experiment is about, and would do so roughly fifteen times more often in the
+perturbed conditions than in the control. Any measured difference between conditions would
+then be partly an artefact of which condition got truncated.
+
+Per-passage chunking avoids this entirely, and it is what every other detector already uses
+via `src/detector_inputs.py`.
+
+This also confirms, with numbers, the analysis plan's decision to exclude DeBERTa from the
+S2 "joint evidence" setting.
+
+(An earlier character-based estimate in `reports/data_prep_report.md` §7 put whole-answer ×
+whole-evidence at ~48% over the limit; the real tokenizer says 38%. The conclusion it
+supported is unchanged.)
+
+---
+
+## 4. Model choice
+
+The proposal's bibliography cites the **large** checkpoint; an earlier draft build guide
+named the **base** one. Both are MIT-licensed and share the verified label order.
+
+Measured on 207 real pairs, batch 16:
+
+| checkpoint | device | pairs/s | dev, 3 conditions (~17.4k) | tuning set (~79k) |
+|---|---|---|---|---|
+| base (184M) | CPU | 9.2 | 31 min | 142 min |
+| base (184M) | **MPS** | **65.1** | **4.4 min** | **20 min** |
+| large (435M) | CPU | _pending_ | | |
+| large (435M) | MPS | _pending_ | | |
+
+Both checkpoints are pinned by commit in `configs/detectors.yaml`, mirroring how C pinned
+HHEM.
+
+**Apple-silicon GPU (MPS) works for DeBERTa**, giving roughly a 7× speed-up. Note C set
+`device: cpu` for HHEM because MPS crashed there — that was specific to HHEM's custom model
+code, and does not apply here. Before MPS is used for a real run, CPU and MPS scores must be
+compared on a sample and shown to agree with no label flips, the same way B verified batched
+versus library inference and fp32 versus bf16 for MiniCheck. **That check is not done yet.**
+
+---
+
+## 5. Settled, and still open
+
+**Settled by measurement:**
+
+| Question | Answer |
+|---|---|
+| Label order | entailment 0, neutral 1, contradiction 2 — verified, resolved by name at run time |
+| Chunking | one official passage per premise (shared `passage-v1`) |
+| Truncation | none; 0 of 23,670 dev pairs reach the limit |
+| Premise / hypothesis direction | premise = evidence chunk, hypothesis = answer sentence, matching HHEM |
+| Scoring | `max(1 − E, C)` per sentence, `max` over sentences, per the proposal |
+
+**Still open:**
+
+1. **base or large.** Pending the large benchmark. Base is cited by an older draft; large
+   is cited by the submitted proposal's bibliography.
+2. **CPU or MPS**, pending the equivalence check described above.
+3. **Ground truth for evaluation.** `human_label` is still null on all 500 records;
+   MiniCheck evaluated against the RAGTruth official labels. This is decision 1 in the
+   analysis plan and is not A's to make alone.
+4. **Threshold criterion** — F1 (proposal) or balanced accuracy (data report §8.4a, since
+   prevalence is an artificial 50%). MiniCheck used balanced accuracy.
+
+Nothing here touches the test split, and no threshold has been set.
