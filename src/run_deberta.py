@@ -119,6 +119,12 @@ def build_items(cfg: Dict[str, Any], which: str, splits: List[str],
         recs, info = tuning_records(cfg)
         print(f"[tune] {json.dumps(info)}")
         print(f"[tune] cross-check: {verify_tuning_set(recs)}")
+        if answer_ids is not None:
+            # rehearsal mode: a seeded, class-balanced slice of the tuning set, so the
+            # whole pipeline can be exercised in minutes before committing hours to it
+            recs = [r for r in recs if r["answer_id"] in answer_ids]
+            print(f"[tune] LIMITED to {len(recs)} records — rehearsal only, "
+                  f"not a valid threshold")
         sources = [("original", "tune", recs)]
     else:
         sources = [(cond, split, load_records(cfg, cond, split))
@@ -190,6 +196,14 @@ def main() -> int:
     answer_ids = None
     if args.limit and args.which == "dev":
         answer_ids = smoke_ids(cfg, args.splits[0], args.limit, args.seed)
+    elif args.limit and args.which == "tune":
+        recs, _ = tuning_records(cfg)
+        rng = random.Random(f"{args.seed}:deberta-tune-slice")
+        clean = [r["answer_id"] for r in recs if not r["official_has_hallucination"]]
+        hall = [r["answer_id"] for r in recs if r["official_has_hallucination"]]
+        n = args.limit
+        answer_ids = set(rng.sample(clean, min(n - n // 2, len(clean))) +
+                         rng.sample(hall, min(n // 2, len(hall))))
 
     items = build_items(cfg, args.which, args.splits, conditions, answer_ids)
     if not items:

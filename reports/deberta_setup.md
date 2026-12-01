@@ -180,3 +180,73 @@ versus library inference and fp32 versus bf16 for MiniCheck. **That check is not
    prevalence is an artificial 50%). MiniCheck used balanced accuracy.
 
 Nothing here touches the test split, and no threshold has been set.
+
+---
+
+## 6. Batch size: smaller is faster here
+
+Measured on 960 representative tuning pairs, MPS, large checkpoint:
+
+| batch | pairs/s | full tuning set (85,368 pairs) |
+|---|---|---|
+| **16** | **14.1** | **101 min** |
+| 32 | 10.1 | 141 min |
+| 64 | 7.3 | 195 min |
+| 128 | 5.9 | 241 min |
+
+Throughput falls monotonically as the batch grows, which is the opposite of the usual
+expectation. The cause is padding: pairs are batched together and padded to the longest
+member, so a bigger batch wastes more compute on padding than it gains in parallelism.
+`batch_size: 16` stays as configured — it was already the right choice.
+
+A note on an earlier wrong number in this session: a measurement of 4.89 pairs/s came from
+the *head* of the queue. Pairs are scored longest-first, so the opening few percent are the
+slowest in the whole set and projected a misleading 4.7 hours. On a representative sample
+the rate is ~14 pairs/s, giving ~1.7 hours — comparable to MiniCheck's documented ~5 hours
+for its own scoring.
+
+---
+
+## 7. The two detectors do not split sentences the same way
+
+Found while checking whether the shared-input requirement actually holds. It does not.
+
+| | sentence splitter |
+|---|---|
+| DeBERTa (A), HHEM (C) | `src/detector_inputs.py` — rule-based, `rule-v1` |
+| MiniCheck (B) | `Minicheck/mc_common.py` — `nltk.sent_tokenize` per newline block |
+
+Same cause as the outputs inconsistency: C added the shared module on 28 Nov, B's branch
+was cut before it existed.
+
+Measured on the 200 dev answers (`scripts/compare_sentence_splitters.py`):
+
+| | shared module | MiniCheck / nltk |
+|---|---|---|
+| answers split identically | — | **48% differ** |
+| total sentences | 1,578 | 2,067 (**+31%**) |
+| "sentences" that are only a list marker (`"3."`) | 0 | **477 (23% of its total)** |
+| fragments under 10 characters | 15 | 495 |
+
+The difference is numbered lists: nltk cuts `"3. The Clove hitch is a simple knot…"` into
+`"3."` plus the remainder, while the shared splitter keeps list items whole.
+
+**Why it is more than cosmetic.** MiniCheck scores a response by the *minimum* support over
+its claims. A claim that is literally `"3."` has no content, so whatever score it receives
+is noise — and because the aggregate is a minimum, one such fragment can determine the
+score for the entire answer. Close to a quarter of MiniCheck's claims are fragments of this
+kind. This likely inflates MiniCheck's risk on list-formatted answers. It is not fatal —
+B tuned the threshold on these same splits, so the pipeline is internally consistent, and
+the reported AUROC of 0.82 is respectable — but the proposal's claim that boundaries are
+held fixed across pipelines is currently not true.
+
+**Options for the team** (this is not A's call alone):
+
+| | What | Cost |
+|---|---|---|
+| A | All detectors use `detector_inputs.py` | B re-scores and re-tunes MiniCheck (~5 h, resumable) |
+| B | Keep separate splitters, document as a limitation | Free, but contradicts an explicit proposal commitment |
+| C | B adds list-marker handling to her splitter, then re-runs | A few lines plus one re-run; removes the contentless claims |
+
+A's suggestion is **C**, or **A** if B would rather not maintain a second splitter. Either
+way B has to re-run, and re-running before the test sweep is far cheaper than after.

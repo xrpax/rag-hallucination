@@ -76,10 +76,12 @@ def main() -> int:
     ap.add_argument("--run", default="dev")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--frozen", default="outputs/deberta/frozen.json")
+    ap.add_argument("--out-prefix", default="outputs/deberta/dev")
     args = ap.parse_args()
 
     cfg = load_config(resolve(args.config))
-    frozen_path = resolve("outputs/deberta/frozen.json")
+    frozen_path = resolve(args.frozen)
     if not os.path.exists(frozen_path):
         print("ERROR: outputs/deberta/frozen.json not found. Run src/tune_deberta.py first.")
         return 1
@@ -225,12 +227,12 @@ def main() -> int:
         f"{sat}/{len(ids)} ({100*sat/len(ids):.0f}%)")
 
     # ---------------- write ------------------------------------------------------------
-    out_json = resolve("outputs/deberta/dev_results.json")
+    out_json = resolve(args.out_prefix + "_results.json")
     results["code_revision"] = git_revision()
     with open(out_json, "w") as fh:
         json.dump(results, fh, indent=2)
 
-    out_csv = resolve("outputs/deberta/dev_scores.csv")
+    out_csv = resolve(args.out_prefix + "_scores.csv")
     with open(out_csv, "w", newline="", encoding="utf-8") as fh:
         cols = ["answer_id", "source_id", "official_has_hallucination"] + \
                [f"{c}_{k}" for c in conditions

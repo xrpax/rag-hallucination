@@ -150,6 +150,9 @@ def main() -> int:
                     help="override configs deberta.threshold_criterion")
     ap.add_argument("--bootstrap", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--out", default="outputs/deberta/frozen.json",
+                    help="where to write the frozen settings (rehearsals should not "
+                         "overwrite the real one)")
     args = ap.parse_args()
 
     cfg = load_config(resolve(args.config))
@@ -224,7 +227,7 @@ def main() -> int:
         "bootstrap_samples": args.bootstrap, "seed": args.seed,
         "code_revision": git_revision(),
     }
-    out = resolve(os.path.join("outputs", "deberta", "frozen.json"))
+    out = resolve(args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as fh:
         json.dump(frozen, fh, indent=2)
