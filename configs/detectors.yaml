@@ -85,7 +85,16 @@ deberta:
   sentence_risk: max(1 - max_chunk_entailment, max_chunk_contradiction)
   answer_risk: max_sentence_risk          # shared convention, see `aggregation` above
 
-  device: cpu          # match HHEM; MPS is not used for comparability
+  # Device decided 2026-12-01: MPS (Apple GPU) for EVERY DeBERTa run - tuning, dev and
+  # test - so all DeBERTa numbers come from one device and comparisons between conditions
+  # are exact. Never mix devices within this detector.
+  # Cross-detector device matching is neither possible nor needed: B ran MiniCheck on MPS,
+  # C ran HHEM on CPU (MPS crashes on HHEM's custom model code), and no analysis compares
+  # raw scores between detectors - each has its own threshold and scale.
+  # Measured MPS vs CPU on 539 real pairs: max probability difference 0.0068, max answer
+  # risk difference 0.0020, 0 of 539 predicted labels changed. A CPU verification sample is
+  # reported alongside the results.
+  device: mps
   batch_size: 16
   max_length: 512      # model limit. Measured: 0 of 23,670 dev pairs reach it, so no
                        # pair is truncated. The runner must fail loudly if one ever does.
