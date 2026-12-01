@@ -277,9 +277,43 @@ proposal.
 | **B** | Keep separate splitters, document the limitation | ~1 h of honest methodology writing | 0 | 0 |
 | **C** | B adds list-marker handling to her own splitter | ~0, but still must document that splitters differ | more code than option A, and the same re-run | 0 |
 
-**Revised recommendation: option A** (this supersedes an earlier suggestion of C in an
-draft of this report). Option C costs B the same compute as A, requires *more* code than a
-one-line import swap, and still leaves the splits non-identical — so it buys the quality
-fix without the consistency fix. Option B is defensible now that the cost is quantified at
-~0.015 AUROC with no effect on the hypotheses; it is the right choice only if B's time is
-the binding constraint before the test sweep.
+### Auditing the shared splitter itself
+
+The table above quietly assumed `rule-v1` is the correct standard. That assumption was
+checked rather than left implicit. Comparing it to nltk **after** removing nltk's
+contentless markers:
+
+| | sentences on dev |
+|---|---|
+| shared module (`rule-v1`) | 1,578 |
+| nltk, markers removed | 1,590 (**+0.8%**) |
+
+Two independent splitters agreeing to within 0.8% is real corroboration. The residual
+disagreements are not boundary disagreements at all: they are whether the list number
+stays attached (`"1. Freedom of speech…"` versus `"Freedom of speech…"`). Same cut points,
+different surface text. **`rule-v1` is sound**, and the whole problem reduces to nltk
+emitting bare markers as separate claims.
+
+### Which flips the cost table
+
+MiniCheck stores a probability **per claim** (36,666 claims in the tuning file, 8,114 of
+them bare markers). Dropping marker-only claims is therefore a filter applied at
+*aggregation* time — the surviving claims' probabilities are unchanged, so **no re-scoring
+is required**. Switching to the shared splitter, by contrast, changes the claim text and
+so does require a full re-score.
+
+| | What | A (Pax) | B (Shiqi) | C (Yiwen) |
+|---|---|---|---|---|
+| **A** | All detectors use `detector_inputs.py` | ~0 | **re-score ~5 h** + re-tune | ~0 |
+| **B** | Keep separate splitters, document it | ~1 h writing | 0 | 0 |
+| **C** | B drops marker-only claims at aggregation | ~0 | **minutes, no GPU** — a filter plus rerunning tune/evaluate | ~0 |
+
+**Recommendation: option C.** It removes the actual defect, costs no GPU time, and brings
+the two splitters to within 0.8% on sentence counts. Option A buys the last 0.8% — pure
+surface-text difference — for five hours of B's compute, which is not a good trade.
+
+*Why C is unaffected under every option:* Yiwen wrote `detector_inputs.py` and HHEM imports
+it, so the shared module is already their own code. That is an artifact of who wrote what
+when, not a choice made in anyone's favour — and it would stop being true the moment the
+team decided to change the shared splitter, which is why it was audited above rather than
+assumed.
