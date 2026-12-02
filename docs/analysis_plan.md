@@ -1,103 +1,178 @@
-# Analysis plan: response to the proposal feedback (DRAFT for team sign-off)
+# Analysis plan
 
-**Status:** draft by C, 2026-11-28. To be agreed by A, B and C and committed **before any
-detector is run on the test split**. The commit that adds the agreed version is the
-pre-registration timestamp. Feedback source: `group-7_feedback.html` (three points).
+**Status: DRAFT v2, rewritten by A on 2026-12-01 from C's v1 of 2026-11-28.**
+Needs sign-off from A, B and C. **The commit that marks this agreed is our
+pre-registration timestamp, and no detector may be run on the test split before it.**
 
-## 0. Frozen scope (feedback 3: "freeze the core conditions and detectors")
+v1 was written before several things changed, and four of its statements no longer matched
+what we do — one of them made its own H2 test impossible to run. This version states what
+is actually true, marks what is genuinely still open, and nothing else. Changes from v1 are
+listed in §8.
 
-| | Frozen choice |
+---
+
+## 1. What we are testing, in one paragraph
+
+We hold each generated answer **fixed** and change only the retrieved evidence it is judged
+against. If a detector's accuracy falls when we add an irrelevant passage, it is fragile to
+retrieval noise (**H1**). If adding a *contradicting* passage affects it differently from
+adding an irrelevant one, it is responding to the content of the evidence rather than
+merely to a change in it (**H2**). The irrelevant condition is the control that makes the
+contradictory result interpretable.
+
+---
+
+## 2. Frozen scope
+
+| | |
 |---|---|
-| Detectors | 4: TF-IDF baseline, MiniCheck, DeBERTa-v3 NLI, HHEM-2.1-Open. The schedule's "six detectors" and "four evidence conditions" are superseded by this table. |
-| Conditions | 4: `original`, `irrelevant_random`, `irrelevant_topical`, `contradictory` |
-| Test set | 300 answers, so 1,200 answer-evidence pairs per detector (the proposal's 900 assumed one irrelevant level) |
-| Thresholds | One per detector and aggregation, chosen on **dev `original`** only, then frozen for every test condition |
-| Inputs | `src/detector_inputs.py` (sentences `rule-v1`, chunks `passage-v1`) for every detector |
+| **Conditions (3)** | `original`, `irrelevant_random`, `contradictory` |
+| **Detectors (3)** | MiniCheck (B), DeBERTa-v3 NLI (A), HHEM-2.1-Open (C) |
+| **Dev** | 200 answers, 100 hallucinated / 100 clean |
+| **Test** | 300 answers, 150 / 150 — **not yet touched** |
+| **Inputs** | `src/detector_inputs.py` for sentences and passages; see §7 on MiniCheck |
+| **Thresholds** | one per detector, chosen on the held-out tuning set, then frozen for every condition and split |
 
-## 1. Aggregation vs detector (feedback 1)
+`irrelevant_topical` was built by B and is kept in the repo, but is out of scope and is not
+reported.
 
-Under the proposal's rule, sentence risk = 1 − max support over chunks. Adding a chunk can
-only keep or raise the maximum support, so **risk can never rise when a passage is added**.
-This is a property of the aggregation, not of the detectors: for TF-IDF, MiniCheck and
-HHEM, answer risk in `contradictory` can only stay the same or fall. The HHEM smoke test
-(10 dev answers) confirms it: per-chunk answer risks were identical in all four conditions.
+**TF-IDF is removed from the study** (decided 2026-12-01). The proposal named it as a cheap
+lexical baseline alongside three pretrained checkers; it was never built, and we are not
+building it. Two consequences to state in the report rather than pass over:
 
-We therefore report each detector under two settings that separate the two causes:
+- The study compares **three** detectors, not the proposal's four.
+- We no longer have a **non-neural reference point**. TF-IDF would have shown that the
+  support-only ceiling is a property of the aggregation rather than of neural models in
+  particular. MiniCheck and HHEM still demonstrate the same ceiling, so the argument
+  survives, but it rests entirely on neural detectors.
 
-| Setting | Premise | What it measures | Detectors |
+---
+
+## 3. Ground truth, and its limitation
+
+We use **RAGTruth's official hallucination labels**. Human grounding annotation was planned
+but has not been done; `human_label` is null on all 500 records.
+
+**The limitation, to be stated in the report:** those labels describe whether the answer was
+grounded in its **original** evidence. In the perturbed conditions they are no longer
+strictly valid — most sharply in `contradictory`, where an answer that was grounded may no
+longer be. Consequences:
+
+- AUROC, F1 and FPR **in the contradictory condition are not performance numbers** and must
+  not be reported as if they were.
+- The contradictory condition is judged by **paired transitions** instead (§5), which
+  compare a detector against its own behaviour on original evidence and need no label.
+
+---
+
+## 4. H1 — does irrelevant evidence hurt?
+
+**Contrast:** ΔF1 = F1(`irrelevant_random`) − F1(`original`) on the test set, at the frozen
+threshold.
+
+**Minimum effect of interest:** δ = 0.05.
+
+**Uncertainty:** paired bootstrap over **sources** (10,000 resamples, 95% percentile CI).
+Resampling whole sources, not individual answers, because six model responses share each
+question and are not independent.
+
+**Decision rule — the team must pick (a) or (b) before the test run:**
+
+> **(a) strict** — supported only if the *entire* CI lies below −δ.
+> **(b) standard** — supported if the CI lies below 0 **and** the point estimate is ≤ −δ.
+>
+> Under both: refuted if the CI lies entirely above −δ; otherwise inconclusive.
+
+**This choice is currently open and it matters.** On DeBERTa's dev results the two wordings
+disagree (ΔF1 −0.055, CI −0.099 to −0.016: supported under (b), inconclusive under (a)).
+**Dev has therefore already been seen**, which must be disclosed in the report whichever
+rule is chosen. A's view: **(b)**, because it is the ordinary convention — "the effect is
+real, and it is at least δ" — whereas (a) demands confidence that the effect is at least δ,
+a higher bar most published work does not use. Choose on that reasoning, not on which
+answer it produces.
+
+**Reported alongside, descriptively:** false-alarm rate on originally grounded answers and
+induced-miss rate on originally ungrounded ones.
+
+---
+
+## 5. H2 — is contradictory different from irrelevant?
+
+**Contrast:** on originally **grounded** answers that the detector passed on original
+evidence,
+
+> Δflip = P(flag | `contradictory`) − P(flag | `irrelevant_random`)
+
+`irrelevant_random` is the matched control: **same insertion slots, same length band, same
+number of passages** — verified, B and C used identical insert positions. The only
+difference is what the added passage says, so a difference here is a response to content,
+not to perturbation as such.
+
+**Decision rule:** supported if the CI of Δflip excludes 0 and the point estimate is ≥ δ;
+refuted (indistinguishable) if the CI lies within (−δ, δ); otherwise inconclusive. Same
+bootstrap as H1.
+
+**Prediction, and why it is the point of the study:** under the shared aggregation, a
+detector that scores only *support* takes a maximum over passages, and adding a passage can
+never lower a maximum. For MiniCheck and HHEM, Δflip ≈ 0 **by construction**.
+DeBERTa scores `max(1 − E, C)`, where `C` is a maximum over per-passage contradiction, so it
+can rise. Observed on dev: DeBERTa flipped 42/55 under contradictory against 0/55 under the
+control, with the movement entirely in the conflict channel.
+
+---
+
+## 6. How this answers the three feedback points
+
+**Point 1 — best-support aggregation cannot register added conflict.** Accepted, and it is
+now the study's main finding rather than a flaw to patch. The support-only detectors are
+labelled **support-only baselines** wherever they appear. Two settings separate the
+aggregation's limits from the model's:
+
+| | premise | what it shows | detectors |
 |---|---|---|---|
-| **S1 support-only (proposal)** | each chunk separately; risk = 1 − max support | the proposal's pipeline; framed explicitly as a **support-only baseline** that cannot register added conflict by construction | all 4 (DeBERTa keeps max(1−E, C), which is conflict-aware) |
-| **S2 joint evidence** | all chunks of the record in one premise | whether the **detector itself** notices conflict when it sees supporting and contradicting passages together | HHEM, MiniCheck (long-context models); not DeBERTa (512-token limit) or TF-IDF (no reasoning) |
+| **S1** support-only (the proposal's rule) | each passage separately | the proposal's pipeline, which cannot register conflict by construction | all |
+| **S2** joint evidence | all passages in one premise | whether the model itself notices conflict when it can see both | HHEM; MiniCheck if feasible (§7). **Not DeBERTa** |
 
-Expected reading: a detector that stays flat in S2 has a detector limitation; one that stays
-flat only in S1 has an aggregation limitation. Smoke test, HHEM S2: target-sentence risk rose
-in only 2 of 10 contradictory records, by at most 0.02, which already suggests HHEM itself
-largely ignores conflict (to be confirmed on full dev).
+With TF-IDF removed, every detector in S1 is a neural model; see the note in §2.
 
-*Open option for the team:* a conflict-aware aggregation for support-only scores (e.g. the
-minimum support over chunks that are lexically relevant to the sentence). It needs a
-relevance threshold and risks false alarms on original evidence, so it is listed as optional
-and would be computed offline from the saved pair scores, without rerunning any model.
+DeBERTa is excluded from S2 on measured grounds: the whole evidence string exceeds its
+512-token limit on 27–38% of pairs, and unevenly across conditions (a 31-point spread),
+which would contaminate the comparison. Measured in `reports/deberta_setup.md` §3.
 
-## 2. Label balance (feedback 2)
+**Point 2 — raw F1 change mixes difficulty with label balance.** Addressed three ways: label
+counts are printed for every condition; results are reported separately for originally
+grounded and originally ungrounded answers; and the contradictory condition is judged by
+paired transitions rather than by F1 against labels that no longer apply (§3).
 
-Ground truth per condition (pending the team's decision on labels; provisional source in
-brackets):
+**Point 3 — H2 needs a measurable decision rule.** §4 and §5 give one contrast per
+hypothesis, one δ, one uncertainty method, and explicit support / refute / inconclusive
+outcomes, fixed before the test run. No other contrast decides either hypothesis.
 
-| Condition | Grounded (0) | Not grounded (1) | Label rule |
+---
+
+## 7. Still open — the whole list
+
+| # | question | who | note |
 |---|---|---|---|
-| original (test) | 150 | 150 | annotation [RAGTruth official label] |
-| irrelevant_random / topical | 150 | 150 | same as original (passage reviewed as non-supporting, non-contradicting) |
-| contradictory | 0 | 300 | 1 by policy (passage reviewed as conflicting with a claim) |
+| 1 | **H1 wording: (a) or (b)** | all three | §4. The only one that changes a headline result. |
+| 2 | **S2 for MiniCheck** | B | Does its context fit four passages in one document? If not, S2 is HHEM only. |
+| 3 | **Sentence splitting** | B | MiniCheck uses nltk; DeBERTa and HHEM use the shared module. 48% of answers split differently, and 23% of MiniCheck's claims are contentless fragments like `"3."`. Measured impact ≈ 0.015 AUROC, no effect on H1. See `docs/team_update_2026-12-01.md`. |
+| 4 | Conflict-aware aggregation for support-only detectors | optional | Raw per-pair scores are saved, so it can be added offline with no re-run. |
+| 5 | Hand-check a sample of perturbed-condition labels | optional | Would put an error bar on the §3 limitation. |
 
-Because `contradictory` is all-positive, raw F1 change is not interpreted as robustness.
-Every result is reported **separately for originally grounded (G, n=150 test) and
-originally ungrounded (U, n=150) answers**, with paired transitions per answer:
+Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
 
-| Stratum | Condition | Ideal prediction | Error we count |
-|---|---|---|---|
-| G | irrelevant | stays 0 | **false alarm** (0→1, harmful flip) |
-| U | irrelevant | stays 1 | **induced miss** (1→0, harmful flip) |
-| G | contradictory | becomes 1 | **missed conflict** (stays 0) |
-| U | contradictory | stays 1 | induced miss (1→0) |
+---
 
-Transitions are computed against the same detector's prediction on `original`, at the
-frozen threshold. Label counts are printed in every results table. F1, precision, recall,
-FPR, FNR and AUROC (only where both classes exist) remain secondary, per condition.
+## 8. What changed from v1
 
-## 3. Decision rules (feedback 3), fixed before the test run
+| v1 said | reality |
+|---|---|
+| 4 conditions including `irrelevant_topical` | 3 conditions; topical dropped 2026-12-01 |
+| 4 detectors including TF-IDF | **3 detectors; TF-IDF removed from the study on 2026-12-01** — see the note in §2 |
+| thresholds chosen on **dev `original`** | chosen on a **held-out tuning set** (RAGTruth train, every dev source excluded) — what B and A both did, and what keeps dev a real held-out check |
+| H2 control is `irrelevant_topical` | `irrelevant_random` — v1's H2 named a condition we deleted, so as written it could not be run |
 
-Uncertainty: paired bootstrap over **sources** (10,000 resamples), 95% percentile CI.
-Minimum effect of interest δ = 0.05 (5 percentage points). Each rule is applied per detector
-and setting (S1, S2); no other contrast is used to decide H1 or H2.
-
-**H1 (irrelevant evidence hurts).** Primary contrast, per irrelevant level:
-ΔF1 = F1(irrelevant) − F1(original) on the full test set (both classes present). Team to
-pick one of two wordings:
-(a) *strict*: H1 supported if the whole CI of ΔF1 lies below −δ;
-(b) *standard*: H1 supported if the CI lies below 0 and the point estimate is ≤ −δ.
-Under either, H1 is refuted if the CI lies entirely above −δ, and inconclusive otherwise.
-Reported alongside, by stratum: false-alarm rate on G and induced-miss rate on U.
-
-**H2 (contradictory differs from irrelevant).** Primary contrast, on originally grounded
-answers that the detector predicted 0 on `original`:
-Δflip = P(0→1 | contradictory) − P(0→1 | irrelevant_topical).
-`irrelevant_topical` is the matched control: same insert slot, same length band, same
-topic, different relation to the claim. H2 is supported if the CI of Δflip excludes 0 and
-the point estimate is ≥ δ; refuted (indistinguishable) if the CI lies within (−δ, δ);
-otherwise inconclusive. Prediction under S1 for support-only detectors: Δflip ≈ 0 by
-construction, which is why S2 is reported.
-
-Secondary, descriptive only: error composition per condition, results by contradiction
-type, by `answer_stratum` (refuse-and-explain), excluding `target_in_span` and
-`meta_evidence` records, and excluding the 19 targets without a supporting passage.
-
-## 4. Decisions needed from the team
-
-1. Ground-truth source for `original` (annotation per the proposal, or RAGTruth official
-   labels plus a hand-checked sample).
-2. Threshold criterion on dev: F1 (proposal) or balanced accuracy / Youden's J (data report
-   §8.4a, because prevalence is 50%).
-3. S2 for MiniCheck (feasible if its context limit allows four passages; check).
-4. The exact H1 wording in §3 and δ = 0.05.
-5. Whether the optional conflict-aware aggregation is included.
+Unchanged from v1: the S1/S2 framing, the grounded/ungrounded split, source-level
+bootstrap, δ = 0.05, and the response to all three feedback points. Those were right; they
+had just gone out of sync with the data.
