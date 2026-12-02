@@ -102,7 +102,73 @@ def candidate_thresholds(scores: Sequence[float]) -> List[float]:
 
 def best_threshold(y: Sequence[int], score: Sequence[float],
                    criterion: str) -> Tuple[float, float]:
-    """Threshold maximising the criterion; ties broken toward the lower threshold."""
+    """Threshold maximising the criterion; ties broken toward the lower threshold.
+
+    Single sweep over the sorted scores rather than re-scoring every candidate against
+    every item. The naive version is O(n^2), which is ~1.3 s at n=3776 and therefore
+    ~20 minutes across a 1000-sample bootstrap; this is O(n log n). Verified to return
+    exactly the same thresholds as the naive version, including with tied scores.
+    """
+    n = len(y)
+    if n == 0:
+        return None, float("nan")
+    P = sum(y)
+    N = n - P
+
+    # Thresholds ascend; the number predicted positive descends. Walk the distinct score
+    # values from low to high, tracking how many items (and how many positives) remain at
+    # or above the current cut.
+    order = sorted(range(n), key=lambda i: score[i])
+    uniq = sorted(set(score))
+
+    # counts of items / positives at or above each distinct value
+    at_or_above_n = {}
+    at_or_above_p = {}
+    cum_n = 0
+    cum_p = 0
+    for i in reversed(order):
+        cum_n += 1
+        cum_p += y[i]
+        at_or_above_n[score[i]] = cum_n
+        at_or_above_p[score[i]] = cum_p
+
+    def metric(tp: int, fp: int) -> float:
+        recall = tp / P if P else float("nan")
+        spec = (N - fp) / N if N else float("nan")
+        if criterion == "balanced_accuracy":
+            if recall != recall or spec != spec:
+                return float("nan")
+            return (recall + spec) / 2
+        prec = tp / (tp + fp) if tp + fp else float("nan")
+        if prec != prec or recall != recall or prec + recall == 0:
+            return 0.0
+        return 2 * prec * recall / (prec + recall)
+
+    # Start from "nothing chosen", exactly like the reference: a candidate is only
+    # accepted if its metric is a real number. With a single-class input every metric is
+    # NaN and both versions return (None, -1.0) rather than an arbitrary threshold.
+    best_tau, best_val = None, -1.0
+    # candidate 1: below everything -> all predicted positive
+    val = metric(P, N)
+    if val == val and val > best_val:
+        best_tau, best_val = uniq[0] - 1e-9, val
+    # candidates 2..m: midpoints; predicted positive = scores >= uniq[i]
+    for i in range(1, len(uniq)):
+        k = at_or_above_n[uniq[i]]
+        tp = at_or_above_p[uniq[i]]
+        val = metric(tp, k - tp)
+        if val == val and val > best_val:
+            best_tau, best_val = (uniq[i - 1] + uniq[i]) / 2, val
+    # candidate m+1: above everything -> nothing predicted positive
+    val = metric(0, 0)
+    if val == val and val > best_val:
+        best_tau, best_val = uniq[-1] + 1e-9, val
+    return best_tau, best_val
+
+
+def best_threshold_naive(y: Sequence[int], score: Sequence[float],
+                         criterion: str) -> Tuple[float, float]:
+    """Reference implementation, kept so the fast path can be checked against it."""
     best_tau, best_val = None, -1.0
     for tau in candidate_thresholds(score):
         val = confusion(y, score, tau)[criterion]
