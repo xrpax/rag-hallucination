@@ -30,13 +30,13 @@
   "n_pairs": 17358,
   "truncated_pairs": 0,
   "seconds": {
-    "load": 3.3,
-    "score": 1132.0
+    "load": 3.5,
+    "score": 0.0
   },
-  "pairs_per_second": 15.33,
+  "pairs_per_second": 141094435.72,
   "torch": "2.15.0",
   "transformers": "5.24.1",
   "python": "3.14.8",
   "platform": "macOS-15.3.2-arm64-arm-64bit-Mach-O",
-  "code_revision": "24804c3a02ddf851a3319811bf0499d73bf42a82"
+  "code_revision": "6e3381430da7b678f6ad4deafb07df755717c805"
 }
