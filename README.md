@@ -6,8 +6,8 @@ The generated answer is held fixed and only the retrieved evidence is changed. W
 how much each hallucination detector's accuracy degrades when evidence is perturbed.
 
 **Current stage: detectors on dev.** The shared base dataset is complete and validated.
-MiniCheck (B) and DeBERTa (A) have dev results; HHEM (C) has been run but its outputs are
-not yet in the repo; TF-IDF is not built. The test split has not been touched and should
+MiniCheck (B) and DeBERTa (A) have dev results; HHEM (C) has dev scores in
+`outputs/hhem/` (threshold not yet tuned); TF-IDF is not built. The test split has not been touched and should
 not be until `docs/analysis_plan.md` is finalised and committed — that commit is the
 pre-registration timestamp.
 
@@ -16,7 +16,7 @@ pre-registration timestamp.
 | TF-IDF | unassigned | **not built** |
 | MiniCheck | B | [Minicheck/report.md](Minicheck/report.md) — missing the contradictory condition |
 | DeBERTa-v3 NLI | A | [reports/deberta_dev.md](reports/deberta_dev.md) |
-| HHEM-2.1 | C | run, outputs not committed |
+| HHEM-2.1 | C | [docs/hhem.md](docs/hhem.md); scores in `outputs/hhem/dev_s1` (S1) and `dev_s2` (S2); threshold not yet tuned |
 
 Four items need a team decision: [docs/team_update_2026-12-01.md](docs/team_update_2026-12-01.md).
 
