@@ -74,7 +74,15 @@ evaluate:
     original: data/processed/original_dev.jsonl
     irrelevant_random: data/processed/irrelevant_random_dev.jsonl
     irrelevant_topical: data/processed/irrelevant_topical_dev.jsonl
-    # contradictory: data/processed/contradictory_dev.jsonl   # add when member C commits it
+    contradictory: data/processed/contradictory_dev.jsonl
+  # Conditions whose ground truth is 1 for every record by team policy
+  # (docs/contradictory.md: a reviewed conflicting passage makes the record "not fully
+  # grounded"). The official RAGTruth label describes the answer, not this evidence, so these
+  # conditions are left out of the official-label tables and analysed on their own:
+  # flag rate, paired flips on originally passed clean answers vs irrelevant_topical (the
+  # matched control), and the support change of the contradicted (target) sentence.
+  policy_all_positive: [contradictory]
+  matched_control: irrelevant_topical
 
 paths:
   outputs: Minicheck/outputs

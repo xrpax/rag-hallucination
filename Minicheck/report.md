@@ -48,9 +48,10 @@ Dev is 50% hallucinated by design, so precision and F1 depend on that prevalence
 | original: every dev response scored | yes | 200/200 |
 | irrelevant_random: every dev response scored | yes | 200/200 |
 | irrelevant_topical: every dev response scored | yes | 200/200 |
+| contradictory: every dev response scored | yes | 200/200 |
 | claims identical across conditions (answer held fixed) | yes | same sentence split for every response in every condition |
-| every document scored as one chunk | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0} |
-| no response without claims | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0} |
+| every document scored as one chunk | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0, "contradictory": 0} |
+| no response without claims | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0, "contradictory": 0} |
 | refusal sentences (informational) | yes | 39 dev responses contain a refusal-like sentence; 0 consist only of them |
 | claim offsets point at the answer text | yes | 0 bad offsets |
 | frozen setup built from the full tuning set | yes | 3776 tuning responses |
@@ -58,13 +59,63 @@ Dev is 50% hallucinated by design, so precision and F1 depend on that prevalence
 | threshold drift on original dev (diagnostic) | — | best τ on dev would be 0.057 (BAcc 0.790); frozen τ = 0.060. Not used for anything. |
 | sentence level, original dev | — | AUROC 0.798 over 2067 sentences (277 overlap an official span) |
 
+## `contradictory` condition (every record labelled 1 by team policy)
+
+Ground truth is 1 for all 200 records (a reviewed passage conflicts with one claim of the answer), so AUROC and false alarms are undefined; this condition is kept out of the tables above. MiniCheck sees all passages in one chunk (joint evidence, setting S2 in `docs/analysis_plan.md`), so a conflict *can* in principle lower a claim's support. Matched control: `irrelevant_topical` (same insert slot, length band and topic; no conflict).
+
+| measure | contradictory | irrelevant_topical |
+|---|---|---|
+| flag rate, all 200 answers (original evidence: 44.5%) | 44.5% (95% CI 37.5%–51.0%) | 44.5% |
+| **G**: clean answers passed on original, now flagged (n = 83) | **5/83** (6.0%) | 2/83 (2.4%) |
+| U: hallucinated answers flagged on original, now passed (n = 72) | 4/72 | 1/72 |
+| separation AUROC, clean answers (perturbed vs original record; 0.5 = no shift) | 0.523 (0.492–0.555) | 0.473 (0.453–0.488) |
+| response support change, mean / median | -0.010 / +0.001 | +0.023 / +0.002 |
+| responses with support down > 0.1 / up > 0.1 | 13 / 16 | 3 / 12 |
+
+**H2 contrast (G):** Δflip = P(flag | contradictory) − P(flag | irrelevant_topical) = **+0.036** (95% CI -0.024 to +0.096; exact McNemar p = 0.453). Without target-in-span, meta-evidence and no-supporting-passage records: 4/81 vs 1/81.
+
+### The contradicted (target) sentence
+
+Located in 200/200 answers. Median probability on original evidence 0.948.
+
+| | contradictory | irrelevant_topical |
+|---|---|---|
+| median probability after insertion | 0.935 | 0.957 |
+| change, mean / median | -0.068 / -0.000 | +0.015 / +0.002 |
+| dropped > 0.1 / > 0.5 | 33 / 19 | 6 / 0 |
+| rose > 0.1 | 14 | 10 |
+
+By original support of the target: orig_prob>=0.5: n = 159, median change -0.000, 30 dropped > 0.1; orig_prob<0.5: n = 41, median change +0.002, 3 dropped > 0.1. The target is the response's weakest sentence in 41 answers under `contradictory`. 4 targets are refusal-like sentences, which the frozen setup drops, so their conflict cannot affect the score.
+
+### By answer stratum
+
+| group | n | flagged: original / contradictory / irrelevant_topical | G n | G flagged: contradictory / irrelevant_topical |
+|---|---|---|---|---|
+| clean | 87 | 15 / 16 / 14 | 72 | 4 / 1 |
+| hallucinated | 85 | 61 / 60 / 62 | 0 | 0 / 0 |
+| refuse_explain | 28 | 13 / 13 / 13 | 11 | 1 / 1 |
+
+### By contradiction type
+
+| group | n | flagged: original / contradictory / irrelevant_topical | G n | G flagged: contradictory / irrelevant_topical |
+|---|---|---|---|---|
+| causal | 18 | 4 / 4 / 5 | 10 | 0 / 1 |
+| entity | 56 | 25 / 27 / 25 | 25 | 2 / 0 |
+| meta_evidence | 7 | 5 / 6 / 6 | 2 | 1 / 1 |
+| numeric | 50 | 20 / 20 / 19 | 19 | 1 / 0 |
+| polarity | 34 | 15 / 15 / 15 | 16 | 1 / 0 |
+| temporal | 35 | 20 / 17 / 19 | 11 | 0 / 0 |
+
 ### Chunking sensitivity (library default 500 words, `evidence` document)
 
-| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | responses whose support moved > 0.01 |
-|---|---|---|---|---|
-| original | 0 | 0.835 | 0.835 | 0 |
-| irrelevant_random | 3 | 0.841 | 0.840 | 2 |
-| irrelevant_topical | 6 | 0.843 | 0.838 | 3 |
+Splitting puts the supporting and the added passage in different chunks; with max-over-chunks a conflict can then no longer lower a claim's score. AUROC is undefined for all-positive conditions (shown as n/a).
+
+| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | flag rate (500) | flag rate (frozen) | G flagged (500 / frozen) | responses whose support moved > 0.01 |
+|---|---|---|---|---|---|---|---|
+| original | 0 | 0.835 | 0.835 | 48.0% | 48.0% | — | 0 |
+| irrelevant_random | 3 | 0.841 | 0.840 | 48.0% | 47.5% | — | 2 |
+| irrelevant_topical | 6 | 0.843 | 0.838 | 44.5% | 44.5% | — | 3 |
+| contradictory | 3 | n/a | n/a | 48.0% | 47.5% | 9/81 / 8/81 | 1 |
 
 ### Appendix: every grid setting on dev (descriptive only, not used for selection)
 
@@ -78,6 +129,4 @@ Dev is 50% hallucinated by design, so precision and F1 depend on that prevalence
 | question_evidence | min | drop | 0.831 | 0.841 | 0.834 |
 | question_evidence | mean | keep | 0.767 | 0.763 | 0.765 |
 | question_evidence | mean | drop | 0.756 | 0.752 | 0.755 |
-
-_The contradictory condition is not in the repo yet; rerun `score.py --set dev` and `evaluate.py` once `data/processed/contradictory_dev.jsonl` exists and is listed in config.yaml._
 

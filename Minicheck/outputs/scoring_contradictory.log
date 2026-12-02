@@ -1,0 +1,33 @@
+W1129 19:25:00.428000 44881 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__question_evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_random__question_evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_topical__question_evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_contradictory__question_evidence__c1000.jsonl: 0 done, 200 to go
+  100/200 responses, 1051 pairs, 731s (1.4 pairs/s, eta 12.2 min)
+  200/200 responses, 2067 pairs, 1089s (1.9 pairs/s, eta 0.0 min)
+FROZEN FORMAT DONE
+W1129 19:43:18.409000 45324 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_topical__evidence__c1000.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c1000.jsonl: 0 done, 200 to go
+  100/200 responses, 1051 pairs, 428s (2.5 pairs/s, eta 7.1 min)
+  200/200 responses, 2067 pairs, 853s (2.4 pairs/s, eta 0.0 min)
+EVIDENCE c1000 DONE
+W1129 19:57:39.747000 46277 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c500.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c500.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_topical__evidence__c500.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c500.jsonl: 0 done, 200 to go
+  100/200 responses, 1085 pairs, 494s (2.2 pairs/s, eta 8.2 min)
+  200/200 responses, 2109 pairs, 1039s (2.0 pairs/s, eta 0.0 min)
+ALL CONTRADICTORY SCORING DONE
