@@ -27,7 +27,7 @@ contradictory result interpretable.
 | | |
 |---|---|
 | **Conditions (3)** | `original`, `irrelevant_random`, `contradictory` |
-| **Detectors** | MiniCheck (B), DeBERTa-v3 NLI (A), HHEM-2.1-Open (C) — **plus TF-IDF if built; see §7** |
+| **Detectors (3)** | MiniCheck (B), DeBERTa-v3 NLI (A), HHEM-2.1-Open (C) |
 | **Dev** | 200 answers, 100 hallucinated / 100 clean |
 | **Test** | 300 answers, 150 / 150 — **not yet touched** |
 | **Inputs** | `src/detector_inputs.py` for sentences and passages; see §7 on MiniCheck |
@@ -35,6 +35,16 @@ contradictory result interpretable.
 
 `irrelevant_topical` was built by B and is kept in the repo, but is out of scope and is not
 reported.
+
+**TF-IDF is removed from the study** (decided 2026-12-01). The proposal named it as a cheap
+lexical baseline alongside three pretrained checkers; it was never built, and we are not
+building it. Two consequences to state in the report rather than pass over:
+
+- The study compares **three** detectors, not the proposal's four.
+- We no longer have a **non-neural reference point**. TF-IDF would have shown that the
+  support-only ceiling is a property of the aggregation rather than of neural models in
+  particular. MiniCheck and HHEM still demonstrate the same ceiling, so the argument
+  survives, but it rests entirely on neural detectors.
 
 ---
 
@@ -104,7 +114,7 @@ bootstrap as H1.
 
 **Prediction, and why it is the point of the study:** under the shared aggregation, a
 detector that scores only *support* takes a maximum over passages, and adding a passage can
-never lower a maximum. For TF-IDF, MiniCheck and HHEM, Δflip ≈ 0 **by construction**.
+never lower a maximum. For MiniCheck and HHEM, Δflip ≈ 0 **by construction**.
 DeBERTa scores `max(1 − E, C)`, where `C` is a maximum over per-passage contradiction, so it
 can rise. Observed on dev: DeBERTa flipped 42/55 under contradictory against 0/55 under the
 control, with the movement entirely in the conflict channel.
@@ -122,6 +132,8 @@ aggregation's limits from the model's:
 |---|---|---|---|
 | **S1** support-only (the proposal's rule) | each passage separately | the proposal's pipeline, which cannot register conflict by construction | all |
 | **S2** joint evidence | all passages in one premise | whether the model itself notices conflict when it can see both | HHEM; MiniCheck if feasible (§7). **Not DeBERTa** |
+
+With TF-IDF removed, every detector in S1 is a neural model; see the note in §2.
 
 DeBERTa is excluded from S2 on measured grounds: the whole evidence string exceeds its
 512-token limit on 27–38% of pairs, and unevenly across conditions (a 31-point spread),
@@ -143,13 +155,12 @@ outcomes, fixed before the test run. No other contrast decides either hypothesis
 | # | question | who | note |
 |---|---|---|---|
 | 1 | **H1 wording: (a) or (b)** | all three | §4. The only one that changes a headline result. |
-| 2 | **TF-IDF: build it or drop it** | unassigned | Not built. It is the cheapest detector (scikit-learn, no GPU, minutes) and it is the clearest demonstration of the support-only limit. If nobody builds it, delete it from §2 — we cannot claim four detectors and show three. |
-| 3 | **S2 for MiniCheck** | B | Does its context fit four passages in one document? If not, S2 is HHEM only. |
-| 4 | **Sentence splitting** | B | MiniCheck uses nltk; DeBERTa and HHEM use the shared module. 48% of answers split differently, and 23% of MiniCheck's claims are contentless fragments like `"3."`. Measured impact ≈ 0.015 AUROC, no effect on H1. See `docs/team_update_2026-12-01.md`. |
-| 5 | Conflict-aware aggregation for support-only detectors | optional | Raw per-pair scores are saved, so it can be added offline with no re-run. |
-| 6 | Hand-check a sample of perturbed-condition labels | optional | Would put an error bar on the §3 limitation. |
+| 2 | **S2 for MiniCheck** | B | Does its context fit four passages in one document? If not, S2 is HHEM only. |
+| 3 | **Sentence splitting** | B | MiniCheck uses nltk; DeBERTa and HHEM use the shared module. 48% of answers split differently, and 23% of MiniCheck's claims are contentless fragments like `"3."`. Measured impact ≈ 0.015 AUROC, no effect on H1. See `docs/team_update_2026-12-01.md`. |
+| 4 | Conflict-aware aggregation for support-only detectors | optional | Raw per-pair scores are saved, so it can be added offline with no re-run. |
+| 5 | Hand-check a sample of perturbed-condition labels | optional | Would put an error bar on the §3 limitation. |
 
-Items 1–3 must be settled before the test run. Items 4–6 can follow.
+Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
 
 ---
 
@@ -158,7 +169,7 @@ Items 1–3 must be settled before the test run. Items 4–6 can follow.
 | v1 said | reality |
 |---|---|
 | 4 conditions including `irrelevant_topical` | 3 conditions; topical dropped 2026-12-01 |
-| 4 detectors including TF-IDF | TF-IDF does not exist — now an explicit open item |
+| 4 detectors including TF-IDF | **3 detectors; TF-IDF removed from the study on 2026-12-01** — see the note in §2 |
 | thresholds chosen on **dev `original`** | chosen on a **held-out tuning set** (RAGTruth train, every dev source excluded) — what B and A both did, and what keeps dev a real held-out check |
 | H2 control is `irrelevant_topical` | `irrelevant_random` — v1's H2 named a condition we deleted, so as written it could not be run |
 
