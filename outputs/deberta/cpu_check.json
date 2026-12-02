@@ -1,0 +1,10 @@
+{
+  "pairs": 1760,
+  "max_diff_entailment": 0.008545000000000025,
+  "max_diff_contradiction": 0.008788999999999991,
+  "label_flips": 0,
+  "max_diff_answer_risk": 0.0014650000000000496,
+  "predictions_changed": 0,
+  "answers": 60,
+  "tau": 0.9761735
+}

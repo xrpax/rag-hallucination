@@ -180,3 +180,140 @@ versus library inference and fp32 versus bf16 for MiniCheck. **That check is not
    prevalence is an artificial 50%). MiniCheck used balanced accuracy.
 
 Nothing here touches the test split, and no threshold has been set.
+
+---
+
+## 6. Batch size: smaller is faster here
+
+Measured on 960 representative tuning pairs, MPS, large checkpoint:
+
+| batch | pairs/s | full tuning set (85,368 pairs) |
+|---|---|---|
+| **16** | **14.1** | **101 min** |
+| 32 | 10.1 | 141 min |
+| 64 | 7.3 | 195 min |
+| 128 | 5.9 | 241 min |
+
+Throughput falls monotonically as the batch grows, which is the opposite of the usual
+expectation. The cause is padding: pairs are batched together and padded to the longest
+member, so a bigger batch wastes more compute on padding than it gains in parallelism.
+`batch_size: 16` stays as configured — it was already the right choice.
+
+A note on an earlier wrong number in this session: a measurement of 4.89 pairs/s came from
+the *head* of the queue. Pairs are scored longest-first, so the opening few percent are the
+slowest in the whole set and projected a misleading 4.7 hours. On a representative sample
+the rate is ~14 pairs/s, giving ~1.7 hours — comparable to MiniCheck's documented ~5 hours
+for its own scoring.
+
+---
+
+## 7. The two detectors do not split sentences the same way
+
+Found while checking whether the shared-input requirement actually holds. It does not.
+
+| | sentence splitter |
+|---|---|
+| DeBERTa (A), HHEM (C) | `src/detector_inputs.py` — rule-based, `rule-v1` |
+| MiniCheck (B) | `Minicheck/mc_common.py` — `nltk.sent_tokenize` per newline block |
+
+Same cause as the outputs inconsistency: C added the shared module on 28 Nov, B's branch
+was cut before it existed.
+
+Measured on the 200 dev answers (`scripts/compare_sentence_splitters.py`):
+
+| | shared module | MiniCheck / nltk |
+|---|---|---|
+| answers split identically | — | **48% differ** |
+| total sentences | 1,578 | 2,067 (**+31%**) |
+| "sentences" that are only a list marker (`"3."`) | 0 | **477 (23% of its total)** |
+| fragments under 10 characters | 15 | 495 |
+
+The difference is numbered lists: nltk cuts `"3. The Clove hitch is a simple knot…"` into
+`"3."` plus the remainder, while the shared splitter keeps list items whole.
+
+**Why it is more than cosmetic.** MiniCheck scores a response by the *minimum* support over
+its claims. A claim that is literally `"3."` has no content, so whatever score it receives
+is noise — and because the aggregate is a minimum, one such fragment can determine the
+score for the entire answer. Close to a quarter of MiniCheck's claims are fragments of this
+kind. This likely inflates MiniCheck's risk on list-formatted answers. It is not fatal —
+B tuned the threshold on these same splits, so the pipeline is internally consistent, and
+the reported AUROC of 0.82 is respectable — but the proposal's claim that boundaries are
+held fixed across pipelines is currently not true.
+
+### How much does it actually cost the experiment?
+
+Measured, not guessed: MiniCheck's per-claim scores are committed, so its results can be
+recomputed with the contentless claims removed, without re-running the model.
+
+| dev condition | markers | AUROC | BAcc | flagged |
+|---|---|---|---|---|
+| original | kept | 0.842 | 0.775 | 89 |
+| original | dropped | 0.858 | 0.785 | 79 |
+| irrelevant_random | kept | 0.853 | 0.785 | 91 |
+| irrelevant_random | dropped | 0.867 | 0.800 | 82 |
+
+Dropping them is worth about **+0.015 AUROC** and changes about **5% of predictions**
+(10/200 and 9/200). The marker claims are not harmless — their median support is 0.135 and
+21% of them fall below MiniCheck's threshold, so they do sometimes decide an answer by
+themselves through the `min` aggregation.
+
+But the quantity the experiment actually reports barely moves:
+
+| H1 contrast (irrelevant − original) | markers kept | markers dropped |
+|---|---|---|
+| ΔAUROC | +0.0107 | +0.0083 |
+| ΔBAcc | +0.0100 | +0.0150 |
+
+The junk claims are identical in every condition, so their effect largely cancels in the
+condition-to-condition change. **The splitter mismatch does not threaten H1 or H2.** What
+it costs is a little of MiniCheck's absolute accuracy, and the truth of a sentence in the
+proposal.
+
+**Options for the team** (this is not A's call alone):
+
+| | What | A (Pax) | B (Shiqi) | C (Yiwen) |
+|---|---|---|---|---|
+| **A** | All detectors use `detector_inputs.py` | ~0: DeBERTa already does; update plan wording | swap the splitter (small), re-score + re-tune (~5 h, unattended) | ~0: HHEM already does |
+| **B** | Keep separate splitters, document the limitation | ~1 h of honest methodology writing | 0 | 0 |
+| **C** | B adds list-marker handling to her own splitter | ~0, but still must document that splitters differ | more code than option A, and the same re-run | 0 |
+
+### Auditing the shared splitter itself
+
+The table above quietly assumed `rule-v1` is the correct standard. That assumption was
+checked rather than left implicit. Comparing it to nltk **after** removing nltk's
+contentless markers:
+
+| | sentences on dev |
+|---|---|
+| shared module (`rule-v1`) | 1,578 |
+| nltk, markers removed | 1,590 (**+0.8%**) |
+
+Two independent splitters agreeing to within 0.8% is real corroboration. The residual
+disagreements are not boundary disagreements at all: they are whether the list number
+stays attached (`"1. Freedom of speech…"` versus `"Freedom of speech…"`). Same cut points,
+different surface text. **`rule-v1` is sound**, and the whole problem reduces to nltk
+emitting bare markers as separate claims.
+
+### Which flips the cost table
+
+MiniCheck stores a probability **per claim** (36,666 claims in the tuning file, 8,114 of
+them bare markers). Dropping marker-only claims is therefore a filter applied at
+*aggregation* time — the surviving claims' probabilities are unchanged, so **no re-scoring
+is required**. Switching to the shared splitter, by contrast, changes the claim text and
+so does require a full re-score.
+
+| | What | A (Pax) | B (Shiqi) | C (Yiwen) |
+|---|---|---|---|---|
+| **A** | All detectors use `detector_inputs.py` | ~0 | **re-score ~5 h** + re-tune | ~0 |
+| **B** | Keep separate splitters, document it | ~1 h writing | 0 | 0 |
+| **C** | B drops marker-only claims at aggregation | ~0 | **minutes, no GPU** — a filter plus rerunning tune/evaluate | ~0 |
+
+**Recommendation: option C.** It removes the actual defect, costs no GPU time, and brings
+the two splitters to within 0.8% on sentence counts. Option A buys the last 0.8% — pure
+surface-text difference — for five hours of B's compute, which is not a good trade.
+
+*Why C is unaffected under every option:* Yiwen wrote `detector_inputs.py` and HHEM imports
+it, so the shared module is already their own code. That is an artifact of who wrote what
+when, not a choice made in anyone's favour — and it would stop being true the moment the
+team decided to change the shared splitter, which is why it was audited above rather than
+assumed.

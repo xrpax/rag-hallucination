@@ -9,7 +9,12 @@
 # STATUS: the chunking and segmentation below are PROVISIONAL defaults chosen by C for the
 # HHEM smoke test (2026-11-28), pending a team decision.
 
-conditions: [original, irrelevant_random, irrelevant_topical, contradictory]
+# Team decision 2026-12-01 (Pax): the study runs THREE conditions, matching the submitted
+# proposal. `irrelevant_topical` is dropped from the frozen scope; B's topical files stay in
+# data/processed/ and the build is documented, but no detector reports on them. B's
+# Minicheck/config.yaml still lists it under `evaluate.conditions` and needs the same edit.
+conditions: [original, irrelevant_random, contradictory]
+conditions_dropped: [irrelevant_topical]
 processed_dir: data/processed
 file_pattern: "{condition}_{split}.jsonl"
 
@@ -50,12 +55,15 @@ deberta:
   # mnli-fever-anli-ling-wanli checkpoint; an earlier draft guide named the base
   # mnli-fever-anli one. Both are MIT and share the same label order. Default below;
   # see reports/deberta_setup.md for the measured speed comparison behind the choice.
-  model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
-  revision: 6f5cf0a2b59cabb106aca4c287eed12e357e90eb
+  # Chosen 2026-12-01: the LARGE checkpoint, because the submitted proposal's bibliography
+  # cites it, so the write-up and the code agree. Measured 2.2x slower than base but still
+  # ~45 min for the full tuning run on MPS. See reports/deberta_setup.md section 4.
+  model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+  revision: b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7
   alternatives:
-    large:
-      model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
-      revision: b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7
+    base:
+      model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+      revision: 6f5cf0a2b59cabb106aca4c287eed12e357e90eb
 
   # premise = evidence chunk, hypothesis = answer sentence (NLI is asymmetric; this
   # matches the direction HHEM uses, so the two detectors see the same pairing).
@@ -77,8 +85,34 @@ deberta:
   sentence_risk: max(1 - max_chunk_entailment, max_chunk_contradiction)
   answer_risk: max_sentence_risk          # shared convention, see `aggregation` above
 
-  device: cpu          # match HHEM; MPS is not used for comparability
+  # Device decided 2026-12-01: MPS (Apple GPU) for EVERY DeBERTa run - tuning, dev and
+  # test - so all DeBERTa numbers come from one device and comparisons between conditions
+  # are exact. Never mix devices within this detector.
+  # Cross-detector device matching is neither possible nor needed: B ran MiniCheck on MPS,
+  # C ran HHEM on CPU (MPS crashes on HHEM's custom model code), and no analysis compares
+  # raw scores between detectors - each has its own threshold and scale.
+  # Measured MPS vs CPU on 539 real pairs: max probability difference 0.0068, max answer
+  # risk difference 0.0020, 0 of 539 predicted labels changed. A CPU verification sample is
+  # reported alongside the results.
+  device: mps
   batch_size: 16
   max_length: 512      # model limit. Measured: 0 of 23,670 dev pairs reach it, so no
                        # pair is truncated. The runner must fail loudly if one ever does.
-  settings_status: provisional   # thresholds are NOT set here; chosen on dev original later
+  # Threshold source, decided 2026-12-01: match what B did for MiniCheck rather than the
+  # analysis plan's current wording. Tune on RAGTruth QA official train with original
+  # evidence, excluding every source that appears in our dev set, so dev stays a genuine
+  # held-out check and the two detectors are directly comparable. docs/analysis_plan.md
+  # line 14 still says "chosen on dev original" and needs updating to match.
+  tuning_set:
+    source: ragtruth_official_train
+    evidence: original
+    exclude_dev_sources: true
+    must_match_minicheck: true   # verified against Minicheck/outputs/scores/tune__*.jsonl
+
+  # Ground truth for evaluation, decided 2026-12-01: RAGTruth official labels, as MiniCheck
+  # used, so every detector is judged the same way. Limitation to state in the report: the
+  # official labels describe the ORIGINAL evidence, so they are strictly valid only for the
+  # original condition.
+  ground_truth: official_has_hallucination
+
+  settings_status: provisional   # no threshold value is set here; it is chosen by tuning

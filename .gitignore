@@ -37,5 +37,11 @@ data/contradictory/work/
 data/contradictory/draft/
 
 # ---- Detector outputs ----
-# Raw scores and predictions; whether to commit final runs is a team decision.
-outputs/
+# Team decision 2026-12-01 (Pax): detector results ARE committed, so every number in the
+# report can be checked without re-running a model. B's Minicheck/outputs/ was already
+# tracked; outputs/deberta/ now matches. C: please commit outputs/hhem/ the same way so all
+# three detectors are stored alike.
+# Smoke and scratch runs stay out.
+outputs/*
+!outputs/deberta/
+outputs/deberta/smoke_*/

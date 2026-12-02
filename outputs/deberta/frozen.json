@@ -1,0 +1,77 @@
+{
+  "detector": "DeBERTa-v3-NLI",
+  "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+  "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7",
+  "device": "mps",
+  "tuning_run": "tune",
+  "tuning_responses": 3776,
+  "tuning_hallucinated": 1206,
+  "tuning_prevalence": 0.3194,
+  "tuning_sources": 659,
+  "criterion": "balanced_accuracy",
+  "threshold": 0.9761735,
+  "threshold_bootstrap_5_95": [
+    0.957428,
+    0.993139
+  ],
+  "tuning_auroc": 0.698428415639055,
+  "tuning_metrics_at_threshold": {
+    "tp": 991,
+    "fp": 1385,
+    "tn": 1185,
+    "fn": 215,
+    "precision": 0.41708754208754206,
+    "recall": 0.8217247097844113,
+    "specificity": 0.46108949416342415,
+    "fpr": 0.5389105058365758,
+    "fnr": 0.17827529021558874,
+    "f1": 0.553322166387493,
+    "balanced_accuracy": 0.6414071019739177,
+    "accuracy": 0.576271186440678
+  },
+  "both_criteria": {
+    "balanced_accuracy": {
+      "tau": 0.9761735,
+      "value": 0.6414071019739177,
+      "confusion": {
+        "tp": 991,
+        "fp": 1385,
+        "tn": 1185,
+        "fn": 215,
+        "precision": 0.41708754208754206,
+        "recall": 0.8217247097844113,
+        "specificity": 0.46108949416342415,
+        "fpr": 0.5389105058365758,
+        "fnr": 0.17827529021558874,
+        "f1": 0.553322166387493,
+        "balanced_accuracy": 0.6414071019739177,
+        "accuracy": 0.576271186440678
+      }
+    },
+    "f1": {
+      "tau": 0.957397,
+      "value": 0.5556436690457309,
+      "confusion": {
+        "tp": 1051,
+        "fp": 1526,
+        "tn": 1044,
+        "fn": 155,
+        "precision": 0.4078385719829259,
+        "recall": 0.8714759535655058,
+        "specificity": 0.40622568093385214,
+        "fpr": 0.5937743190661479,
+        "fnr": 0.12852404643449422,
+        "f1": 0.5556436690457309,
+        "balanced_accuracy": 0.638850817249679,
+        "accuracy": 0.5548199152542372
+      }
+    }
+  },
+  "sentence_risk": "max(1 - max_chunk_entailment, max_chunk_contradiction)",
+  "answer_risk": "max_sentence_risk",
+  "decision_rule": "flag as hallucinated when answer_risk >= threshold",
+  "saturated_above_0_99": 1959,
+  "bootstrap_samples": 1000,
+  "seed": 42,
+  "code_revision": "6e3381430da7b678f6ad4deafb07df755717c805"
+}

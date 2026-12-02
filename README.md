@@ -5,7 +5,20 @@ CMSC 35200 team project — Pax Pan (coordinator), Shiqi Hu, Yiwen Chen.
 The generated answer is held fixed and only the retrieved evidence is changed. We measure
 how much each hallucination detector's accuracy degrades when evidence is perturbed.
 
-**Current stage: 1 — shared base dataset. Complete and validated.**
+**Current stage: detectors on dev.** The shared base dataset is complete and validated.
+MiniCheck (B) and DeBERTa (A) have dev results; HHEM (C) has been run but its outputs are
+not yet in the repo; TF-IDF is not built. The test split has not been touched and should
+not be until `docs/analysis_plan.md` is finalised and committed — that commit is the
+pre-registration timestamp.
+
+| detector | owner | dev results |
+|---|---|---|
+| TF-IDF | unassigned | **not built** |
+| MiniCheck | B | [Minicheck/report.md](Minicheck/report.md) — missing the contradictory condition |
+| DeBERTa-v3 NLI | A | [reports/deberta_dev.md](reports/deberta_dev.md) |
+| HHEM-2.1 | C | run, outputs not committed |
+
+Four items need a team decision: [docs/team_update_2026-12-01.md](docs/team_update_2026-12-01.md).
 
 > **Revision proposed 2026-11-21 (branch `b/irrelevant-condition`, member B):** the base
 > dataset is now **balanced on the official hallucination label** (dev 100/100, test
