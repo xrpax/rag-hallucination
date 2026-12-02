@@ -45,3 +45,5 @@ data/contradictory/draft/
 outputs/*
 !outputs/deberta/
 outputs/deberta/smoke_*/
+!outputs/hhem/
+outputs/hhem/smoke_*/
