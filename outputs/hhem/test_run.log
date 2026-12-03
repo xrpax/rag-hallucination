@@ -1,0 +1,177 @@
+=== scoring test s1 (premise=chunk) ===
+1200 answer-condition records, 33000 sentence x chunk pairs, conditions=['original', 'irrelevant_random', 'irrelevant_topical', 'contradictory'], splits=['test']
+[transformers] You are using a model of type `HHEMv2Config` to instantiate a model of type `HHEMv2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1203 01:25:35.023000 72626 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/113 [00:00<?, ?it/s]Loading weights: 100%|██████████| 113/113 [00:00<00:00, 6165.77it/s]
+  800/33000 pairs, 59s, 13.6 pairs/s
+  1600/33000 pairs, 109s, 14.6 pairs/s
+  2400/33000 pairs, 155s, 15.5 pairs/s
+  3200/33000 pairs, 199s, 16.1 pairs/s
+  4000/33000 pairs, 243s, 16.4 pairs/s
+  4800/33000 pairs, 286s, 16.8 pairs/s
+  5600/33000 pairs, 327s, 17.1 pairs/s
+  6400/33000 pairs, 367s, 17.5 pairs/s
+  7200/33000 pairs, 406s, 17.7 pairs/s
+  8000/33000 pairs, 445s, 18.0 pairs/s
+  8800/33000 pairs, 483s, 18.2 pairs/s
+  9600/33000 pairs, 519s, 18.5 pairs/s
+  10400/33000 pairs, 557s, 18.7 pairs/s
+  11200/33000 pairs, 595s, 18.8 pairs/s
+  12000/33000 pairs, 631s, 19.0 pairs/s
+  12800/33000 pairs, 665s, 19.3 pairs/s
+  13600/33000 pairs, 699s, 19.5 pairs/s
+  14400/33000 pairs, 733s, 19.6 pairs/s
+  15200/33000 pairs, 768s, 19.8 pairs/s
+  16000/33000 pairs, 800s, 20.0 pairs/s
+  16800/33000 pairs, 832s, 20.2 pairs/s
+  17600/33000 pairs, 863s, 20.4 pairs/s
+  18400/33000 pairs, 894s, 20.6 pairs/s
+  19200/33000 pairs, 925s, 20.8 pairs/s
+  20000/33000 pairs, 954s, 21.0 pairs/s
+  20800/33000 pairs, 983s, 21.2 pairs/s
+  21600/33000 pairs, 1011s, 21.4 pairs/s
+  22400/33000 pairs, 1039s, 21.6 pairs/s
+  23200/33000 pairs, 1068s, 21.7 pairs/s
+  24000/33000 pairs, 1094s, 21.9 pairs/s
+  24800/33000 pairs, 1122s, 22.1 pairs/s
+  25600/33000 pairs, 1147s, 22.3 pairs/s
+  26400/33000 pairs, 1173s, 22.5 pairs/s
+  27200/33000 pairs, 1198s, 22.7 pairs/s
+  28000/33000 pairs, 1224s, 22.9 pairs/s
+  28800/33000 pairs, 1248s, 23.1 pairs/s
+  29600/33000 pairs, 1273s, 23.3 pairs/s
+  30400/33000 pairs, 1298s, 23.4 pairs/s
+  31200/33000 pairs, 1321s, 23.6 pairs/s
+  32000/33000 pairs, 1341s, 23.9 pairs/s
+  32800/33000 pairs, 1360s, 24.1 pairs/s
+  33000/33000 pairs, 1363s, 24.2 pairs/s
+wrote outputs/hhem/test_s1/ (pairs.jsonl, answers.jsonl, meta.json); scoring 1363s, 24.21 pairs/s
+=== evaluating test s1 against the frozen threshold ===
+============================================================================
+HHEM S1 on test, frozen threshold 0.8301 (balanced_accuracy, chosen on 3776 tuning responses)
+============================================================================
+
+[per condition; conditions with conflicting evidence are all-positive, so only the flag rate is defined there]
+  condition              AUROC    BAcc     F1  recall    FPR  flagged
+  original               0.850   0.777  0.774   0.767  0.213   147/300
+  irrelevant_random      0.852   0.777  0.774   0.767  0.213   147/300
+  irrelevant_topical     0.852   0.777  0.774   0.767  0.213   147/300
+  contradictory              —       —      —   0.450      —   135/300   (single class: recall = flag rate)
+
+[paired change from original evidence]  flipUp = passed on original, flagged here;
+  G 0->1 is a false alarm under irrelevant evidence, a caught conflict under contradictory
+  condition               dRisk  risk↑  risk↓  flipUp  flipDn    G 0->1    U 1->0  McNemar
+  irrelevant_random     -0.0009      0      7       0       0    0/118     0/115     1.000
+  irrelevant_topical    -0.0006      0     13       0       0    0/118     0/115     1.000
+  contradictory         -0.0210      0     64       0      12    0/118     5/115     0.000
+                       clean answers: caught 0/118, missed conflict 118/118
+
+[pre-specified contrasts, dev only — information, not the decision]
+  H1  dF1 (irrelevant_random - original) = +0.000  95% CI [+0.000, +0.000]
+  H2  dflip (contradictory - irrelevant_random), 118 eligible: 0 vs 0 flagged -> +0.000  95% CI [+0.000, +0.000]
+
+[checks]
+  ok    original: every dev answer scored  — 300/300
+  ok    irrelevant_random: every dev answer scored  — 300/300
+  ok    irrelevant_topical: every dev answer scored  — 300/300
+  ok    contradictory: every dev answer scored  — 300/300
+  ok    sentence count identical across conditions (answer held fixed)
+  ok    S1: answer risk never rises when a passage is added (max-support)  — 0 rises
+  ok    answers saturated above 0.99 on original  — 12/300
+
+wrote outputs/hhem/test_s1_results.json, outputs/hhem/test_s1_scores.csv
+=== shared hypothesis tests, s1 ===
+building shared prediction files for split=test
+  hhem/s1  -> outputs/hhem/predictions_s1_test.jsonl  1200 rows  {'contradictory': 300, 'irrelevant_random': 300, 'irrelevant_topical': 300, 'original': 300}
+==============================================================================
+Frozen hypothesis tests — hhem-s1
+  delta=0.05  bootstrap=10000 over sources  seed=42
+==============================================================================
+
+H1  (F1 on original = 0.774)
+  level                       dF1               95% CI   p(Holm)  verdict       strict
+  irrelevant_random       +0.0000      [+0.000,+0.000]    1.0000  refuted       refuted
+  irrelevant_topical      +0.0000      [+0.000,+0.000]    1.0000  refuted       refuted
+
+H2  (contradictory vs irrelevant_random, grounded answers passed on original: n=118)
+  caught under conflict : 0/118 = 0.000
+  flagged under control : 0/118 = 0.000
+  delta_flip +0.0000  95% CI [+0.0000,+0.0000]  p=1.0000
+  VERDICT: refuted
+==============================================================================
+wrote outputs/hhem/hypotheses_s1_test.json
+
+=== scoring test s2 (premise=full) ===
+1200 answer-condition records, 8800 sentence x chunk pairs, conditions=['original', 'irrelevant_random', 'irrelevant_topical', 'contradictory'], splits=['test']
+[transformers] You are using a model of type `HHEMv2Config` to instantiate a model of type `HHEMv2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1203 01:48:24.636000 73144 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/113 [00:00<?, ?it/s]Loading weights: 100%|██████████| 113/113 [00:00<00:00, 18036.24it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (863 > 512). Running this sequence through the model will result in indexing errors
+  800/8800 pairs, 192s, 4.2 pairs/s
+  1600/8800 pairs, 357s, 4.5 pairs/s
+  2400/8800 pairs, 509s, 4.7 pairs/s
+  3200/8800 pairs, 644s, 5.0 pairs/s
+  4000/8800 pairs, 763s, 5.2 pairs/s
+  4800/8800 pairs, 870s, 5.5 pairs/s
+  5600/8800 pairs, 970s, 5.8 pairs/s
+  6400/8800 pairs, 1063s, 6.0 pairs/s
+  7200/8800 pairs, 1151s, 6.3 pairs/s
+  8000/8800 pairs, 1224s, 6.5 pairs/s
+  8800/8800 pairs, 1285s, 6.8 pairs/s
+wrote outputs/hhem/test_s2/ (pairs.jsonl, answers.jsonl, meta.json); scoring 1285s, 6.85 pairs/s
+=== evaluating test s2 against the frozen threshold ===
+============================================================================
+HHEM S2 on test, frozen threshold 0.6272 (balanced_accuracy, chosen on 3776 tuning responses)
+============================================================================
+
+[per condition; conditions with conflicting evidence are all-positive, so only the flag rate is defined there]
+  condition              AUROC    BAcc     F1  recall    FPR  flagged
+  original               0.883   0.807  0.814   0.847  0.233   162/300
+  irrelevant_random      0.888   0.807  0.813   0.840  0.227   160/300
+  irrelevant_topical     0.887   0.807  0.814   0.847  0.233   162/300
+  contradictory              —       —      —   0.517      —   155/300   (single class: recall = flag rate)
+
+[paired change from original evidence]  flipUp = passed on original, flagged here;
+  G 0->1 is a false alarm under irrelevant evidence, a caught conflict under contradictory
+  condition               dRisk  risk↑  risk↓  flipUp  flipDn    G 0->1    U 1->0  McNemar
+  irrelevant_random     -0.0138    121    179       7       9    6/115     2/127     0.804
+  irrelevant_topical    -0.0170    126    174       6       6    5/115     1/127     1.000
+  contradictory         -0.0336    131    169       6      13    3/115     7/127     0.167
+                       clean answers: caught 3/115, missed conflict 112/115
+
+[pre-specified contrasts, dev only — information, not the decision]
+  H1  dF1 (irrelevant_random - original) = -0.001  95% CI [-0.024, +0.021]
+  H2  dflip (contradictory - irrelevant_random), 115 eligible: 3 vs 6 flagged -> -0.026  95% CI [-0.071, +0.017]
+
+[checks]
+  ok    original: every dev answer scored  — 300/300
+  ok    irrelevant_random: every dev answer scored  — 300/300
+  ok    irrelevant_topical: every dev answer scored  — 300/300
+  ok    contradictory: every dev answer scored  — 300/300
+  ok    sentence count identical across conditions (answer held fixed)
+  ok    answers saturated above 0.99 on original  — 20/300
+
+wrote outputs/hhem/test_s2_results.json, outputs/hhem/test_s2_scores.csv
+=== shared hypothesis tests, s2 ===
+building shared prediction files for split=test
+  hhem/s2  -> outputs/hhem/predictions_s2_test.jsonl  1200 rows  {'contradictory': 300, 'irrelevant_random': 300, 'irrelevant_topical': 300, 'original': 300}
+==============================================================================
+Frozen hypothesis tests — hhem-s2
+  delta=0.05  bootstrap=10000 over sources  seed=42
+==============================================================================
+
+H1  (F1 on original = 0.814)
+  level                       dF1               95% CI   p(Holm)  verdict       strict
+  irrelevant_random       -0.0012      [-0.024,+0.022]    1.0000  refuted       refuted
+  irrelevant_topical      +0.0000      [-0.020,+0.020]    1.0000  refuted       refuted
+
+H2  (contradictory vs irrelevant_random, grounded answers passed on original: n=115)
+  caught under conflict : 3/115 = 0.026
+  flagged under control : 6/115 = 0.052
+  delta_flip -0.0261  95% CI [-0.0721,+0.0175]  p=0.3236
+  VERDICT: inconclusive
+==============================================================================
+wrote outputs/hhem/hypotheses_s2_test.json
+
+Done. Results: outputs/hhem/test_<setting>_results.json
+      Verdicts: outputs/hhem/hypotheses_<setting>_test.json

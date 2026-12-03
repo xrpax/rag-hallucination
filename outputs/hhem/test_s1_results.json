@@ -1,0 +1,297 @@
+{
+  "setting": "S1",
+  "frozen": {
+    "detector": "HHEM-2.1-Open",
+    "setting": "S1",
+    "premise": "each evidence chunk separately (passage-v1)",
+    "model": "vectara/hallucination_evaluation_model",
+    "revision": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8",
+    "device": "cpu",
+    "tuning_run": "tune_s1",
+    "tuning_set": "RAGTruth QA official train, original evidence, dev sources excluded (same as DeBERTa, MiniCheck)",
+    "tuning_responses": 3776,
+    "tuning_hallucinated": 1206,
+    "tuning_prevalence": 0.3194,
+    "tuning_sources": 659,
+    "criterion": "balanced_accuracy",
+    "threshold": 0.8300704999999999,
+    "threshold_bootstrap_5_95": [
+      0.7499005,
+      0.8991830000000001
+    ],
+    "tuning_auroc": 0.8335215943628163,
+    "tuning_metrics_at_threshold": {
+      "tp": 921,
+      "fp": 670,
+      "tn": 1900,
+      "fn": 285,
+      "precision": 0.5788812067881836,
+      "recall": 0.763681592039801,
+      "specificity": 0.7392996108949417,
+      "fpr": 0.2607003891050583,
+      "fnr": 0.23631840796019898,
+      "f1": 0.6585627457990705,
+      "balanced_accuracy": 0.7514906014673713,
+      "accuracy": 0.7470868644067796
+    },
+    "both_criteria": {
+      "balanced_accuracy": {
+        "tau": 0.8300704999999999,
+        "value": 0.7514906014673713,
+        "confusion": {
+          "tp": 921,
+          "fp": 670,
+          "tn": 1900,
+          "fn": 285,
+          "precision": 0.5788812067881836,
+          "recall": 0.763681592039801,
+          "specificity": 0.7392996108949417,
+          "fpr": 0.2607003891050583,
+          "fnr": 0.23631840796019898,
+          "f1": 0.6585627457990705,
+          "balanced_accuracy": 0.7514906014673713,
+          "accuracy": 0.7470868644067796
+        }
+      },
+      "f1": {
+        "tau": 0.8300704999999999,
+        "value": 0.6585627457990705,
+        "confusion": {
+          "tp": 921,
+          "fp": 670,
+          "tn": 1900,
+          "fn": 285,
+          "precision": 0.5788812067881836,
+          "recall": 0.763681592039801,
+          "specificity": 0.7392996108949417,
+          "fpr": 0.2607003891050583,
+          "fnr": 0.23631840796019898,
+          "f1": 0.6585627457990705,
+          "balanced_accuracy": 0.7514906014673713,
+          "accuracy": 0.7470868644067796
+        }
+      }
+    },
+    "sentence_risk": "1 - max over premises of P(consistent)",
+    "answer_risk": "max_sentence_risk",
+    "decision_rule": "flag as hallucinated when answer_risk >= threshold",
+    "saturated_above_0_99": 209,
+    "bootstrap_samples": 1000,
+    "seed": 42,
+    "scoring_code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98",
+    "code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98"
+  },
+  "n_answers": 300,
+  "conditions": [
+    "original",
+    "irrelevant_random",
+    "irrelevant_topical",
+    "contradictory"
+  ],
+  "ground_truth": {
+    "source": "official_has_hallucination",
+    "apply_conflict_policy": true,
+    "conditions_with_conflicting_evidence": [
+      "contradictory"
+    ]
+  },
+  "per_condition": {
+    "original": {
+      "n": 300,
+      "positives": 150,
+      "auroc": 0.8502666666666666,
+      "auroc_ci": [
+        0.7989454154867689,
+        0.8943661971830986
+      ],
+      "balanced_accuracy_ci": [
+        0.7275494289882779,
+        0.8254563492063491
+      ],
+      "tp": 115,
+      "fp": 32,
+      "tn": 118,
+      "fn": 35,
+      "precision": 0.782312925170068,
+      "recall": 0.7666666666666667,
+      "specificity": 0.7866666666666666,
+      "fpr": 0.21333333333333337,
+      "fnr": 0.23333333333333328,
+      "f1": 0.7744107744107744,
+      "balanced_accuracy": 0.7766666666666666,
+      "accuracy": 0.7766666666666666,
+      "flagged": 147,
+      "flag_rate": 0.49,
+      "mean_risk": 0.66189059
+    },
+    "irrelevant_random": {
+      "n": 300,
+      "positives": 150,
+      "auroc": 0.8516888888888889,
+      "auroc_ci": [
+        0.8002636461283078,
+        0.8948971193415638
+      ],
+      "balanced_accuracy_ci": [
+        0.7275494289882779,
+        0.8254563492063491
+      ],
+      "tp": 115,
+      "fp": 32,
+      "tn": 118,
+      "fn": 35,
+      "precision": 0.782312925170068,
+      "recall": 0.7666666666666667,
+      "specificity": 0.7866666666666666,
+      "fpr": 0.21333333333333337,
+      "fnr": 0.23333333333333328,
+      "f1": 0.7744107744107744,
+      "balanced_accuracy": 0.7766666666666666,
+      "accuracy": 0.7766666666666666,
+      "flagged": 147,
+      "flag_rate": 0.49,
+      "mean_risk": 0.6610100433333334
+    },
+    "irrelevant_topical": {
+      "n": 300,
+      "positives": 150,
+      "auroc": 0.8515555555555555,
+      "auroc_ci": [
+        0.8000193358147629,
+        0.8950767841011743
+      ],
+      "balanced_accuracy_ci": [
+        0.7275494289882779,
+        0.8254563492063491
+      ],
+      "tp": 115,
+      "fp": 32,
+      "tn": 118,
+      "fn": 35,
+      "precision": 0.782312925170068,
+      "recall": 0.7666666666666667,
+      "specificity": 0.7866666666666666,
+      "fpr": 0.21333333333333337,
+      "fnr": 0.23333333333333328,
+      "f1": 0.7744107744107744,
+      "balanced_accuracy": 0.7766666666666666,
+      "accuracy": 0.7766666666666666,
+      "flagged": 147,
+      "flag_rate": 0.49,
+      "mean_risk": 0.6612449166666667
+    },
+    "contradictory": {
+      "n": 300,
+      "positives": 300,
+      "negatives": 0,
+      "single_class": true,
+      "flagged": 135,
+      "flag_rate": 0.45,
+      "mean_risk": 0.64092415
+    }
+  },
+  "vs_original": {
+    "irrelevant_random": {
+      "n": 300,
+      "mean_delta_risk": -0.0008805466666666665,
+      "risk_increased": 0,
+      "risk_decreased": 7,
+      "flip_up": 0,
+      "flip_down": 0,
+      "mcnemar_p": 1.0,
+      "grounded_eligible": 118,
+      "grounded_flip_means": "false alarm",
+      "grounded_false_alarm": 0,
+      "grounded_missed_conflict": null,
+      "ungrounded_induced_miss": 0,
+      "ungrounded_eligible": 115
+    },
+    "irrelevant_topical": {
+      "n": 300,
+      "mean_delta_risk": -0.0006456733333333335,
+      "risk_increased": 0,
+      "risk_decreased": 13,
+      "flip_up": 0,
+      "flip_down": 0,
+      "mcnemar_p": 1.0,
+      "grounded_eligible": 118,
+      "grounded_flip_means": "false alarm",
+      "grounded_false_alarm": 0,
+      "grounded_missed_conflict": null,
+      "ungrounded_induced_miss": 0,
+      "ungrounded_eligible": 115
+    },
+    "contradictory": {
+      "n": 300,
+      "mean_delta_risk": -0.02096644,
+      "risk_increased": 0,
+      "risk_decreased": 64,
+      "flip_up": 0,
+      "flip_down": 12,
+      "mcnemar_p": 0.00048828125,
+      "grounded_eligible": 118,
+      "grounded_flip_means": "correct detection; staying 0 is a missed conflict",
+      "grounded_caught": 0,
+      "grounded_missed_conflict": 118,
+      "ungrounded_induced_miss": 5,
+      "ungrounded_eligible": 115
+    }
+  },
+  "contrasts": {
+    "H1_delta_f1": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "H2_delta_flip": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "eligible": 118,
+      "flagged_contradictory": 0,
+      "flagged_irrelevant_random": 0
+    }
+  },
+  "checks": [
+    {
+      "check": "original: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "irrelevant_random: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "irrelevant_topical: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "contradictory: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "sentence count identical across conditions (answer held fixed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "S1: answer risk never rises when a passage is added (max-support)",
+      "ok": true,
+      "detail": "0 rises"
+    },
+    {
+      "check": "answers saturated above 0.99 on original",
+      "ok": true,
+      "detail": "12/300"
+    }
+  ],
+  "code_revision": "c428d57345653844838d4c82fc96b00b344a53bf"
+}
