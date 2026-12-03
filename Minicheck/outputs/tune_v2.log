@@ -1,0 +1,6 @@
+tuning set: 3776 responses, 1206 hallucinated (31.9%)
+agg    AUROC    tau BAcc@tau BAcc@.5
+min   0.822 0.062    0.752   0.666 <- selected
+mean  0.772 0.750    0.720   0.629
+AUROC 95% CI 0.807-0.836; tau bootstrap 5/50/95%: 0.052, 0.062, 0.084
+wrote /Users/shiki/Desktop/dls/cmsc35200/project/rag-hallucination/Minicheck/outputs/frozen.json

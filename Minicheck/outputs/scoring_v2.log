@@ -1,0 +1,73 @@
+W1202 14:02:19.736000 66905 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c1000__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 798 pairs, 109s (7.3 pairs/s, eta 1.8 min)
+  200/200 responses, 1578 pairs, 224s (7.0 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c1000__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 798 pairs, 159s (5.0 pairs/s, eta 2.6 min)
+  200/200 responses, 1578 pairs, 331s (4.8 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c1000__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 798 pairs, 171s (4.7 pairs/s, eta 2.8 min)
+  200/200 responses, 1578 pairs, 351s (4.5 pairs/s, eta 0.0 min)
+DEV DONE
+W1202 14:17:30.585000 67013 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[tune] {"official_train_eligible": 4824, "excluded_dev_source_responses": 1048, "dev_sources_excluded": 180, "tuning_responses": 3776, "hallucinated": 1206}
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/tune__evidence__c1000__rule-v1.jsonl: 0 done, 3776 to go
+  100/3776 responses, 878 pairs, 155s (5.7 pairs/s, eta 95.0 min)
+  200/3776 responses, 1634 pairs, 313s (5.2 pairs/s, eta 93.4 min)
+  300/3776 responses, 2390 pairs, 459s (5.2 pairs/s, eta 88.6 min)
+  400/3776 responses, 3267 pairs, 615s (5.3 pairs/s, eta 86.6 min)
+  500/3776 responses, 4092 pairs, 780s (5.2 pairs/s, eta 85.1 min)
+  600/3776 responses, 4855 pairs, 917s (5.3 pairs/s, eta 80.9 min)
+  700/3776 responses, 5709 pairs, 1078s (5.3 pairs/s, eta 78.9 min)
+  800/3776 responses, 6564 pairs, 1250s (5.3 pairs/s, eta 77.5 min)
+  900/3776 responses, 7466 pairs, 1406s (5.3 pairs/s, eta 74.9 min)
+  1000/3776 responses, 8251 pairs, 1541s (5.4 pairs/s, eta 71.3 min)
+  1100/3776 responses, 8953 pairs, 1662s (5.4 pairs/s, eta 67.4 min)
+  1200/3776 responses, 9710 pairs, 1826s (5.3 pairs/s, eta 65.3 min)
+  1300/3776 responses, 10525 pairs, 1985s (5.3 pairs/s, eta 63.0 min)
+  1400/3776 responses, 11240 pairs, 2102s (5.3 pairs/s, eta 59.5 min)
+  1500/3776 responses, 11948 pairs, 2228s (5.4 pairs/s, eta 56.3 min)
+  1600/3776 responses, 12678 pairs, 2364s (5.4 pairs/s, eta 53.6 min)
+  1700/3776 responses, 13423 pairs, 2504s (5.4 pairs/s, eta 51.0 min)
+  1800/3776 responses, 14079 pairs, 2622s (5.4 pairs/s, eta 48.0 min)
+  1900/3776 responses, 14750 pairs, 2752s (5.4 pairs/s, eta 45.3 min)
+  2000/3776 responses, 15536 pairs, 2928s (5.3 pairs/s, eta 43.3 min)
+  2100/3776 responses, 16286 pairs, 4939s (3.3 pairs/s, eta 65.7 min)
+  2200/3776 responses, 16927 pairs, 5387s (3.1 pairs/s, eta 64.3 min)
+  2300/3776 responses, 17663 pairs, 5497s (3.2 pairs/s, eta 58.8 min)
+  2400/3776 responses, 18363 pairs, 5621s (3.3 pairs/s, eta 53.7 min)
+  2500/3776 responses, 19187 pairs, 5743s (3.3 pairs/s, eta 48.9 min)
+  2600/3776 responses, 19858 pairs, 5825s (3.4 pairs/s, eta 43.9 min)
+  2700/3776 responses, 20478 pairs, 5919s (3.5 pairs/s, eta 39.3 min)
+  2800/3776 responses, 21120 pairs, 5986s (3.5 pairs/s, eta 34.8 min)
+  2900/3776 responses, 21703 pairs, 6045s (3.6 pairs/s, eta 30.4 min)
+  3000/3776 responses, 22225 pairs, 6093s (3.6 pairs/s, eta 26.3 min)
+  3100/3776 responses, 22923 pairs, 6172s (3.7 pairs/s, eta 22.4 min)
+  3200/3776 responses, 23657 pairs, 6300s (3.8 pairs/s, eta 18.9 min)
+  3300/3776 responses, 24498 pairs, 6427s (3.8 pairs/s, eta 15.5 min)
+  3400/3776 responses, 25343 pairs, 6576s (3.9 pairs/s, eta 12.1 min)
+  3500/3776 responses, 26162 pairs, 6726s (3.9 pairs/s, eta 8.8 min)
+  3600/3776 responses, 26953 pairs, 6884s (3.9 pairs/s, eta 5.6 min)
+  3700/3776 responses, 27799 pairs, 7058s (3.9 pairs/s, eta 2.4 min)
+  3776/3776 responses, 28456 pairs, 7200s (4.0 pairs/s, eta 0.0 min)
+TUNE DONE
+W1202 16:17:37.122000 68827 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c500__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 798 pairs, 152s (5.3 pairs/s, eta 2.5 min)
+  200/200 responses, 1578 pairs, 309s (5.1 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c500__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 835 pairs, 240s (3.5 pairs/s, eta 4.0 min)
+  200/200 responses, 1623 pairs, 736s (2.2 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c500__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 819 pairs, 473s (1.7 pairs/s, eta 7.9 min)
+  200/200 responses, 1607 pairs, 11676s (0.1 pairs/s, eta 0.0 min)
+ALL SCORING DONE

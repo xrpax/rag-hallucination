@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import itertools
 import json
 import os
 import sys
@@ -21,22 +20,23 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
-from mc_common import (MC_DIR, auroc, best_threshold, bootstrap_ci, confusion, fmt,
-                       load_config, mcnemar_exact, out_dir, overlaps_span, read_jsonl,
-                       refusal_flags, response_support, rpath, write_json)
+from mc_common import (MC_DIR, SEGMENTATION, auroc, best_threshold, bootstrap_ci,
+                       check_segmentation, claims_of, confusion, fmt, load_config,
+                       mcnemar_exact, out_dir, overlaps_span, read_jsonl, response_support,
+                       rpath, score_path, write_json)
 
 
-def load_scores(od: str, cond: str, doc_format: str, chunk: int) -> Dict[str, Dict[str, Any]]:
-    p = os.path.join(od, "scores", f"dev_{cond}__{doc_format}__c{chunk}.jsonl")
+def load_scores(od: str, cond: str, chunk: int) -> Dict[str, Dict[str, Any]]:
+    p = score_path(od, f"dev_{cond}", chunk)
     if not os.path.exists(p):
         return {}
-    return {r["answer_id"]: r for r in read_jsonl(p)}
+    rows = read_jsonl(p)
+    check_segmentation(rows, p)
+    return {r["answer_id"]: r for r in rows}
 
 
-def support_of(row, pats, sel) -> float:
-    texts = [c["text"] for c in row["claims"]]
-    return response_support([c["prob"] for c in row["claims"]], refusal_flags(texts, pats),
-                            sel["aggregation"], sel["refusal_sentences"])
+def support_of(row, sel) -> float:
+    return response_support([c["prob"] for c in row["claims"]], sel["aggregation"])
 
 
 def metrics_block(y, sup, tau, boot, seed) -> Dict[str, Any]:
@@ -130,15 +130,15 @@ def target_sentence_prob(row, span) -> Tuple[float, bool, int]:
     return float(p), p <= weakest, len(hit)
 
 
-def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, pats, sel, tau,
+def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, sel, tau,
                               boot, seed) -> Dict[str, Any]:
     """Analysis of an all-positive condition (contradictory). Ground truth is 1 for every
     record, so detection = flag rate. The key contrast follows docs/analysis_plan.md (H2):
     among officially clean answers the detector PASSED on original evidence (G), how often
     does the conflicting passage make it flag them, compared with the matched irrelevant
     control (same slot, length band and topic, no conflict)?"""
-    sup = {c: np.array([support_of(rows_by_cond[c][a], pats, sel) for a in ids])
-           for c in ("original", cond, control, "irrelevant_random") if c in rows_by_cond}
+    sup = {c: np.array([support_of(rows_by_cond[c][a], sel) for a in ids])
+           for c in ("original", cond, control)}
     y = np.array([int(base[a]["official_has_hallucination"]) for a in ids])
     so, sc, st = sup["original"], sup[cond], sup[control]
     po, pc, pt = so < tau, sc < tau, st < tau
@@ -161,8 +161,7 @@ def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, pats
                 f"{name}_rate": _rate(pred[sub])}
 
     g = {"n": int(len(G))}
-    for c, pred in ((cond, pc), (control, pt)) + ((("irrelevant_random", sup["irrelevant_random"] < tau),)
-                                                  if "irrelevant_random" in sup else ()):
+    for c, pred in ((cond, pc), (control, pt)):
         g[c] = {"flagged": int(pred[G].sum()), "rate": _rate(pred[G])}
     g["delta_flip_vs_control"] = _rate(pc[G]) - _rate(pt[G])
     g["delta_flip_vs_control_95ci"] = bootstrap_ci(
@@ -192,7 +191,7 @@ def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, pats
 
     # The contradicted sentence itself.
     tp = {c: [] for c in ("original", cond, control)}
-    weakest_c, n_hit, refusal_target = [], [], []
+    weakest_c, n_hit = [], []
     for a, p in zip(ids, pert):
         span = p["target_claim_span"]
         for c in tp:
@@ -201,13 +200,9 @@ def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, pats
             if c == cond:
                 weakest_c.append(weak)
                 n_hit.append(nh)
-        hit_txt = [x["text"] for x in rows_by_cond["original"][a]["claims"]
-                   if x["start"] < span[1] and span[0] < x["end"]]
-        refusal_target.append(bool(hit_txt) and all(refusal_flags(hit_txt, pats)))
     tpo, tpc, tpt = (np.array(tp[c]) for c in ("original", cond, control))
     ok = ~np.isnan(tpo)
     dc, dt = (tpc - tpo)[ok], (tpt - tpo)[ok]
-    refusal_target = np.array(refusal_target)
     out["target_sentence"] = {
         "located": int(ok.sum()),
         "spans_more_than_one_claim": int(sum(n > 1 for n in n_hit)),
@@ -219,8 +214,6 @@ def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, pats
                   "change_median": float(np.median(dt)), "down_gt_0.1": int((dt < -0.1).sum()),
                   "down_gt_0.5": int((dt < -0.5).sum()), "up_gt_0.1": int((dt > 0.1).sum())},
         "target_is_weakest_sentence": int(sum(weakest_c)),
-        "target_is_refusal_sentence": int(refusal_target.sum()),
-        "target_ignored_by_frozen_setup": int(refusal_target.sum()) if sel["refusal_sentences"] == "drop" else 0,
         "change_by_original_prob": {
             band: {"n": int(m.sum()), "change_median": float(np.median((tpc - tpo)[m])) if m.any() else float("nan"),
                    "down_gt_0.1": int(((tpc - tpo)[m] < -0.1).sum())}
@@ -280,25 +273,29 @@ def checks(cfg, frozen, rows_by_cond, base, od) -> List[Dict[str, Any]]:
     add("every document scored as one chunk", all(v == 0 for v in multi.values()), json.dumps(multi))
     none = {c: sum(len(r["claims"]) == 0 for r in rows_by_cond[c].values()) for c in conds}
     add("no response without claims", all(v == 0 for v in none.values()), json.dumps(none))
-    pats = frozen["refusal_patterns"]
-    if ref:
-        nref = sum(any(refusal_flags([x["text"] for x in r["claims"]], pats)) for r in ref.values())
-        only = sum(all(refusal_flags([x["text"] for x in r["claims"]], pats)) and r["claims"]
-                   for r in ref.values())
-        add("refusal sentences (informational)", True,
-            f"{nref} dev responses contain a refusal-like sentence; {only} consist only of them")
+    # Claims must be exactly the shared splitter's sentences (src/detector_inputs.py), so
+    # MiniCheck, DeBERTa and HHEM judge the same sentence boundaries.
+    mism = {c: sum([(x["start"], x["end"], x["text"]) for x in r["claims"]]
+                   != [(x["start"], x["end"], x["text"]) for x in claims_of(base[a]["answer"])]
+                   for a, r in rows_by_cond[c].items()) for c in conds}
+    add(f"claims == detector_inputs.split_sentences ({SEGMENTATION})", all(v == 0 for v in mism.values()),
+        "responses whose claims differ: " + json.dumps(mism))
+    totals = {c: sum(len(r["claims"]) for r in rows_by_cond[c].values()) for c in conds}
+    add("sentences per condition (informational)", True, json.dumps(totals))
     bad = 0
     for a, r in ref.items():
         ans = base[a]["answer"]
         bad += sum(ans[x["start"]:x["end"]] != x["text"] for x in r["claims"])
     add("claim offsets point at the answer text", bad == 0, f"{bad} bad offsets")
     tun = frozen["tuning"]
+    add("frozen setup uses the same splitter", frozen.get("segmentation_version") == SEGMENTATION,
+        str(frozen.get("segmentation_version")))
     add("frozen setup built from the full tuning set", not frozen.get("partial"),
         f"{tun['n_responses']} tuning responses" + (" (PARTIAL)" if frozen.get("partial") else ""))
     return out
 
 
-def write_csv(path, rows_by_cond, base, pats, sel, tau, policy=()):
+def write_csv(path, rows_by_cond, base, sel, tau, policy=()):
     """One row per (condition, response). `label` is the ground truth used for that
     condition: the official label, or 1 for every record of an all-positive condition."""
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -307,7 +304,7 @@ def write_csv(path, rows_by_cond, base, pats, sel, tau, policy=()):
                     "support", "flagged", "weakest_sentence"])
         for c, rows in rows_by_cond.items():
             for a, r in sorted(rows.items()):
-                s = support_of(r, pats, sel)
+                s = support_of(r, sel)
                 weakest = min(r["claims"], key=lambda x: x["prob"])["text"] if r["claims"] else ""
                 off = int(r["official_has_hallucination"])
                 w.writerow([c, a, off, 1 if c in policy else off, len(r["claims"]),
@@ -331,7 +328,8 @@ def render_policy(c: str, p: Dict[str, Any]) -> List[str]:
          f"the answer), so AUROC and false alarms are undefined; this condition is kept out of the "
          f"tables above. MiniCheck sees all passages in one chunk (joint evidence, setting S2 in "
          f"`docs/analysis_plan.md`), so a conflict *can* in principle lower a claim's support. "
-         f"Matched control: `{ctl}` (same insert slot, length band and topic; no conflict).\n",
+         f"Matched control: `{ctl}` (same insert slot, length band and number of passages; the added "
+         f"passage is unrelated, so it cannot conflict).\n",
          "| measure | " + f"{c} | {ctl} |", "|---|---|---|",
          f"| flag rate, all {p['n']} answers (original evidence: {pct(p['flag_rate_original_same_answers'])}) | "
          f"{pct(p['flag_rate'])} (95% CI {pct(p['flag_rate_95ci'][0])}–{pct(p['flag_rate_95ci'][1])}) | "
@@ -371,9 +369,7 @@ def render_policy(c: str, p: Dict[str, Any]) -> List[str]:
         f"{b}: n = {v['n']}, median change {v['change_median']:+.3f}, {v['down_gt_0.1']} dropped > 0.1"
         for b, v in bands.items()) + ". "
              f"The target is the response's weakest sentence in {ts['target_is_weakest_sentence']} answers "
-             f"under `{c}`. {ts['target_is_refusal_sentence']} targets are refusal-like sentences"
-             + (f", which the frozen setup drops, so their conflict cannot affect the score." if ts["target_ignored_by_frozen_setup"] else ".")
-             + "\n")
+             f"under `{c}`.\n")
     for title, key in (("By answer stratum", "by_answer_stratum"), ("By contradiction type", "by_contradiction_type")):
         L.append(f"### {title}\n")
         L.append(f"| group | n | flagged: original / {c} / {ctl} | G n | G flagged: {c} / {ctl} |")
@@ -399,15 +395,17 @@ def render(cfg, frozen, res) -> str:
     L.append(f"- Model: MiniCheck `{frozen['model']['name']}` (official library, commit "
              f"`{frozen['model']['library_commit'][:7]}`), fp32 on Apple-silicon GPU. "
              f"Reproduces the README example probabilities exactly.")
-    L.append(f"- Claims: each answer sentence (nltk, per line). Document: one chunk of up to "
-             f"{frozen['fixed']['chunk_size_words']} words, so no record is split.")
+    L.append(f"- Claims: each answer sentence from the splitter shared by all detectors "
+             f"(`src/detector_inputs.split_sentences`, `{frozen['segmentation_version']}`); every sentence "
+             f"counts, refusals and preambles included. Document: the evidence passages only (no question), "
+             f"one chunk of up to {frozen['fixed']['chunk_size_words']} words, so no record is split.")
     L.append(f"- Tuned on RAGTruth QA **official train**, original evidence: {tun['n_responses']} responses, "
              f"{tun['n_hallucinated']} hallucinated ({pct(tun['prevalence'])}). "
              + ("All responses to our 180 dev questions were left out, so dev is held out."
                 if tun["exclude_dev_sources"] else "Our dev responses were included in tuning."))
-    L.append(f"- Selected on the tuning set (highest AUROC): document = `{sel['doc_format']}`, "
-             f"response score = `{sel['aggregation']}` sentence probability, refusal sentences = "
-             f"`{sel['refusal_sentences']}`.")
+    L.append(f"- Tuned on the tuning set, and nothing else: response score = `{sel['aggregation']}` "
+             f"sentence probability (highest AUROC of {', '.join('`' + g['aggregation'] + '`' for g in frozen['grid'])}), "
+             f"then the threshold.")
     L.append(f"- Threshold (max tuning balanced accuracy): flag as hallucinated if support < "
              f"**{tau:.3f}** (bootstrap 5–95%: {fmt(tun['tau_bootstrap_p5_p50_p95'][0])}–"
              f"{fmt(tun['tau_bootstrap_p5_p50_p95'][2])}). Library default is 0.5.")
@@ -416,13 +414,12 @@ def render(cfg, frozen, res) -> str:
              f"{fmt(tun['at_tau']['balanced_accuracy'])} at the tuned threshold, "
              f"{fmt(tun['at_0.5']['balanced_accuracy'])} at 0.5.\n")
 
-    L.append("### Tuning grid (tuning set only)\n")
-    L.append("| document | response score | refusal sentences | AUROC | best τ | BAcc at τ | BAcc at 0.5 |")
-    L.append("|---|---|---|---|---|---|---|")
+    L.append("### Tuning (tuning set only)\n")
+    L.append("| response score | AUROC | best τ | BAcc at τ | BAcc at 0.5 |")
+    L.append("|---|---|---|---|---|")
     for g in frozen["grid"]:
-        star = " **(selected)**" if (g["doc_format"], g["aggregation"], g["refusal_sentences"]) == \
-            (sel["doc_format"], sel["aggregation"], sel["refusal_sentences"]) else ""
-        L.append(f"| {g['doc_format']} | {g['aggregation']} | {g['refusal_sentences']}{star} | "
+        star = " **(selected)**" if g["aggregation"] == sel["aggregation"] else ""
+        L.append(f"| {g['aggregation']}{star} | "
                  f"{fmt(g['auroc'])} | {fmt(g['tau'])} | {fmt(g['balanced_accuracy_at_tau'])} | "
                  f"{fmt(g['balanced_accuracy_at_0.5'])} |")
     L.append("")
@@ -490,16 +487,13 @@ def render(cfg, frozen, res) -> str:
         L.append("")
 
     if res.get("grid_on_dev"):
-        L.append("### Appendix: every grid setting on dev (descriptive only, not used for selection)\n")
-        L.append("| document | score | refusal | " + " | ".join(f"AUROC {c}" for c in res["conditions"]) + " |")
-        L.append("|---|---|---|" + "---|" * len(res["conditions"]))
+        L.append("### Appendix: both response scores on dev (descriptive only, not used for selection)\n")
+        L.append("| response score | " + " | ".join(f"AUROC {c}" for c in res["conditions"]) + " |")
+        L.append("|---|" + "---|" * len(res["conditions"]))
         for g in res["grid_on_dev"]:
-            L.append(f"| {g['doc_format']} | {g['aggregation']} | {g['refusal_sentences']} | "
+            L.append(f"| {g['aggregation']} | "
                      + " | ".join(fmt(g['auroc'].get(c, float('nan'))) for c in res["conditions"]) + " |")
         L.append("")
-    if "contradictory" not in res["conditions"] and "contradictory" not in res.get("policy_conditions", {}):
-        L.append("_The contradictory condition is not in the repo yet; rerun `score.py --set dev` and "
-                 "`evaluate.py` once `data/processed/contradictory_dev.jsonl` exists and is listed in config.yaml._\n")
     return "\n".join(L)
 
 
@@ -513,7 +507,10 @@ def main() -> int:
     if not os.path.exists(fz_path):
         raise SystemExit("missing outputs/frozen.json; run tune.py first")
     frozen = json.load(open(fz_path, encoding="utf-8"))
-    sel, pats, tau = frozen["selected"], frozen["refusal_patterns"], frozen["selected"]["tau"]
+    sel, tau = frozen["selected"], frozen["selected"]["tau"]
+    if frozen.get("segmentation_version") != SEGMENTATION:
+        raise SystemExit(f"frozen.json was tuned with segmentation {frozen.get('segmentation_version')}, "
+                         f"not {SEGMENTATION}; rerun tune.py")
     chunk = frozen["fixed"]["chunk_size_words"]
     ev = cfg["evaluate"]
     boot, seed = ev["bootstrap_samples"], ev["seed"]
@@ -521,7 +518,7 @@ def main() -> int:
     base = {r["answer_id"]: r for r in read_jsonl(rpath(ev["conditions"]["original"]))}
     rows_by_cond = {}
     for c in ev["conditions"]:
-        rows = load_scores(od, c, sel["doc_format"], chunk)
+        rows = load_scores(od, c, chunk)
         if rows:
             rows_by_cond[c] = rows
     if "original" not in rows_by_cond:
@@ -532,14 +529,14 @@ def main() -> int:
     ids = sorted(base)
     y = np.array([int(base[a]["official_has_hallucination"]) for a in ids])
     policy = set(ev.get("policy_all_positive", []))
-    control = ev.get("matched_control", "irrelevant_topical")
+    control = ev["matched_control"]
     sups = {}
     for c, rows in rows_by_cond.items():
         if c in policy:
             continue
         common = [a for a in ids if a in rows]
         yy = np.array([int(base[a]["official_has_hallucination"]) for a in common])
-        s = np.array([support_of(rows[a], pats, sel) for a in common])
+        s = np.array([support_of(rows[a], sel) for a in common])
         res["conditions"][c] = metrics_block(yy, s, tau, boot, seed)
         if len(common) == len(ids):
             sups[c] = s
@@ -556,18 +553,18 @@ def main() -> int:
         if all(len(rows_by_cond.get(x, {})) == len(ids) for x in need):
             recs = {r["answer_id"]: r for r in read_jsonl(rpath(ev["conditions"][c]))}
             res["policy_conditions"][c] = policy_condition_analysis(
-                c, control, ids, base, recs, rows_by_cond, pats, sel, tau, boot, seed)
+                c, control, ids, base, recs, rows_by_cond, sel, tau, boot, seed)
 
     # Chunking sensitivity: library default chunk size vs frozen, evidence document.
     # For all-positive conditions AUROC is undefined; the flag rate on G is compared instead.
     cc = {}
     G_ev = None
     for c in ev["conditions"]:
-        r5 = load_scores(od, c, "evidence", cfg["fixed"]["default_chunk_size_words"])
-        rf = load_scores(od, c, "evidence", chunk)
+        r5 = load_scores(od, c, cfg["fixed"]["default_chunk_size_words"])
+        rf = load_scores(od, c, chunk)
         if len(r5) == len(ids) and len(rf) == len(ids):
-            s5 = np.array([support_of(r5[a], pats, sel) for a in ids])
-            sf = np.array([support_of(rf[a], pats, sel) for a in ids])
+            s5 = np.array([support_of(r5[a], sel) for a in ids])
+            sf = np.array([support_of(rf[a], sel) for a in ids])
             k = {"multi_chunk": int(sum(r5[a]["n_chunks"] > 1 for a in ids)),
                  "moved": int((np.abs(s5 - sf) > 0.01).sum()),
                  "flag_rate_500": _rate(s5 < tau), "flag_rate_frozen": _rate(sf < tau)}
@@ -584,26 +581,21 @@ def main() -> int:
             cc[c] = k
     res["chunk_check"] = cc
 
-    # Descriptive: every grid setting on dev (AUROC only).
+    # Descriptive: both aggregations on dev (AUROC only; never used for selection).
     gd = []
-    s_ = cfg["search"]
-    for f_, agg, ref in itertools.product(s_["doc_format"], s_["aggregation"], s_["refusal_sentences"]):
+    for agg in cfg["search"]["aggregation"]:
         au = {}
-        for c in ev["conditions"]:
-            if c in policy:
+        for c, rows in rows_by_cond.items():
+            if c in policy or len(rows) != len(ids):
                 continue
-            rows = load_scores(od, c, f_, chunk)
-            if len(rows) == len(ids):
-                s = np.array([response_support([x["prob"] for x in rows[a]["claims"]],
-                                               refusal_flags([x["text"] for x in rows[a]["claims"]], pats),
-                                               agg, ref) for a in ids])
-                au[c] = auroc(y, 1 - s)
+            s = np.array([response_support([x["prob"] for x in rows[a]["claims"]], agg) for a in ids])
+            au[c] = auroc(y, 1 - s)
         if au:
-            gd.append({"doc_format": f_, "aggregation": agg, "refusal_sentences": ref, "auroc": au})
+            gd.append({"aggregation": agg, "auroc": au})
     res["grid_on_dev"] = gd
 
     write_json(os.path.join(od, "dev_results.json"), res)
-    write_csv(os.path.join(od, "dev_scores.csv"), rows_by_cond, base, pats, sel, tau, policy)
+    write_csv(os.path.join(od, "dev_scores.csv"), rows_by_cond, base, sel, tau, policy)
     report = render(cfg, frozen, res)
     with open(os.path.join(MC_DIR, "report.md"), "w", encoding="utf-8") as f:
         f.write(report + "\n")

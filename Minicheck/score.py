@@ -2,17 +2,20 @@
 
 Writes one JSON line per response: its claims (answer sentences with offsets) and the
 MiniCheck support probability of each. Settings that do not need the model (aggregation,
-refusal handling, threshold) are applied later by tune.py / evaluate.py, so this is the
+threshold) are applied later by tune.py / evaluate.py, so this is the
 only slow step. Output files are resumable: rerunning skips responses already scored.
 
     # fidelity check against the README example
     ./.venv/bin/python Minicheck/score.py --readme-check
     # tuning set (RAGTruth QA official train, original evidence)
-    ./.venv/bin/python Minicheck/score.py --set tune --doc-format evidence question_evidence
-    # dev condition files
-    ./.venv/bin/python Minicheck/score.py --set dev --doc-format evidence question_evidence
+    ./.venv/bin/python Minicheck/score.py --set tune
+    # dev condition files (config.yaml -> evaluate.conditions)
+    ./.venv/bin/python Minicheck/score.py --set dev
     # chunking sensitivity (library default chunk size), dev only
-    ./.venv/bin/python Minicheck/score.py --set dev --doc-format evidence --chunk-size 500
+    ./.venv/bin/python Minicheck/score.py --set dev --chunk-size 500
+
+The document is always the evidence passages; claims are the answer's sentences from the
+shared splitter (src/detector_inputs.split_sentences).
 """
 
 from __future__ import annotations
@@ -27,8 +30,8 @@ from typing import Any, Dict, Iterator, List, Tuple
 os.environ.setdefault("TQDM_DISABLE", "1")          # the library prints a bar per pair
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from mc_common import (PROJECT_ROOT, build_document, load_config, out_dir, read_jsonl,
-                       rpath, split_claims)
+from mc_common import (PROJECT_ROOT, SEGMENTATION, build_document, claims_of, ensure_nltk,
+                       load_config, out_dir, read_jsonl, rpath, score_path)
 
 
 # --------------------------------------------------------------------------------------
@@ -173,12 +176,15 @@ def readme_check(cfg: Dict[str, Any]) -> None:
 # Scoring
 # --------------------------------------------------------------------------------------
 
-def score_file(scorer, recs: List[Dict[str, Any]], out_path: str, doc_format: str,
+def score_file(scorer, recs: List[Dict[str, Any]], out_path: str,
                chunk_size: int, require_single_chunk: bool, limit: int | None,
                engine: str = "batched") -> None:
     done = set()
     if os.path.exists(out_path):
-        done = {json.loads(l)["answer_id"] for l in open(out_path, encoding="utf-8") if l.strip()}
+        old = [json.loads(l) for l in open(out_path, encoding="utf-8") if l.strip()]
+        if any(r.get("segmentation") != SEGMENTATION for r in old):
+            raise SystemExit(f"{out_path} holds rows from another sentence splitter; move it away")
+        done = {r["answer_id"] for r in old}
     todo = [r for r in recs if r["answer_id"] not in done]
     if limit is not None:
         todo = todo[: max(0, limit - len(done))]
@@ -193,8 +199,11 @@ def score_file(scorer, recs: List[Dict[str, Any]], out_path: str, doc_format: st
             batch = todo[g:g + group]
             items = []
             for r in batch:
-                doc = build_document(r["evidence"], r["question"], doc_format)
-                items.append((r, library_chunks(doc, chunk_size), split_claims(r["answer"])))
+                claims = claims_of(r["answer"])
+                if not claims:
+                    raise SystemExit(f"{r['answer_id']}: answer has no sentences")
+                assert all(r["answer"][c["start"]:c["end"]] == c["text"] for c in claims)
+                items.append((r, library_chunks(build_document(r["evidence"]), chunk_size), claims))
 
             if engine == "batched":
                 pairs = [(ch, c["text"]) for _, chunks, claims in items for c in claims for ch in chunks]
@@ -207,7 +216,7 @@ def score_file(scorer, recs: List[Dict[str, Any]], out_path: str, doc_format: st
                     if not claims:
                         per_item.append([])
                         continue
-                    doc = build_document(r["evidence"], r["question"], doc_format)
+                    doc = build_document(r["evidence"])
                     _, probs, used, _ = scorer.score(docs=[doc] * len(claims),
                                                      claims=[c["text"] for c in claims],
                                                      chunk_size=chunk_size)
@@ -221,6 +230,7 @@ def score_file(scorer, recs: List[Dict[str, Any]], out_path: str, doc_format: st
                 out = {
                     "answer_id": r["answer_id"],
                     "pair_sha256": r["pair_sha256"],
+                    "segmentation": SEGMENTATION,
                     "condition": r.get("condition", "original"),
                     "official_has_hallucination": bool(r["official_has_hallucination"]),
                     "n_chunks": len(chunks),
@@ -241,7 +251,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config")
     ap.add_argument("--set", choices=["tune", "dev"])
-    ap.add_argument("--doc-format", nargs="+", default=None)
     ap.add_argument("--chunk-size", type=int, default=None,
                     help="override chunk size in words (default: config fixed.chunk_size_words)")
     ap.add_argument("--limit", type=int, default=None, help="score at most N responses per file")
@@ -253,6 +262,7 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config(args.config)
+    ensure_nltk()  # the library's document chunking uses nltk punkt
     if args.readme_check:
         readme_check(cfg)
         return 0
@@ -261,16 +271,14 @@ def main() -> int:
 
     chunk = args.chunk_size or cfg["fixed"]["chunk_size_words"]
     fixed = chunk == cfg["fixed"]["chunk_size_words"]
-    formats = args.doc_format or cfg["search"]["doc_format"]
+    assert cfg["fixed"]["doc_format"] == "evidence", "only the evidence document is implemented"
     sets = list(record_sets(cfg, args.set))
     scorer = load_scorer(cfg)
-    sdir = os.path.join(out_dir(cfg), "scores")
-    os.makedirs(sdir, exist_ok=True)
-    for fmt_ in formats:
-        for name, recs in sets:
-            path = os.path.join(sdir, f"{name}__{fmt_}__c{chunk}{args.tag}.jsonl")
-            score_file(scorer, recs, path, fmt_, chunk, require_single_chunk=fixed,
-                       limit=args.limit, engine=args.engine)
+    od = out_dir(cfg)
+    os.makedirs(os.path.join(od, "scores"), exist_ok=True)
+    for name, recs in sets:
+        score_file(scorer, recs, score_path(od, name, chunk, args.tag), chunk,
+                   require_single_chunk=fixed, limit=args.limit, engine=args.engine)
     return 0
 
 

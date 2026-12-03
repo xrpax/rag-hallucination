@@ -2,7 +2,7 @@
 #
 # Workflow (see Minicheck/README.md):
 #   1. score.py  --set tune     scores the tuning set (RAGTruth QA official train, original evidence)
-#   2. tune.py                  picks the settings + threshold on the tuning set, writes frozen.json
+#   2. tune.py                  picks aggregation (min/mean) + threshold on the tuning set, writes frozen.json
 #   3. score.py  --set dev      scores our dev condition files with the same model
 #   4. evaluate.py              applies frozen.json unchanged to every dev condition, writes the report
 #
@@ -24,12 +24,17 @@ fixed:
   # record in one chunk (~1,300 tokens + claim < 2,048). Checked by score.py: it fails
   # if any record produces more than one chunk at this size.
   chunk_size_words: 1000
-  # Sensitivity check only (evaluate.py --chunk-check): the library default.
+  # Sensitivity check only (evaluate.py chunk check): the library default.
   default_chunk_size_words: 500
-  # Answer -> claims: nltk sent_tokenize within each newline-separated block (the same
-  # splitter the library uses for documents). Pieces without any letter or digit
-  # (stray bullets, "-") are dropped.
-  sentence_splitter: nltk_punkt_per_line
+  # Answer -> claims: split_sentences from src/detector_inputs.py, the splitter shared by
+  # every detector (configs/detectors.yaml -> segmentation). Its version (rule-v1) is
+  # written into every score row and checked by tune.py and evaluate.py.
+  sentence_splitter: detector_inputs.split_sentences
+  # What MiniCheck sees as the document: the evidence passages only (how MiniCheck was
+  # trained and evaluated; DeBERTa and HHEM never see the question either).
+  doc_format: evidence
+  # Every sentence is scored and counted, refusals and preambles included (shared
+  # segmentation rule: nothing is filtered out).
 
 # Tuning set: RAGTruth QA, official TRAIN split, original evidence, same eligibility rules
 # as the base dataset (configs/data_prep.yaml: pure refusals out, cross-split content
@@ -40,32 +45,16 @@ tuning_set:
   # question never touch tuning). Set to false to tune on literally all of train.
   exclude_dev_sources: true
 
-# Settings searched on the tuning set. Every combination is scored; the one with the
-# highest tuning-set AUROC wins (ties -> earlier in the lists below = closer to the
-# library's own behaviour). The threshold is then chosen for that combination.
+# The only things tuned on the tuning set.
 search:
-  # What MiniCheck sees as the document.
-  #   evidence           the passages only (how MiniCheck was trained and evaluated)
-  #   question_evidence  "Question: <q>\n\n" + passages
-  doc_format: [evidence, question_evidence]
   # Sentence probabilities -> one response support score.
-  #   min   weakest sentence (what Bespoke-MiniCheck-7B does internally)
+  #   min   weakest sentence (shared convention: answer risk = max sentence risk)
   #   mean  average sentence
+  # The one with the higher tuning-set AUROC wins (ties -> min).
   aggregation: [min, mean]
-  # Sentences that only refuse ("Unable to answer based on given passages.") make no
-  # factual claim. keep = score them like any sentence; drop = leave them out of the
-  # aggregation (a response with nothing left counts as fully supported).
-  refusal_sentences: [keep, drop]
-  # Threshold: flag a response as hallucinated when its support score < tau.
-  # tau is chosen to maximise balanced accuracy on the tuning set.
+  # Threshold for the chosen aggregation: flag a response as hallucinated when its
+  # support score < tau. tau maximises balanced accuracy on the tuning set.
   threshold_metric: balanced_accuracy
-
-# Regexes (case-insensitive, matched with re.search) that mark a sentence as a refusal.
-refusal_patterns:
-  - "unable to answer"
-  - "(cannot|can't|can not|not able to|unable to) (be )?(answer|determine|provide an answer)"
-  - "(passages|passage|given information|provided information|context) (do|does) not (contain|provide|mention|include|specify|state)"
-  - "no (relevant )?information (is )?(provided|given|available)"
 
 evaluate:
   bootstrap_samples: 2000
@@ -73,16 +62,17 @@ evaluate:
   conditions:
     original: data/processed/original_dev.jsonl
     irrelevant_random: data/processed/irrelevant_random_dev.jsonl
-    irrelevant_topical: data/processed/irrelevant_topical_dev.jsonl
     contradictory: data/processed/contradictory_dev.jsonl
   # Conditions whose ground truth is 1 for every record by team policy
   # (docs/contradictory.md: a reviewed conflicting passage makes the record "not fully
   # grounded"). The official RAGTruth label describes the answer, not this evidence, so these
   # conditions are left out of the official-label tables and analysed on their own:
-  # flag rate, paired flips on originally passed clean answers vs irrelevant_topical (the
-  # matched control), and the support change of the contradicted (target) sentence.
+  # flag rate, paired flips on originally passed clean answers vs irrelevant_random (the
+  # matched control, docs/analysis_plan.md section 5), and the support change of the
+  # contradicted (target) sentence. irrelevant_topical is out of the study's scope
+  # (team decision 2026-12-01) and is not scored.
   policy_all_positive: [contradictory]
-  matched_control: irrelevant_topical
+  matched_control: irrelevant_random
 
 paths:
   outputs: Minicheck/outputs
