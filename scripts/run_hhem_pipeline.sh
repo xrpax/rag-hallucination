@@ -43,7 +43,7 @@ for S in $SETTINGS; do
       --conditions $CONDITIONS --premise "$PREMISE"
 
   echo "=== evaluating ${SPLIT} ${S} against the frozen threshold ==="
-  $PY src/evaluate_hhem.py --setting "$S" --split "$SPLIT"
+  $PY src/evaluate_hhem.py --setting "$S" --split "$SPLIT" --conditions $CONDITIONS
 
   echo "=== shared hypothesis tests, ${S} ==="
   $PY src/make_predictions.py --detector hhem --setting "$S" --split "$SPLIT"

@@ -6,8 +6,9 @@
 
 Mirrors src/evaluate_deberta.py (same metrics, same source-level bootstrap, same
 transition definitions) so the detectors' dev results read alike. Conditions come from
-configs/detectors.yaml, so `irrelevant_topical`, which is out of scope, is skipped even
-though the dev runs contain it.
+--conditions if given, otherwise from configs/detectors.yaml -> conditions. The pipeline
+(scripts/run_hhem_pipeline.sh) passes all four, including `irrelevant_topical`, which is
+back in scope (docs/analysis_plan.md section 2) while the config list still omits it.
 
   * Per condition, against the ground truth in configs/detectors.yaml -> hhem.ground_truth
     (same convention as DeBERTa): RAGTruth official labels, except that a condition with
@@ -47,6 +48,9 @@ def main() -> int:
     ap.add_argument("--setting", choices=["s1", "s2"], required=True)
     ap.add_argument("--split", default="dev", choices=["dev", "test"],
                     help="which split to evaluate; the frozen threshold is unchanged")
+    ap.add_argument("--conditions", nargs="+", default=None,
+                    help="conditions to evaluate (default: configs/detectors.yaml -> "
+                         "conditions); same option as evaluate_deberta.py")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -65,7 +69,16 @@ def main() -> int:
     tau = frozen["threshold"]
     rows = read_jsonl(ans_path)
 
-    conditions = [c for c in cfg["conditions"] if any(r["condition"] == c for r in rows)]
+    wanted = args.conditions or cfg["conditions"]
+    missing = [c for c in wanted if not any(r["condition"] == c for r in rows)]
+    if missing:
+        print(f"ERROR: {os.path.relpath(ans_path, PROJECT_ROOT)} has no scores for "
+              f"{missing}; score them with run_hhem.py first")
+        return 1
+    conditions = list(wanted)
+    if conditions[0] != "original":
+        print("ERROR: --conditions must start with original (transitions are against it)")
+        return 1
     by: Dict[str, Dict[str, Dict]] = {c: {} for c in conditions}
     for r in rows:
         if r["condition"] in by:

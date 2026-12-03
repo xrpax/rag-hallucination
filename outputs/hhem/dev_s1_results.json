@@ -85,6 +85,7 @@
   "conditions": [
     "original",
     "irrelevant_random",
+    "irrelevant_topical",
     "contradictory"
   ],
   "ground_truth": {
@@ -151,6 +152,34 @@
       "flag_rate": 0.49,
       "mean_risk": 0.66318106
     },
+    "irrelevant_topical": {
+      "n": 200,
+      "positives": 100,
+      "auroc": 0.8587,
+      "auroc_ci": [
+        0.8096129837702871,
+        0.9065656565656566
+      ],
+      "balanced_accuracy_ci": [
+        0.7385111152624697,
+        0.8483004385964912
+      ],
+      "tp": 78,
+      "fp": 19,
+      "tn": 81,
+      "fn": 22,
+      "precision": 0.8041237113402062,
+      "recall": 0.78,
+      "specificity": 0.81,
+      "fpr": 0.18999999999999995,
+      "fnr": 0.21999999999999997,
+      "f1": 0.7918781725888325,
+      "balanced_accuracy": 0.795,
+      "accuracy": 0.795,
+      "flagged": 97,
+      "flag_rate": 0.485,
+      "mean_risk": 0.6628323349999999
+    },
     "contradictory": {
       "n": 200,
       "positives": 200,
@@ -169,6 +198,21 @@
       "risk_decreased": 4,
       "flip_up": 0,
       "flip_down": 0,
+      "mcnemar_p": 1.0,
+      "grounded_eligible": 80,
+      "grounded_flip_means": "false alarm",
+      "grounded_false_alarm": 0,
+      "grounded_missed_conflict": null,
+      "ungrounded_induced_miss": 0,
+      "ungrounded_eligible": 78
+    },
+    "irrelevant_topical": {
+      "n": 200,
+      "mean_delta_risk": -0.0007520850000000001,
+      "risk_increased": 0,
+      "risk_decreased": 13,
+      "flip_up": 0,
+      "flip_down": 1,
       "mcnemar_p": 1.0,
       "grounded_eligible": 80,
       "grounded_flip_means": "false alarm",
@@ -224,6 +268,11 @@
       "detail": "200/200"
     },
     {
+      "check": "irrelevant_topical: every dev answer scored",
+      "ok": true,
+      "detail": "200/200"
+    },
+    {
       "check": "contradictory: every dev answer scored",
       "ok": true,
       "detail": "200/200"
@@ -244,5 +293,5 @@
       "detail": "15/200"
     }
   ],
-  "code_revision": "210fd5dae8d74bc8d146e75e4ab3b94e3e69deb2"
+  "code_revision": "37317682d5ff5182ee6a0ca17cb2fb5e2c791206"
 }
