@@ -1,4 +1,4 @@
-"""Shared helpers for the MiniCheck detector: config, claim splitting, documents,
+"""Shared helpers for the MiniCheck detector: config, claims (shared splitter), documents,
 aggregation and metrics. No model code here (see score.py)."""
 
 from __future__ import annotations
@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 import sys
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -16,6 +15,8 @@ import yaml
 MC_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(MC_DIR)
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
+
+from detector_inputs import SEGMENTATION_VERSION as SEGMENTATION, split_sentences  # noqa: E402
 
 NLTK_DIR = os.path.join(MC_DIR, "nltk_data")
 
@@ -52,6 +53,7 @@ def write_json(path: str, obj: Any) -> None:
 # --------------------------------------------------------------------------------------
 
 def ensure_nltk() -> None:
+    """The library's document chunking (sent_tokenize_with_newlines) needs nltk punkt."""
     import nltk
     if NLTK_DIR not in nltk.data.path:
         nltk.data.path.insert(0, NLTK_DIR)
@@ -61,47 +63,28 @@ def ensure_nltk() -> None:
         nltk.download("punkt_tab", download_dir=NLTK_DIR, quiet=True)
 
 
-_HAS_ALNUM = re.compile(r"[A-Za-z0-9]")
+def claims_of(answer: str) -> List[Dict[str, Any]]:
+    """Answer -> claims, using the splitter shared by every detector
+    (src/detector_inputs.split_sentences, version SEGMENTATION). Each claim is
+    {"index", "start", "end", "text"} with answer[start:end] == text."""
+    return [dict(c) for c in split_sentences(answer)]
 
 
-def split_claims(answer: str) -> List[Dict[str, Any]]:
-    """Answer -> sentences with character offsets into the original answer.
-
-    nltk sent_tokenize within each newline-separated block (the library's own document
-    splitter). Pieces with no letter or digit are dropped. Offsets are found by searching
-    forward in the answer, so they always satisfy answer[start:end] == text.
-    """
-    from nltk.tokenize import sent_tokenize
-    ensure_nltk()
-    claims: List[Dict[str, Any]] = []
-    cursor = 0
-    for block in answer.split("\n"):
-        for sent in sent_tokenize(block):
-            sent = sent.strip()
-            if not sent:
-                continue
-            start = answer.find(sent, cursor)
-            if start < 0:  # should not happen; fall back to an unanchored search
-                start = answer.find(sent)
-            end = start + len(sent)
-            cursor = max(cursor, end)
-            if _HAS_ALNUM.search(sent):
-                claims.append({"text": sent, "start": start, "end": end})
-    return claims
+def build_document(evidence: Sequence[Dict[str, Any]]) -> str:
+    """The document MiniCheck checks claims against: the evidence passages only."""
+    return "\n\n".join(item["text"] for item in evidence)
 
 
-def build_document(evidence: Sequence[Dict[str, Any]], question: str, doc_format: str) -> str:
-    passages = "\n\n".join(item["text"] for item in evidence)
-    if doc_format == "evidence":
-        return passages
-    if doc_format == "question_evidence":
-        return f"Question: {question}\n\n{passages}"
-    raise ValueError(f"unknown doc_format {doc_format!r}")
+def score_path(od: str, name: str, chunk: int, tag: str = "") -> str:
+    """outputs/scores/<name>__evidence__c<chunk>__<segmentation><tag>.jsonl"""
+    return os.path.join(od, "scores", f"{name}__evidence__c{chunk}__{SEGMENTATION}{tag}.jsonl")
 
 
-def refusal_flags(claims: Sequence[str], patterns: Sequence[str]) -> List[bool]:
-    regs = [re.compile(p, re.I) for p in patterns]
-    return [any(r.search(c) for r in regs) for c in claims]
+def check_segmentation(rows: Iterable[Dict[str, Any]], path: str) -> None:
+    """Refuse score files written with another sentence splitter."""
+    bad = {r.get("segmentation") for r in rows} - {SEGMENTATION}
+    if bad:
+        raise SystemExit(f"{path}: segmentation {sorted(map(str, bad))} != {SEGMENTATION}; re-score")
 
 
 def overlaps_span(start: int, end: int, labels: Sequence[Dict[str, Any]]) -> bool:
@@ -112,17 +95,13 @@ def overlaps_span(start: int, end: int, labels: Sequence[Dict[str, Any]]) -> boo
 # Aggregation: sentence support probabilities -> one response support score
 # --------------------------------------------------------------------------------------
 
-def response_support(probs: Sequence[float], is_refusal: Sequence[bool],
-                     aggregation: str, refusal_sentences: str) -> float:
-    vals = [p for p, r in zip(probs, is_refusal) if not (refusal_sentences == "drop" and r)]
-    if not vals:
-        # No checkable claim left (only refusals, or an answer with no sentences):
-        # nothing is asserted, so nothing is unsupported.
-        return 1.0
+def response_support(probs: Sequence[float], aggregation: str) -> float:
+    if not len(probs):
+        raise ValueError("response has no claims")  # never happens with split_sentences on dev/tune
     if aggregation == "min":
-        return float(min(vals))
+        return float(min(probs))
     if aggregation == "mean":
-        return float(sum(vals) / len(vals))
+        return float(sum(probs) / len(probs))
     raise ValueError(f"unknown aggregation {aggregation!r}")
 
 
@@ -176,6 +155,21 @@ def best_threshold(y: Sequence[int], support: Sequence[float]) -> Tuple[float, f
         ba = ((pred & (y == 1)).sum() / pos + (~pred & (y == 0)).sum() / neg) / 2
         if ba > best[0] + 1e-12 or (abs(ba - best[0]) <= 1e-12 and abs(t - 0.5) < abs(best[1] - 0.5)):
             best = (float(ba), float(t))
+    return best[1], best[0]
+
+
+def best_threshold_f1(y: Sequence[int], support: Sequence[float]) -> Tuple[float, float]:
+    """tau maximising F1 (flag iff support < tau). Same candidates as best_threshold.
+    Ties -> the larger tau (flags more), as HHEM's first dev summary did
+    (scripts/hhem_dev_summary.py: ties -> the lower risk threshold)."""
+    s = np.unique(np.asarray(support, dtype=float))
+    cands = np.concatenate([[s[0] - 1e-9], (s[:-1] + s[1:]) / 2, [s[-1] + 1e-9]])
+    y = np.asarray(y, dtype=int)
+    best = (-1.0, 0.0)
+    for t in cands:
+        f1 = confusion(y, support, t)["f1"]
+        if f1 > best[0] + 1e-12 or (abs(f1 - best[0]) <= 1e-12 and t > best[1]):
+            best = (float(f1), float(t))
     return best[1], best[0]
 
 

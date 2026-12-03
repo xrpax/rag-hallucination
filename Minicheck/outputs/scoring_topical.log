@@ -1,0 +1,22 @@
+W1202 22:03:04.840000 73018 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c1000__rule-v1.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c1000__rule-v1.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_topical__evidence__c1000__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 798 pairs, 156s (5.1 pairs/s, eta 2.6 min)
+  200/200 responses, 1578 pairs, 362s (4.4 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c1000__rule-v1.jsonl: 200 done, 0 to go
+C1000 DONE
+W1202 22:09:14.379000 73176 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+[model] flan-t5-large on mps:0, dtype torch.float32
+[score] Minicheck/outputs/scores/dev_original__evidence__c500__rule-v1.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_random__evidence__c500__rule-v1.jsonl: 200 done, 0 to go
+[score] Minicheck/outputs/scores/dev_irrelevant_topical__evidence__c500__rule-v1.jsonl: 0 done, 200 to go
+  100/200 responses, 837 pairs, 234s (3.6 pairs/s, eta 3.9 min)
+  200/200 responses, 1632 pairs, 493s (3.3 pairs/s, eta 0.0 min)
+[score] Minicheck/outputs/scores/dev_contradictory__evidence__c500__rule-v1.jsonl: 200 done, 0 to go
+ALL DONE

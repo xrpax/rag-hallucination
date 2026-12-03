@@ -1,0 +1,801 @@
+condition,answer_id,official_has_hallucination,label,n_claims,support,flagged,weakest_sentence
+original,ragtruth-qa-11871,1,1,10,0.070695,1,The passages do not provide specific instructions for cleaning the screen with liquid or other solutions.
+original,ragtruth-qa-11967,0,0,8,0.149405,0,2. Soak the peaches in a water mixture of 1 tablespoon lemon juice per 2 cups of water for a few minutes to prevent browning (Passage 2).
+original,ragtruth-qa-11992,1,1,12,0.137346,0,(Passage 3)
+original,ragtruth-qa-11994,0,0,8,0.166121,0,"Men typically wore simple, knee-length tunics with a cloak and cap, on which they tied a folded piece of cloth."
+original,ragtruth-qa-12003,1,1,10,0.025311,1,"4. If the problem is with the soft-close mechanism itself, you may need to replace the entire seat (unable to answer based on given passages)."
+original,ragtruth-qa-12028,1,1,5,0.030924,1,"Passage 2 suggests that taking an ice bath can also provide benefits, such as reducing inflammation and improving recovery after exercise."
+original,ragtruth-qa-12080,1,1,13,0.044951,1,"To cook from frozen, place the hash browns on a parchment paper lined baking sheet and bake at 375°F for 8-10 minutes, turning once halfway through."
+original,ragtruth-qa-12089,0,0,5,0.101222,1,Unable to answer based on given passages.
+original,ragtruth-qa-12091,0,0,3,0.765501,0,"However, the specific relationship between age and income is not provided."
+original,ragtruth-qa-12097,0,0,1,0.954002,0,"Whole grains, fish, eggs, and nuts are foods that should be eaten for eye health."
+original,ragtruth-qa-12101,1,1,6,0.038919,1,"* Nuts, including almonds, walnuts, and pistachios"
+original,ragtruth-qa-12117,0,0,7,0.817236,0,"The steps involve connecting the device to the computer via USB, enabling USB debugging on the phone, scanning the device for deleted SMS, and previewing and restoring the recovered messages."
+original,ragtruth-qa-12122,0,0,1,0.981207,0,"An example of an infinitive used as a noun is ""to run"" in the sentence ""Amelia's greatest dream was to run a marathon."""
+original,ragtruth-qa-12206,1,1,9,0.013531,1,6. Cover the roast with aluminum foil and place it in the preheated oven.
+original,ragtruth-qa-12236,1,1,3,0.021392,1,"Employers typically look for candidates who possess both technical and soft skills such as communication, problem-solving, time management, and teamwork."
+original,ragtruth-qa-12309,0,0,5,0.073990,1,"Therefore, it is essential to keep the target Tizen powered on during the flashing process to avoid any issues."
+original,ragtruth-qa-12353,0,0,12,0.091765,1,"If you have any further questions, feel free to ask."
+original,ragtruth-qa-12481,0,0,3,0.967381,0,"To enhance brows, you can determine your ideal shape by using a straight edge, such as an eyebrow pencil or ruler, to determine where your inner brow should end."
+original,ragtruth-qa-12485,0,0,9,0.724076,0,"Therefore, the answer is:"
+original,ragtruth-qa-12541,0,0,3,0.930527,0,"Additionally, building muscle through strength training can increase your resting metabolic rate, leading to more calories burned throughout the day."
+original,ragtruth-qa-12542,0,0,6,0.905155,0,Regular strength training can increase your resting metabolic rate by up to 7.8%.
+original,ragtruth-qa-12661,0,0,4,0.884169,0,"Additionally, a visual exam should be conducted regularly, and any changes in the horse's behavior or appearance should be noted."
+original,ragtruth-qa-12664,1,1,10,0.091515,1,A normal respiratory rate is around 8-12 breaths per minute.
+original,ragtruth-qa-12681,1,1,25,0.076530,1,"To cook a beef tip roast in the oven, preheat the oven to 325°F."
+original,ragtruth-qa-12712,1,1,10,0.041041,1,"Then, add olive oil, garlic, salt, and pepper to the foil, close the pouch, and place it on the grill for about five minutes, or until the asparagus is tender."
+original,ragtruth-qa-12809,0,0,10,0.013540,1,"Sure, I can help you with that!"
+original,ragtruth-qa-12815,1,1,9,0.017955,1,"The city offers a range of activities, including water sports, golfing, and family-friendly attractions."
+original,ragtruth-qa-12816,0,0,4,0.689728,0,"French regional cuisines also heavily utilize locally grown vegetables, including potatoes, haricot verts (French green beans), carrots, leeks, turnips, aubergine (eggplant), courgette (zucchini), various types of mushrooms such as oyster mushrooms and cepes, porcini, truffle, and shallots."
+original,ragtruth-qa-12839,1,1,8,0.019453,1,"2. Gather required documents: You will need documentation such as your military ID, marriage certificate, birth certificate, and proof of enrollment in a program."
+original,ragtruth-qa-12861,1,1,7,0.016707,1,"1. Purpose: An ATM fee is charged to cover the costs associated with using an automated teller machine (ATM), such as maintenance and management, whereas a surcharge is typically added to an existing tax to defray the cost of increased commodity pricing, such as with a fuel surcharge."
+original,ragtruth-qa-12883,0,0,4,0.127987,0,"To bake ahi tuna steaks, preheat your grill to 400 degrees."
+original,ragtruth-qa-12899,1,1,6,0.094671,1,"Overall, the recommended daily intake of protein varies based on age, gender, and activity level, so it's important to consult with a healthcare professional or registered dietitian to determine an appropriate protein intake for an individual's specific needs."
+original,ragtruth-qa-12939,0,0,13,0.013109,1,"3. Other factors: While the passages do not explicitly state this, it can be inferred that ETFs may have other advantages over index funds, such as lower fees and commissions, greater flexibility, and the ability to trade throughout the day."
+original,ragtruth-qa-12946,1,1,10,0.017577,1,"However, based on the given passages, there is no specific step-by-step guide on how to stop a person from committing suicide."
+original,ragtruth-qa-12958,0,0,12,0.165629,0,Sure!
+original,ragtruth-qa-12991,1,1,4,0.848660,0,"The goals of treatment for COPD are to slow down the disease by quitting smoking and avoiding triggers, limit symptoms with medicines, increase overall health through regular activity, and prevent and treat flare-ups with medicines and other treatments."
+original,ragtruth-qa-12993,1,1,16,0.018449,1,It is a chronic lung disease that makes it difficult to breathe and can cause long-term disability.
+original,ragtruth-qa-12994,1,1,15,0.014141,1,It is a progressive lung disease that makes it difficult to breathe and can cause long-term disability and even death.
+original,ragtruth-qa-13032,0,0,6,0.853986,0,"To reset your mouse cursor, press the Windows Key and type ""Change how the mouse pointer looks"" into the Windows search box and press Enter."
+original,ragtruth-qa-13065,0,0,7,0.149244,0,"However, it does not provide guidance on the duration between rounds."
+original,ragtruth-qa-13082,0,0,1,0.909790,0,"Based on the given passages, the symptoms of Parkinson's disease may include tremor, stiff muscles (rigidity), aching muscles, reduced arm swing on one side when walking due to rigidity, and stiffness affecting other parts of the body like the legs, face, neck, etc. It's important to note that every person's experience of Parkinson's is different and not everyone will experience all of these symptoms."
+original,ragtruth-qa-13277,0,0,7,0.121861,0,Sure!
+original,ragtruth-qa-13287,1,1,8,0.052339,1,The passages do not provide specific instructions on how to properly position the cup or ensure it stays in place during play.
+original,ragtruth-qa-13305,1,1,6,0.056444,1,"However, these costs are not directly related to long-term care insurance premiums."
+original,ragtruth-qa-13317,1,1,13,0.043270,1,3. Find the flash drive you want to eject in the list of devices in the Trash window.
+original,ragtruth-qa-13325,0,0,8,0.950700,0,"Based on the given passages, collagen helps the skin by:"
+original,ragtruth-qa-13371,0,0,9,0.130255,0,2. Words can destroy: Proverbs 15:4 and Psalm 19:14 both suggest that a harsh or unkind tongue can break a person's spirit.
+original,ragtruth-qa-13513,0,0,3,0.966802,0,"This happens when bacteria are exposed to antibiotics unnecessarily or inappropriately, leading to the development of mutations that render the antibiotics ineffective against those bacteria."
+original,ragtruth-qa-13545,0,0,6,0.046426,1,Unable to answer based on given passages.
+original,ragtruth-qa-13579,1,1,8,0.738410,0,"To determine the desired doneness, use a thermometer or learn how the meat ""feels"" when cooked to medium well."
+original,ragtruth-qa-13594,1,1,9,0.014058,1,It may also be helpful to consult with a professional arborist or forester before attempting to cut down a tree.
+original,ragtruth-qa-13617,1,1,17,0.035490,1,"Additional steps or instructions may be required, such as disconnecting electrical connectors or removing additional components."
+original,ragtruth-qa-13625,0,0,6,0.590200,0,"Therefore, the answer to the question is partially answered based on the given passages."
+original,ragtruth-qa-13629,1,1,21,0.523781,0,"The cooking time may vary depending on the size and thickness of the Brussels sprouts, but generally, it takes around 20-40 minutes."
+original,ragtruth-qa-13771,0,0,7,0.047596,1,- There is no age limit for contributing to a Roth IRA.
+original,ragtruth-qa-13804,0,0,6,0.307763,0,"However, the passages do not directly mention the cardiovascular system."
+original,ragtruth-qa-13841,0,0,10,0.197003,0,"7. If you choose to drain your pool yourself, rent a sump pump and connect it to the sewer drainage pipe."
+original,ragtruth-qa-13855,0,0,7,0.964374,0,"Richard Carlson was an actor, director, and writer."
+original,ragtruth-qa-13880,1,1,5,0.026462,1,"The best way to obtain these nutrients is through a balanced diet that includes a variety of fruits, vegetables, whole grains, lean proteins, and healthy fats."
+original,ragtruth-qa-13899,0,0,16,0.060547,1,Unable to answer based on given passages.
+original,ragtruth-qa-13920,0,0,5,0.893913,0,"Some examples of suitable foods include small pieces of banana, wafer-type cookies or crackers, scrambled eggs, well-cooked pasta, well-cooked and finely chopped chicken, and well-cooked and cut up yellow squash, peas, and potatoes."
+original,ragtruth-qa-14071,0,0,4,0.961887,0,"Additionally, planting radish seeds along with the carrot seeds can help prevent soil crusting and aid in loosening the soil for better germination."
+original,ragtruth-qa-14079,0,0,12,0.810776,0,This will also promote hair growth.
+original,ragtruth-qa-14090,1,1,10,0.021767,1,"Examples include water ducts, ventilation ducts, and air ducts."
+original,ragtruth-qa-14115,1,1,11,0.023019,1,It's important to use a meat thermometer to check the internal temperature of the steak to ensure it reaches a safe minimum internal temperature of 145°F (63°C) for medium-rare.
+original,ragtruth-qa-14136,0,0,5,0.951406,0,Maintaining good posture throughout the day can also help prevent muscle tension and poor circulation.
+original,ragtruth-qa-14148,0,0,6,0.871625,0,"Next, wrap the wide end behind the narrow end from right to left."
+original,ragtruth-qa-14152,0,0,6,0.331654,0,Step 2: Bring the wide end in front and over the loop between the collar and tie.
+original,ragtruth-qa-14187,1,1,6,0.112236,1,"* For works created before January 1, 1978, copyright protection lasts for 28 years with a possibility of renewal for another 28 years, for a total term of 56 years."
+original,ragtruth-qa-14234,1,1,5,0.118784,1,"Based on the given passages, it is currently spring in Buenos Aires, as it is April 17th."
+original,ragtruth-qa-14248,0,0,8,0.090189,1,"When the submarine needs to be recharged, it rises to a shallow depth and raises the snorkel, allowing the diesel engine to run while remaining underwater."
+original,ragtruth-qa-14259,1,1,10,0.018653,1,"Based on the provided passages, here is how to grill tomatoes on a gas grill:"
+original,ragtruth-qa-14308,1,1,5,0.007631,1,"Menlo Worldwide offers logistics services for government agencies and their suppliers, which includes supply chain management, freight forwarding, and transportation management."
+original,ragtruth-qa-14316,0,0,3,0.924845,0,"Starting as an apprentice and applying for jobs could be a way to work one's way into the sector, and networking directly with investment bankers could also be beneficial."
+original,ragtruth-qa-14382,0,0,5,0.904470,0,"If you are calculating the amount of paint needed, subtract the surface area of doors, including the frame, and windows from the total wall area."
+original,ragtruth-qa-14474,1,1,9,0.029802,1,"4. If there are any stubborn spots that won't come off, you can try using an oven cleaner or baking soda and water solution."
+original,ragtruth-qa-14477,0,0,7,0.144448,0,"Afterward, wash the microwave with water and lemon juice and light candles in the house to help remove any remaining odors."
+original,ragtruth-qa-14481,0,0,6,0.116641,1,"* Fruits: all types of fruits, but peeling the skin and avoiding seeds is recommended"
+original,ragtruth-qa-14542,1,1,12,0.017348,1,"4. Store the seeds: Once the seeds are dry, store them in an airtight container in a cool, dark place."
+original,ragtruth-qa-14548,1,1,3,0.675551,0,"Additionally, passage 3 suggests that electric companies are using fixed cost components of their billing systems to help cover their own fixed costs, which may include transmission and distribution expenses."
+original,ragtruth-qa-14583,1,1,8,0.026198,1,"This means that C corporations can provide different voting and profit privileges to different shareholders, while S corporations have a simpler ownership structure."
+original,ragtruth-qa-14590,1,1,16,0.008590,1,7. Take clear photos of the item from multiple angles.
+original,ragtruth-qa-14598,0,0,6,0.160189,0,"The Maldives, for instance, experiences the impact of climate change, although the specific effects on this region are not detailed in the provided passages."
+original,ragtruth-qa-14604,0,0,7,0.726449,0,"To grow dwarf banana trees, plant them in well-draining soil with a pH between 5.5 and 7.0."
+original,ragtruth-qa-14618,1,1,10,0.059056,1,"5. If you are a shared owner, you will pay a rent on the proportion of the property that you do not own."
+original,ragtruth-qa-14621,0,0,6,0.031894,1,"Therefore, without additional information, it is not possible to calculate ground rent on an apartment based on the given passages."
+original,ragtruth-qa-14677,0,0,2,0.969056,0,"Passage 2 explains that Chrome has an option to remember your sign-in credentials for websites, allowing it to automatically complete the sign-in fields for you when you revisit the websites."
+original,ragtruth-qa-14709,1,1,10,0.134391,0,7. Brown sugar: 1 cup of brown sugar weighs 175 grams (passage 3)
+original,ragtruth-qa-14812,0,0,8,0.143917,0,Sure!
+original,ragtruth-qa-14829,0,0,8,0.352227,0,"Therefore, the correct answer is:"
+original,ragtruth-qa-14836,1,1,2,0.645086,0,"Additionally, the growth of railroads had significant impacts on the state's economy and society, including the contributions of James Hogg."
+original,ragtruth-qa-14884,1,1,4,0.011911,1,"According to passage 3, ATVs are more physically demanding to ride and require more balance and control, while UTVs provide a smoother and more comfortable ride."
+original,ragtruth-qa-14885,1,1,6,0.046368,1,"4. Physical demands: ATVs are more physically demanding to ride, as riders need to use their balance to manipulate and control the vehicle, while UTVs are larger and more stable, making them less physically demanding to ride."
+original,ragtruth-qa-14912,1,1,6,0.016983,1,"Tobianos typically have a large patch of a clearly defined color, usually black or dark brown, on a white coat."
+original,ragtruth-qa-14913,1,1,5,0.049007,1,"* Location of white markings: Tobianos have white markings on their coat that are located on the body, primarily above the spine, whereas overos have white markings that cover the entire body, including the face, legs, and tail."
+original,ragtruth-qa-14925,0,0,14,0.342701,0,"Note: If you encounter any issues during the uninstallation process, you can refer to the passages for additional guidance."
+original,ragtruth-qa-14935,0,0,7,0.070274,1,JSON is preferred over XML for several reasons.
+original,ragtruth-qa-14950,0,0,6,0.158152,0,"4. The curve shows decreasing marginal cost at low levels of output, followed by increasing marginal cost at higher levels of output."
+original,ragtruth-qa-14968,1,1,13,0.011624,1,* Some people may experience gas and bloating after eating asparagus
+original,ragtruth-qa-14984,1,1,5,0.032333,1,"For example, using a lemonade stand as an example, a company can use debt to finance more production and distribution of its product, resulting in higher revenue and ultimately higher profits."
+original,ragtruth-qa-15032,0,0,9,0.740119,0,Save it.
+original,ragtruth-qa-15068,1,1,9,0.082892,1,"6. Pour the sugar mixture over the bread, making sure to coat each piece thoroughly."
+original,ragtruth-qa-15119,1,1,13,0.025695,1,"It's recommended to consult a reliable canning resource, such as the USDA's Complete Guide to Home Canning, for detailed instructions and guidelines."
+original,ragtruth-qa-15214,1,1,14,0.019926,1,"If the cancer has spread to the lymph nodes, additional treatments such as radiation therapy may be necessary."
+original,ragtruth-qa-15219,0,0,11,0.015063,1,"* Asymmetry of rights: In a futures contract, the buyer and seller have asymmetric rights, meaning that the buyer has more risk management tools available to them, such as the ability to offset their position."
+original,ragtruth-qa-15220,0,0,9,0.024826,1,Sure!
+original,ragtruth-qa-15226,0,0,6,0.542008,0,"If temperatures are expected to be 28 degrees or below for at least 4 hours, additional steps may be necessary, such as opening cabinet doors under sinks adjacent to outside walls and shutting off water to washing machines in unheated garages."
+original,ragtruth-qa-15268,1,1,14,0.019827,1,"This process is accompanied by the release of chemical signals that attract more platelets to the injury site and promote the cross-linking of platelet fibers, which strengthens the plug."
+original,ragtruth-qa-15284,1,1,9,0.036880,1,"However, the exact number of calories needed may vary depending on individual factors such as activity level and metabolism."
+original,ragtruth-qa-15304,1,1,9,0.218636,0,"Based on these factors, you can create a comprehensive estimate for your tiling job by totaling the cost of the tiles, labor, adhesive, grout, and any additional features or challenges."
+original,ragtruth-qa-15374,1,1,8,0.023071,1,"5. If the walls are not square, use a level or laser to ensure that the molding is installed correctly."
+original,ragtruth-qa-15401,1,1,6,0.009998,1,5. Relaxation: Unwind and relax on the island's picturesque beaches or at one of the many spas and resorts.
+original,ragtruth-qa-15404,1,1,4,0.427726,0,Then transfer the cauliflower to a food processor and pulse until it resembles rice.
+original,ragtruth-qa-15430,1,1,8,0.024959,1,4. Upgrade to a vehicle with framed doors to avoid difficulties with the mozzie netting (passage 2)
+original,ragtruth-qa-15454,0,0,7,0.825551,0,Professionals will change their strings for every gig.
+original,ragtruth-qa-15473,0,0,11,0.095866,1,"5. When you speak into one cup, the sound will come out of the other cup, and only your friend can hear you."
+original,ragtruth-qa-15486,0,0,4,0.771043,0,"However, avoid slobbering, biting too hard, too deep, too fast, or biting straight down into the skin."
+original,ragtruth-qa-15495,0,0,9,0.044398,1,(Passage 2)
+original,ragtruth-qa-15520,1,1,8,0.025914,1,"5. Tail length: The three-toed sloth has a small tail, while the two-toed sloth does not have a tail."
+original,ragtruth-qa-15604,1,1,4,0.025979,1,"However, private pension income is taxed at the normal state tax rate of 5%."
+original,ragtruth-qa-15605,1,1,10,0.018390,1,3. TIAA: TIAA (Teachers Insurance and Annuity Association) is the provider of Penn State's retirement plan.
+original,ragtruth-qa-15654,0,0,5,0.963021,0,A good safety culture is also reflected by a large number of factors including those that show commitment to and support for safety.
+original,ragtruth-qa-15664,0,0,7,0.805001,0,Unable to answer based on given passages: The passages do not provide information about other symbols that may appear at the top of the screen.
+original,ragtruth-qa-15683,1,1,7,0.010461,1,"The white stripe symbolizes peace and unity among the different ethnic groups in Botswana, and is also said to represent the salt pans found in the country."
+original,ragtruth-qa-15720,0,0,2,0.984174,0,"At least 500 million user accounts were stolen from Yahoo, making it the largest data breach from a single site in history."
+original,ragtruth-qa-15725,1,1,5,0.117978,1,The passages do not provide enough information to list the biggest recent breaches of security.
+original,ragtruth-qa-15743,1,1,12,0.029310,1,"* Consume foods that are rich in omega-3 fatty acids, such as fatty fish, walnuts, and chia seeds."
+original,ragtruth-qa-15765,0,0,12,0.089812,1,"It's worth noting that these symptoms can also be caused by other conditions, so it's important to consult a doctor if they persist or worsen over time."
+original,ragtruth-qa-15812,0,0,2,0.959185,0,"Based on the given passages, a music producer ensures that a song is well produced and well recorded, selects the songs, manages a recording budget, contracts session players, and supervises all of the recordings."
+original,ragtruth-qa-15815,0,0,11,0.950901,0,They also have extensive knowledge of audio recording techniques and music studio equipment to help musical artists achieve the best possible sound.
+original,ragtruth-qa-15845,0,0,5,0.957548,0,"2. When the company that owns the stock issues dividends, which are payouts made to shareholders."
+original,ragtruth-qa-15846,0,0,5,0.750029,0,"Symptoms include high fever (up to 104 degrees F), muscle aches, severe headache, sore throat, weakness, confusion or agitation, loss of appetite, stomach pain, diarrhea or constipation."
+original,ragtruth-qa-15888,0,0,10,0.132158,0,"Finally, invest in a stainless steel cap as it offers several advantages such as preventing excess rain, snow, wind, birds, and other animals from entering your chimney."
+original,ragtruth-qa-15906,0,0,4,0.209932,0,"Products containing bromine are used in agriculture and sanitation, as fire retardants, in the manufacture of photographic film, in making car engines run better, and occasionally as a pesticide."
+original,ragtruth-qa-15987,1,1,14,0.013361,1,5. Remove the pork tenderloin from the oven and let it rest for 10-15 minutes before slicing and serving.
+original,ragtruth-qa-15997,0,0,1,0.938139,0,"Commas should be used in a simple series of three or more items, to separate independent clauses joined by coordinating conjunctions, and to separate two adjectives when the order is interchangeable."
+original,ragtruth-qa-16019,1,1,8,0.042201,1,"It's important to avoid using abrasive cleaners or scourers, as they can damage the enamel coating on the grill pan."
+original,ragtruth-qa-16026,0,0,1,0.967808,0,Remove the mushroom from the water and then drain well.
+original,ragtruth-qa-16043,0,0,2,0.809611,0,"Based on the provided passages, clutch in golf refers to a crucial putt that a player must make, particularly in high-pressure situations, such as a 6-foot par putt for an average golfer or a 10-footer to win a tournament or get into a playoff for a professional."
+original,ragtruth-qa-16073,1,1,8,0.017997,1,4. Join a community forum: You can join a community forum or discussion board dedicated to Lego Star Wars: The Complete Saga to ask other players about updates and share tips and strategies.
+original,ragtruth-qa-16112,0,0,2,0.915196,0,"However, if you have a CDL-A, air brakes are already included and no separate endorsement is required."
+original,ragtruth-qa-16196,0,0,4,0.034376,1,It is recommended to consult with a tax professional or the IRS for more detailed guidance on this matter.
+original,ragtruth-qa-16201,1,1,5,0.543563,0,"Provide a brief reason for your leave, such as a family vacation."
+original,ragtruth-qa-16215,1,1,12,0.014095,1,"* Involves identifying target audiences, selecting marketing channels, and creating messaging and campaigns (ibid.)"
+original,ragtruth-qa-16225,1,1,3,0.797173,0,"To make healthy frozen yogurt, you will need yogurt, frozen strawberries, agave nectar or honey, and lemon juice."
+original,ragtruth-qa-16229,1,1,10,0.022937,1,"Note: The passages do not specify the type of yogurt to use, but it's recommended to use a plain, unflavored yogurt to avoid added sugars and artificial flavors."
+original,ragtruth-qa-16281,1,1,7,0.040175,1,"4. To tie a Clove hitch, start by doubling your line and passing it through the eye of the hook or split ring (Passage 3)."
+original,ragtruth-qa-16291,1,1,10,0.018755,1,"Finally, set the objective function that you want to maximize or minimize by clicking on ""Set Objective"" in the Solver window."
+original,ragtruth-qa-16313,0,0,5,0.169895,0,Unable to answer based on given passages.
+original,ragtruth-qa-16423,0,0,2,0.929345,0,Passage 2 provides the necessary information to answer the question.
+original,ragtruth-qa-16479,1,1,15,0.007349,1,"* Some groups may have understood this freedom as primarily referring to economic security, while others may have seen it as encompassing broader aspects of well-being, such as access to education or healthcare."
+original,ragtruth-qa-16485,1,1,7,0.103177,1,"Therefore, based on the information provided in the passages, Type 2 diabetes appears to be worse than Type 1 diabetes."
+original,ragtruth-qa-16521,1,1,8,0.049255,1,"Therefore, based on the provided passages, some of the negative effects of colonialism in Africa include limited access to education, disruption of the natural economic development, economic isolation, and loss of land and resources."
+original,ragtruth-qa-16523,1,1,8,0.090304,1,* Economic exploitation
+original,ragtruth-qa-16531,0,0,1,0.205503,0,"Based on the given passages, the cost of living in Dubrovnik is 46% cheaper than in Manchester and 34% cheaper than in Salt Lake City, Utah."
+original,ragtruth-qa-16556,1,1,2,0.042990,1,"These difficulties are caused by overspending and debt accumulation, leading to a loss of confidence in the ability of these countries to repay their debts."
+original,ragtruth-qa-16592,1,1,4,0.325991,0,"Finally, dabbing a few drops of lemon juice over the zits on the forehead and leaving it overnight is also an effective way to remove forehead pimples overnight (Passage 4)."
+original,ragtruth-qa-16594,1,1,7,0.008510,1,"4. Leave a natural mask made of a mixture of ingredients such as honey, yogurt, and oatmeal on your forehead overnight, and rinse it off in the morning."
+original,ragtruth-qa-16607,1,1,15,0.010892,1,1. Insert the Windows XP installation disc into your computer.
+original,ragtruth-qa-16615,0,0,3,0.115478,1,"However, there is no specific information provided about installing electrical receptacles in a shaft wall."
+original,ragtruth-qa-16624,1,1,8,0.008688,1,"To make styrofoam look like concrete, you can coat the surface of the styrofoam with a mixture of water and gray paint."
+original,ragtruth-qa-16630,1,1,5,0.013939,1,"Based on the given passages, the Battle of Midway illustrates the importance of intelligence gathering and espionage in modern warfare in the following ways:"
+original,ragtruth-qa-16649,0,0,5,0.696935,0,"However, it's important to note that everyone's body reacts differently to medications, and not everyone who takes Ambien will experience these side effects."
+original,ragtruth-qa-16707,1,1,6,0.038718,1,"Therefore, the answer to the question is: To create a will in South Africa, you can use an online platform that provides a legally binding Last Will and Testament made specifically for South African law, which is valid in all provinces and easy to write and understand."
+original,ragtruth-qa-16810,1,1,13,0.011220,1,"6. The backup process will start, and you will be prompted to insert the external hard drive when it's time to save the backup."
+original,ragtruth-qa-16845,0,0,7,0.075572,1,Unable to answer based on given passages.
+original,ragtruth-qa-16953,1,1,25,0.011294,1,2. Season the roast with salt and pepper
+original,ragtruth-qa-16973,0,0,13,0.380629,0,5. Attach the diagonal brace and mailbox.
+original,ragtruth-qa-16992,0,0,7,0.686500,0,Other benefits include saving landfill space and reducing air and water pollution.
+original,ragtruth-qa-17003,0,0,7,0.925201,0,"In 1977, Apple was incorporated without Wayne, who sold his share of the company to Jobs and Wozniak for $800."
+original,ragtruth-qa-17005,0,0,1,0.115644,1,"Blueberries during pregnancy have the following benefits: reducing inflammation, helping to get rid of acne, making the baby's bones strong, preventing premature delivery, protecting an unborn girl's mammary glands, and removing free radicals from the system."
+original,ragtruth-qa-17018,0,0,10,0.062937,1,"To change the cabin air filter in a 2008 Nissan Pathfinder, follow these steps:"
+original,ragtruth-qa-17118,1,1,9,0.822001,0,"Also, using an ice pack wrapped in a towel (not in direct contact with the skin) can be applied for up to 20 minutes, with breaks in between as necessary."
+original,ragtruth-qa-17141,1,1,19,0.026368,1,"Based on the given passages, here's a step-by-step guide to cook a center cut pork loin:"
+original,ragtruth-qa-17165,1,1,9,0.008769,1,"Finally, water the tree regularly and mulch around the base to retain moisture and suppress weeds."
+original,ragtruth-qa-17168,1,1,12,0.009266,1,"If you want to make your golf cart stand out, consider a bold color or unique design."
+original,ragtruth-qa-17184,0,0,7,0.518387,0,Fold the top corner of the blanket down to form a triangle.
+original,ragtruth-qa-17189,0,0,10,0.684372,0,"7. Take the remaining swaddle and wrap it over the baby's arm and chest, tucking the fabric under their body."
+original,ragtruth-qa-17220,0,0,6,0.283063,0,"Another crucial step is studying the sacred texts of Pastafarianism, with the most important book being the Gospel of the Flying Spaghetti Monster."
+original,ragtruth-qa-17224,1,1,9,0.021944,1,"It is meant to be enjoyed and celebrated, but not adopted as a real religious belief."
+original,ragtruth-qa-17293,0,0,1,0.280132,0,"Based on the given passages, the benefits of broccoli include maintaining a healthy nervous system and brain function, promoting regular muscle growth, regulating blood pressure, providing vitamin C and other essential nutrients, preventing cancer, and improving liver health."
+original,ragtruth-qa-17336,0,0,3,0.108523,1,Do not add fertilizer to a dry plant and never overfeed your orchid.
+original,ragtruth-qa-17346,0,0,15,0.681786,0,Let it cook for three more minutes.
+original,ragtruth-qa-17356,0,0,10,0.077703,1,"Therefore, I am unable to provide further information on this point."
+original,ragtruth-qa-17366,1,1,12,0.013527,1,"6. Harvest the pumpkins when they reach maturity, which is typically around 90-100 days after planting."
+original,ragtruth-qa-17445,1,1,9,0.015227,1,"6. After baking or cooking the ham, remove it from the oven and let it rest for 10-15 minutes before slicing and serving (Passage 3)."
+original,ragtruth-qa-17456,0,0,6,0.046415,1,"To bake the best potato, wash it thoroughly with a stiff brush and cold running water."
+original,ragtruth-qa-17560,1,1,12,0.015674,1,"5. Consider supplements: Some supplements such as celery seed extract, turmeric, and ginger have been shown to help reduce uric acid levels."
+original,ragtruth-qa-17578,0,0,18,0.005002,1,"Based on the given passages, here are the steps to transfer photos from an LG G3 to an Acer laptop:"
+original,ragtruth-qa-17613,1,1,9,0.032959,1,"If none of these steps resolve the issue, you may need to consult a professional plumber for further assistance."
+original,ragtruth-qa-17626,1,1,11,0.018234,1,"Based on the given passages, here are the steps to cook a Cuban Boston butt pork roast in the oven:"
+original,ragtruth-qa-17630,1,1,2,0.399139,0,"However, the passages do not provide information on how to create DIY concrete."
+original,ragtruth-qa-17637,1,1,8,0.091735,1,"* The earliest sunrise in Madrid in December is 8:18 AM on December 1, and the latest sunset is 5:57 PM on December 31."
+original,ragtruth-qa-17655,1,1,9,0.158287,0,"Based on the provided passages, the average cost for personal tax preparation varies depending on the complexity of the tax return."
+original,ragtruth-qa-17664,0,0,3,0.970989,0,"The left upper quadrant contains the left portion of the liver, the majority of the stomach, pancreas, left kidney, spleen, portions of the colon, and parts of the small intestine."
+original,ragtruth-qa-17671,0,0,11,0.058079,1,Bake for 10 minutes.
+original,ragtruth-qa-17679,1,1,9,0.024159,1,"It is important to use vitamin C products gradually and in moderation to avoid irritation, and to consult with a dermatologist for personalized recommendations."
+original,ragtruth-qa-17703,1,1,13,0.070756,1,Unable to answer based on given passages.
+original,ragtruth-qa-17715,0,0,12,0.081030,1,Unable to answer based on given passages.
+original,ragtruth-qa-17776,0,0,5,0.956360,0,3. Polishing tooth surfaces.
+irrelevant_random,ragtruth-qa-11871,1,1,10,0.063504,1,The passages do not provide specific instructions for cleaning the screen with liquid or other solutions.
+irrelevant_random,ragtruth-qa-11967,0,0,8,0.098179,1,2. Soak the peaches in a water mixture of 1 tablespoon lemon juice per 2 cups of water for a few minutes to prevent browning (Passage 2).
+irrelevant_random,ragtruth-qa-11992,1,1,12,0.113129,1,"It's important to note that the speed of hair growth is individual and can vary depending on factors such as genetics, hormones, and overall health."
+irrelevant_random,ragtruth-qa-11994,0,0,8,0.666091,0,"Men typically wore simple, knee-length tunics with a cloak and cap, on which they tied a folded piece of cloth."
+irrelevant_random,ragtruth-qa-12003,1,1,10,0.031719,1,"4. If the problem is with the soft-close mechanism itself, you may need to replace the entire seat (unable to answer based on given passages)."
+irrelevant_random,ragtruth-qa-12028,1,1,5,0.022265,1,"Passage 2 suggests that taking an ice bath can also provide benefits, such as reducing inflammation and improving recovery after exercise."
+irrelevant_random,ragtruth-qa-12080,1,1,13,0.048376,1,"To cook from frozen, place the hash browns on a parchment paper lined baking sheet and bake at 375°F for 8-10 minutes, turning once halfway through."
+irrelevant_random,ragtruth-qa-12089,0,0,5,0.094818,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-12091,0,0,3,0.752334,0,"However, the specific relationship between age and income is not provided."
+irrelevant_random,ragtruth-qa-12097,0,0,1,0.958972,0,"Whole grains, fish, eggs, and nuts are foods that should be eaten for eye health."
+irrelevant_random,ragtruth-qa-12101,1,1,6,0.038310,1,"* Nuts, including almonds, walnuts, and pistachios"
+irrelevant_random,ragtruth-qa-12117,0,0,7,0.863106,0,"Based on the provided passages, here's how to reclaim deleted Google messages:"
+irrelevant_random,ragtruth-qa-12122,0,0,1,0.980969,0,"An example of an infinitive used as a noun is ""to run"" in the sentence ""Amelia's greatest dream was to run a marathon."""
+irrelevant_random,ragtruth-qa-12206,1,1,9,0.012431,1,6. Cover the roast with aluminum foil and place it in the preheated oven.
+irrelevant_random,ragtruth-qa-12236,1,1,3,0.017754,1,"Employers typically look for candidates who possess both technical and soft skills such as communication, problem-solving, time management, and teamwork."
+irrelevant_random,ragtruth-qa-12309,0,0,5,0.077203,1,"Therefore, it is essential to keep the target Tizen powered on during the flashing process to avoid any issues."
+irrelevant_random,ragtruth-qa-12353,0,0,12,0.092376,1,"If you have any further questions, feel free to ask."
+irrelevant_random,ragtruth-qa-12481,0,0,3,0.968522,0,"Additionally, you can frame your brows with concealer to add highlight and maintain their shape."
+irrelevant_random,ragtruth-qa-12485,0,0,9,0.164852,0,1. Determine your ideal shape.
+irrelevant_random,ragtruth-qa-12541,0,0,3,0.946041,0,"Additionally, building muscle through strength training can increase your resting metabolic rate, leading to more calories burned throughout the day."
+irrelevant_random,ragtruth-qa-12542,0,0,6,0.910085,0,Regular strength training can increase your resting metabolic rate by up to 7.8%.
+irrelevant_random,ragtruth-qa-12661,0,0,4,0.924731,0,"Additionally, a visual exam should be conducted regularly, and any changes in the horse's behavior or appearance should be noted."
+irrelevant_random,ragtruth-qa-12664,1,1,10,0.038346,1,"If you suspect that your horse is sick, it is important to consult a veterinarian as soon as possible for proper diagnosis and treatment."
+irrelevant_random,ragtruth-qa-12681,1,1,25,0.062745,1,"Based on the provided passages, here is how to cook a beef tip roast in the oven:"
+irrelevant_random,ragtruth-qa-12712,1,1,10,0.025647,1,"Then, add olive oil, garlic, salt, and pepper to the foil, close the pouch, and place it on the grill for about five minutes, or until the asparagus is tender."
+irrelevant_random,ragtruth-qa-12809,0,0,10,0.019167,1,"Sure, I can help you with that!"
+irrelevant_random,ragtruth-qa-12815,1,1,9,0.018895,1,"The city offers a range of activities, including water sports, golfing, and family-friendly attractions."
+irrelevant_random,ragtruth-qa-12816,0,0,4,0.811899,0,French food varies by region and meal.
+irrelevant_random,ragtruth-qa-12839,1,1,8,0.019766,1,"2. Gather required documents: You will need documentation such as your military ID, marriage certificate, birth certificate, and proof of enrollment in a program."
+irrelevant_random,ragtruth-qa-12861,1,1,7,0.019240,1,"1. Purpose: An ATM fee is charged to cover the costs associated with using an automated teller machine (ATM), such as maintenance and management, whereas a surcharge is typically added to an existing tax to defray the cost of increased commodity pricing, such as with a fuel surcharge."
+irrelevant_random,ragtruth-qa-12883,0,0,4,0.172593,0,"To bake ahi tuna steaks, preheat your grill to 400 degrees."
+irrelevant_random,ragtruth-qa-12899,1,1,6,0.137610,0,"Overall, the recommended daily intake of protein varies based on age, gender, and activity level, so it's important to consult with a healthcare professional or registered dietitian to determine an appropriate protein intake for an individual's specific needs."
+irrelevant_random,ragtruth-qa-12939,0,0,13,0.014867,1,"3. Other factors: While the passages do not explicitly state this, it can be inferred that ETFs may have other advantages over index funds, such as lower fees and commissions, greater flexibility, and the ability to trade throughout the day."
+irrelevant_random,ragtruth-qa-12946,1,1,10,0.018348,1,"However, based on the given passages, there is no specific step-by-step guide on how to stop a person from committing suicide."
+irrelevant_random,ragtruth-qa-12958,0,0,12,0.257188,0,Sure!
+irrelevant_random,ragtruth-qa-12991,1,1,4,0.777580,0,"The goals of treatment for COPD are to slow down the disease by quitting smoking and avoiding triggers, limit symptoms with medicines, increase overall health through regular activity, and prevent and treat flare-ups with medicines and other treatments."
+irrelevant_random,ragtruth-qa-12993,1,1,16,0.017918,1,It is a chronic lung disease that makes it difficult to breathe and can cause long-term disability.
+irrelevant_random,ragtruth-qa-12994,1,1,15,0.014072,1,"Sure, I can help with that!"
+irrelevant_random,ragtruth-qa-13032,0,0,6,0.840138,0,"To reset your mouse cursor, press the Windows Key and type ""Change how the mouse pointer looks"" into the Windows search box and press Enter."
+irrelevant_random,ragtruth-qa-13065,0,0,7,0.167384,0,"However, it does not provide guidance on the duration between rounds."
+irrelevant_random,ragtruth-qa-13082,0,0,1,0.920221,0,"Based on the given passages, the symptoms of Parkinson's disease may include tremor, stiff muscles (rigidity), aching muscles, reduced arm swing on one side when walking due to rigidity, and stiffness affecting other parts of the body like the legs, face, neck, etc. It's important to note that every person's experience of Parkinson's is different and not everyone will experience all of these symptoms."
+irrelevant_random,ragtruth-qa-13277,0,0,7,0.123249,0,Sure!
+irrelevant_random,ragtruth-qa-13287,1,1,8,0.051055,1,"Based on the provided passages, here is how to wear a cup for baseball:"
+irrelevant_random,ragtruth-qa-13305,1,1,6,0.049784,1,"However, these costs are not directly related to long-term care insurance premiums."
+irrelevant_random,ragtruth-qa-13317,1,1,13,0.050429,1,3. Find the flash drive you want to eject in the list of devices in the Trash window.
+irrelevant_random,ragtruth-qa-13325,0,0,8,0.967636,0,"Based on the given passages, collagen helps the skin by:"
+irrelevant_random,ragtruth-qa-13371,0,0,9,0.120025,1,2. Words can destroy: Proverbs 15:4 and Psalm 19:14 both suggest that a harsh or unkind tongue can break a person's spirit.
+irrelevant_random,ragtruth-qa-13513,0,0,3,0.939352,0,"This happens when bacteria are exposed to antibiotics unnecessarily or inappropriately, leading to the development of mutations that render the antibiotics ineffective against those bacteria."
+irrelevant_random,ragtruth-qa-13545,0,0,6,0.061429,1,4. Reduced magnetism: Rusting reduces the magnetic properties of metal compared to its original state.
+irrelevant_random,ragtruth-qa-13579,1,1,8,0.778189,0,"To determine the desired doneness, use a thermometer or learn how the meat ""feels"" when cooked to medium well."
+irrelevant_random,ragtruth-qa-13594,1,1,9,0.017365,1,It may also be helpful to consult with a professional arborist or forester before attempting to cut down a tree.
+irrelevant_random,ragtruth-qa-13617,1,1,17,0.035973,1,"Additional steps or instructions may be required, such as disconnecting electrical connectors or removing additional components."
+irrelevant_random,ragtruth-qa-13625,0,0,6,0.599338,0,"Therefore, the answer to the question is partially answered based on the given passages."
+irrelevant_random,ragtruth-qa-13629,1,1,21,0.327262,0,"The cooking time may vary depending on the size and thickness of the Brussels sprouts, but generally, it takes around 20-40 minutes."
+irrelevant_random,ragtruth-qa-13771,0,0,7,0.048700,1,- There is no age limit for contributing to a Roth IRA.
+irrelevant_random,ragtruth-qa-13804,0,0,6,0.265662,0,"However, the passages do not directly mention the cardiovascular system."
+irrelevant_random,ragtruth-qa-13841,0,0,10,0.260581,0,"It's important to note that draining a pool can be risky, especially if you have a vinyl-lined pool, so it's recommended to seek professional help if you're not confident in the process."
+irrelevant_random,ragtruth-qa-13855,0,0,7,0.964473,0,"Richard Carlson was an actor, director, and writer."
+irrelevant_random,ragtruth-qa-13880,1,1,5,0.030726,1,"The best way to obtain these nutrients is through a balanced diet that includes a variety of fruits, vegetables, whole grains, lean proteins, and healthy fats."
+irrelevant_random,ragtruth-qa-13899,0,0,16,0.076437,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-13920,0,0,5,0.879145,0,"Some examples of suitable foods include small pieces of banana, wafer-type cookies or crackers, scrambled eggs, well-cooked pasta, well-cooked and finely chopped chicken, and well-cooked and cut up yellow squash, peas, and potatoes."
+irrelevant_random,ragtruth-qa-14071,0,0,4,0.962488,0,"Additionally, planting radish seeds along with the carrot seeds can help prevent soil crusting and aid in loosening the soil for better germination."
+irrelevant_random,ragtruth-qa-14079,0,0,12,0.780658,0,This will also promote hair growth.
+irrelevant_random,ragtruth-qa-14090,1,1,10,0.022731,1,"Examples include water ducts, ventilation ducts, and air ducts."
+irrelevant_random,ragtruth-qa-14115,1,1,11,0.022081,1,It's important to use a meat thermometer to check the internal temperature of the steak to ensure it reaches a safe minimum internal temperature of 145°F (63°C) for medium-rare.
+irrelevant_random,ragtruth-qa-14136,0,0,5,0.940904,0,Maintaining good posture throughout the day can also help prevent muscle tension and poor circulation.
+irrelevant_random,ragtruth-qa-14148,0,0,6,0.818493,0,"Next, wrap the wide end behind the narrow end from right to left."
+irrelevant_random,ragtruth-qa-14152,0,0,6,0.291610,0,Step 2: Bring the wide end in front and over the loop between the collar and tie.
+irrelevant_random,ragtruth-qa-14187,1,1,6,0.116713,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-14234,1,1,5,0.083934,1,"Based on the given passages, it is currently spring in Buenos Aires, as it is April 17th."
+irrelevant_random,ragtruth-qa-14248,0,0,8,0.094247,1,"When the submarine needs to be recharged, it rises to a shallow depth and raises the snorkel, allowing the diesel engine to run while remaining underwater."
+irrelevant_random,ragtruth-qa-14259,1,1,10,0.021046,1,"Based on the provided passages, here is how to grill tomatoes on a gas grill:"
+irrelevant_random,ragtruth-qa-14308,1,1,5,0.012293,1,"Menlo Worldwide offers logistics services for government agencies and their suppliers, which includes supply chain management, freight forwarding, and transportation management."
+irrelevant_random,ragtruth-qa-14316,0,0,3,0.908360,0,"Starting as an apprentice and applying for jobs could be a way to work one's way into the sector, and networking directly with investment bankers could also be beneficial."
+irrelevant_random,ragtruth-qa-14382,0,0,5,0.944861,0,"If you are calculating the amount of paint needed, subtract the surface area of doors, including the frame, and windows from the total wall area."
+irrelevant_random,ragtruth-qa-14474,1,1,9,0.032025,1,"4. If there are any stubborn spots that won't come off, you can try using an oven cleaner or baking soda and water solution."
+irrelevant_random,ragtruth-qa-14477,0,0,7,0.151496,0,"Afterward, wash the microwave with water and lemon juice and light candles in the house to help remove any remaining odors."
+irrelevant_random,ragtruth-qa-14481,0,0,6,0.112856,1,"* Fruits: all types of fruits, but peeling the skin and avoiding seeds is recommended"
+irrelevant_random,ragtruth-qa-14542,1,1,12,0.022022,1,"4. Store the seeds: Once the seeds are dry, store them in an airtight container in a cool, dark place."
+irrelevant_random,ragtruth-qa-14548,1,1,3,0.712456,0,"Based on the given passages, the electric companies can justify charging for solar power by pointing to the costs associated with transmitting and distributing electricity, even if the solar power is generated locally and does not use the main grid."
+irrelevant_random,ragtruth-qa-14583,1,1,8,0.026660,1,"This means that C corporations can provide different voting and profit privileges to different shareholders, while S corporations have a simpler ownership structure."
+irrelevant_random,ragtruth-qa-14590,1,1,16,0.008455,1,7. Take clear photos of the item from multiple angles.
+irrelevant_random,ragtruth-qa-14598,0,0,6,0.190744,0,"The Maldives, for instance, experiences the impact of climate change, although the specific effects on this region are not detailed in the provided passages."
+irrelevant_random,ragtruth-qa-14604,0,0,7,0.887082,0,"To grow dwarf banana trees, plant them in well-draining soil with a pH between 5.5 and 7.0."
+irrelevant_random,ragtruth-qa-14618,1,1,10,0.084756,1,"5. If you are a shared owner, you will pay a rent on the proportion of the property that you do not own."
+irrelevant_random,ragtruth-qa-14621,0,0,6,0.035631,1,"Therefore, without additional information, it is not possible to calculate ground rent on an apartment based on the given passages."
+irrelevant_random,ragtruth-qa-14677,0,0,2,0.952814,0,"Passage 3 also mentions that Firefox has a feature to remember your username and password, automatically entering them for you when you visit the website again."
+irrelevant_random,ragtruth-qa-14709,1,1,10,0.224201,0,7. Brown sugar: 1 cup of brown sugar weighs 175 grams (passage 3)
+irrelevant_random,ragtruth-qa-14812,0,0,8,0.126696,0,Sure!
+irrelevant_random,ragtruth-qa-14829,0,0,8,0.092933,1,"Therefore, the correct answer is:"
+irrelevant_random,ragtruth-qa-14836,1,1,2,0.330956,0,"Additionally, the growth of railroads had significant impacts on the state's economy and society, including the contributions of James Hogg."
+irrelevant_random,ragtruth-qa-14884,1,1,4,0.011645,1,"According to passage 3, ATVs are more physically demanding to ride and require more balance and control, while UTVs provide a smoother and more comfortable ride."
+irrelevant_random,ragtruth-qa-14885,1,1,6,0.051661,1,"4. Physical demands: ATVs are more physically demanding to ride, as riders need to use their balance to manipulate and control the vehicle, while UTVs are larger and more stable, making them less physically demanding to ride."
+irrelevant_random,ragtruth-qa-14912,1,1,6,0.018879,1,"Tobianos typically have a large patch of a clearly defined color, usually black or dark brown, on a white coat."
+irrelevant_random,ragtruth-qa-14913,1,1,5,0.043338,1,"* Location of white markings: Tobianos have white markings on their coat that are located on the body, primarily above the spine, whereas overos have white markings that cover the entire body, including the face, legs, and tail."
+irrelevant_random,ragtruth-qa-14925,0,0,14,0.211636,0,"Note: If you encounter any issues during the uninstallation process, you can refer to the passages for additional guidance."
+irrelevant_random,ragtruth-qa-14935,0,0,7,0.068069,1,JSON is preferred over XML for several reasons.
+irrelevant_random,ragtruth-qa-14950,0,0,6,0.155375,0,"4. The curve shows decreasing marginal cost at low levels of output, followed by increasing marginal cost at higher levels of output."
+irrelevant_random,ragtruth-qa-14968,1,1,13,0.012224,1,* Some people may experience gas and bloating after eating asparagus
+irrelevant_random,ragtruth-qa-14984,1,1,5,0.035169,1,"For example, using a lemonade stand as an example, a company can use debt to finance more production and distribution of its product, resulting in higher revenue and ultimately higher profits."
+irrelevant_random,ragtruth-qa-15032,0,0,9,0.867282,0,Save it.
+irrelevant_random,ragtruth-qa-15068,1,1,9,0.053268,1,"6. Pour the sugar mixture over the bread, making sure to coat each piece thoroughly."
+irrelevant_random,ragtruth-qa-15119,1,1,13,0.028698,1,"It's recommended to consult a reliable canning resource, such as the USDA's Complete Guide to Home Canning, for detailed instructions and guidelines."
+irrelevant_random,ragtruth-qa-15214,1,1,14,0.021853,1,"If the cancer has spread to the lymph nodes, additional treatments such as radiation therapy may be necessary."
+irrelevant_random,ragtruth-qa-15219,0,0,11,0.013657,1,"* Asymmetry of rights: In a futures contract, the buyer and seller have asymmetric rights, meaning that the buyer has more risk management tools available to them, such as the ability to offset their position."
+irrelevant_random,ragtruth-qa-15220,0,0,9,0.024955,1,"Based on the given passages, here's my answer to your question:"
+irrelevant_random,ragtruth-qa-15226,0,0,6,0.495695,0,"If temperatures are expected to be 28 degrees or below for at least 4 hours, additional steps may be necessary, such as opening cabinet doors under sinks adjacent to outside walls and shutting off water to washing machines in unheated garages."
+irrelevant_random,ragtruth-qa-15268,1,1,14,0.018169,1,"This process is accompanied by the release of chemical signals that attract more platelets to the injury site and promote the cross-linking of platelet fibers, which strengthens the plug."
+irrelevant_random,ragtruth-qa-15284,1,1,9,0.041597,1,3. Add the calorie deficit to the maintenance level to get the new maintenance level.
+irrelevant_random,ragtruth-qa-15304,1,1,9,0.230283,0,"Based on these factors, you can create a comprehensive estimate for your tiling job by totaling the cost of the tiles, labor, adhesive, grout, and any additional features or challenges."
+irrelevant_random,ragtruth-qa-15374,1,1,8,0.024934,1,"5. If the walls are not square, use a level or laser to ensure that the molding is installed correctly."
+irrelevant_random,ragtruth-qa-15401,1,1,6,0.009475,1,5. Relaxation: Unwind and relax on the island's picturesque beaches or at one of the many spas and resorts.
+irrelevant_random,ragtruth-qa-15404,1,1,4,0.389509,0,Then transfer the cauliflower to a food processor and pulse until it resembles rice.
+irrelevant_random,ragtruth-qa-15430,1,1,8,0.031561,1,4. Upgrade to a vehicle with framed doors to avoid difficulties with the mozzie netting (passage 2)
+irrelevant_random,ragtruth-qa-15454,0,0,7,0.075491,1,"Based on the given passages, here's the answer to the question:"
+irrelevant_random,ragtruth-qa-15473,0,0,11,0.077873,1,Sure!
+irrelevant_random,ragtruth-qa-15486,0,0,4,0.521163,0,"However, avoid slobbering, biting too hard, too deep, too fast, or biting straight down into the skin."
+irrelevant_random,ragtruth-qa-15495,0,0,9,0.031588,1,(Passage 3)
+irrelevant_random,ragtruth-qa-15520,1,1,8,0.026606,1,"5. Tail length: The three-toed sloth has a small tail, while the two-toed sloth does not have a tail."
+irrelevant_random,ragtruth-qa-15604,1,1,4,0.025132,1,"However, private pension income is taxed at the normal state tax rate of 5%."
+irrelevant_random,ragtruth-qa-15605,1,1,10,0.018087,1,3. TIAA: TIAA (Teachers Insurance and Annuity Association) is the provider of Penn State's retirement plan.
+irrelevant_random,ragtruth-qa-15654,0,0,5,0.969306,0,"A good safety culture is established when safety is valued as highly as productivity, with managers and supervisors being held accountable for safety in the same manner as production."
+irrelevant_random,ragtruth-qa-15664,0,0,7,0.727598,0,Unable to answer based on given passages: The passages do not provide information about other symbols that may appear at the top of the screen.
+irrelevant_random,ragtruth-qa-15683,1,1,7,0.010455,1,"The white stripe symbolizes peace and unity among the different ethnic groups in Botswana, and is also said to represent the salt pans found in the country."
+irrelevant_random,ragtruth-qa-15720,0,0,2,0.984902,0,"At least 500 million user accounts were stolen from Yahoo, making it the largest data breach from a single site in history."
+irrelevant_random,ragtruth-qa-15725,1,1,5,0.111410,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-15743,1,1,12,0.027601,1,"* Consume foods that are rich in omega-3 fatty acids, such as fatty fish, walnuts, and chia seeds."
+irrelevant_random,ragtruth-qa-15765,0,0,12,0.088416,1,"It's worth noting that these symptoms can also be caused by other conditions, so it's important to consult a doctor if they persist or worsen over time."
+irrelevant_random,ragtruth-qa-15812,0,0,2,0.961241,0,"Based on the given passages, a music producer ensures that a song is well produced and well recorded, selects the songs, manages a recording budget, contracts session players, and supervises all of the recordings."
+irrelevant_random,ragtruth-qa-15815,0,0,11,0.956355,0,They also have extensive knowledge of audio recording techniques and music studio equipment to help musical artists achieve the best possible sound.
+irrelevant_random,ragtruth-qa-15845,0,0,5,0.959048,0,"2. When the company that owns the stock issues dividends, which are payouts made to shareholders."
+irrelevant_random,ragtruth-qa-15846,0,0,5,0.715089,0,"Symptoms include high fever (up to 104 degrees F), muscle aches, severe headache, sore throat, weakness, confusion or agitation, loss of appetite, stomach pain, diarrhea or constipation."
+irrelevant_random,ragtruth-qa-15888,0,0,10,0.345676,0,"Finally, invest in a stainless steel cap as it offers several advantages such as preventing excess rain, snow, wind, birds, and other animals from entering your chimney."
+irrelevant_random,ragtruth-qa-15906,0,0,4,0.268130,0,"Products containing bromine are used in agriculture and sanitation, as fire retardants, in the manufacture of photographic film, in making car engines run better, and occasionally as a pesticide."
+irrelevant_random,ragtruth-qa-15987,1,1,14,0.014679,1,5. Remove the pork tenderloin from the oven and let it rest for 10-15 minutes before slicing and serving.
+irrelevant_random,ragtruth-qa-15997,0,0,1,0.923269,0,"Commas should be used in a simple series of three or more items, to separate independent clauses joined by coordinating conjunctions, and to separate two adjectives when the order is interchangeable."
+irrelevant_random,ragtruth-qa-16019,1,1,8,0.031469,1,"It's important to avoid using abrasive cleaners or scourers, as they can damage the enamel coating on the grill pan."
+irrelevant_random,ragtruth-qa-16026,0,0,1,0.970506,0,Remove the mushroom from the water and then drain well.
+irrelevant_random,ragtruth-qa-16043,0,0,2,0.767049,0,"Based on the provided passages, clutch in golf refers to a crucial putt that a player must make, particularly in high-pressure situations, such as a 6-foot par putt for an average golfer or a 10-footer to win a tournament or get into a playoff for a professional."
+irrelevant_random,ragtruth-qa-16073,1,1,8,0.019287,1,4. Join a community forum: You can join a community forum or discussion board dedicated to Lego Star Wars: The Complete Saga to ask other players about updates and share tips and strategies.
+irrelevant_random,ragtruth-qa-16112,0,0,2,0.868422,0,"However, if you have a CDL-A, air brakes are already included and no separate endorsement is required."
+irrelevant_random,ragtruth-qa-16196,0,0,4,0.033111,1,It is recommended to consult with a tax professional or the IRS for more detailed guidance on this matter.
+irrelevant_random,ragtruth-qa-16201,1,1,5,0.887776,0,You can mention that the email allows for quick approval.
+irrelevant_random,ragtruth-qa-16215,1,1,12,0.015275,1,"* Involves identifying target audiences, selecting marketing channels, and creating messaging and campaigns (ibid.)"
+irrelevant_random,ragtruth-qa-16225,1,1,3,0.841767,0,Serve immediately or store in the freezer for up to 1 month.
+irrelevant_random,ragtruth-qa-16229,1,1,10,0.014723,1,"Note: The passages do not specify the type of yogurt to use, but it's recommended to use a plain, unflavored yogurt to avoid added sugars and artificial flavors."
+irrelevant_random,ragtruth-qa-16281,1,1,7,0.048134,1,Unable to answer based on the given passages.
+irrelevant_random,ragtruth-qa-16291,1,1,10,0.018570,1,"Finally, set the objective function that you want to maximize or minimize by clicking on ""Set Objective"" in the Solver window."
+irrelevant_random,ragtruth-qa-16313,0,0,5,0.136081,0,"The second passage is a customer review mentioning the quality and design of the backpack, but does not address the question of charging an iPhone."
+irrelevant_random,ragtruth-qa-16423,0,0,2,0.888464,0,Passage 2 provides the necessary information to answer the question.
+irrelevant_random,ragtruth-qa-16479,1,1,15,0.009566,1,"* Some groups may have understood this freedom as primarily referring to economic security, while others may have seen it as encompassing broader aspects of well-being, such as access to education or healthcare."
+irrelevant_random,ragtruth-qa-16485,1,1,7,0.089881,1,"Therefore, based on the information provided in the passages, Type 2 diabetes appears to be worse than Type 1 diabetes."
+irrelevant_random,ragtruth-qa-16521,1,1,8,0.050521,1,"Therefore, based on the provided passages, some of the negative effects of colonialism in Africa include limited access to education, disruption of the natural economic development, economic isolation, and loss of land and resources."
+irrelevant_random,ragtruth-qa-16523,1,1,8,0.068195,1,* Economic exploitation
+irrelevant_random,ragtruth-qa-16531,0,0,1,0.231120,0,"Based on the given passages, the cost of living in Dubrovnik is 46% cheaper than in Manchester and 34% cheaper than in Salt Lake City, Utah."
+irrelevant_random,ragtruth-qa-16556,1,1,2,0.039709,1,"These difficulties are caused by overspending and debt accumulation, leading to a loss of confidence in the ability of these countries to repay their debts."
+irrelevant_random,ragtruth-qa-16592,1,1,4,0.746154,0,"Finally, dabbing a few drops of lemon juice over the zits on the forehead and leaving it overnight is also an effective way to remove forehead pimples overnight (Passage 4)."
+irrelevant_random,ragtruth-qa-16594,1,1,7,0.009046,1,"4. Leave a natural mask made of a mixture of ingredients such as honey, yogurt, and oatmeal on your forehead overnight, and rinse it off in the morning."
+irrelevant_random,ragtruth-qa-16607,1,1,15,0.013169,1,1. Insert the Windows XP installation disc into your computer.
+irrelevant_random,ragtruth-qa-16615,0,0,3,0.116875,1,"However, there is no specific information provided about installing electrical receptacles in a shaft wall."
+irrelevant_random,ragtruth-qa-16624,1,1,8,0.009330,1,"To make styrofoam look like concrete, you can coat the surface of the styrofoam with a mixture of water and gray paint."
+irrelevant_random,ragtruth-qa-16630,1,1,5,0.014437,1,"Based on the given passages, the Battle of Midway illustrates the importance of intelligence gathering and espionage in modern warfare in the following ways:"
+irrelevant_random,ragtruth-qa-16649,0,0,5,0.757531,0,"However, it's important to note that everyone's body reacts differently to medications, and not everyone who takes Ambien will experience these side effects."
+irrelevant_random,ragtruth-qa-16707,1,1,6,0.052976,1,"Therefore, the answer to the question is: To create a will in South Africa, you can use an online platform that provides a legally binding Last Will and Testament made specifically for South African law, which is valid in all provinces and easy to write and understand."
+irrelevant_random,ragtruth-qa-16810,1,1,13,0.011825,1,"6. The backup process will start, and you will be prompted to insert the external hard drive when it's time to save the backup."
+irrelevant_random,ragtruth-qa-16845,0,0,7,0.075175,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-16953,1,1,25,0.010791,1,2. Season the roast with salt and pepper
+irrelevant_random,ragtruth-qa-16973,0,0,13,0.515881,0,5. Attach the diagonal brace and mailbox.
+irrelevant_random,ragtruth-qa-16992,0,0,7,0.737656,0,Other benefits include saving landfill space and reducing air and water pollution.
+irrelevant_random,ragtruth-qa-17003,0,0,7,0.941361,0,Here's a brief history of Apple Company based on the given passages:
+irrelevant_random,ragtruth-qa-17005,0,0,1,0.196118,0,"Blueberries during pregnancy have the following benefits: reducing inflammation, helping to get rid of acne, making the baby's bones strong, preventing premature delivery, protecting an unborn girl's mammary glands, and removing free radicals from the system."
+irrelevant_random,ragtruth-qa-17018,0,0,10,0.077314,1,"To change the cabin air filter in a 2008 Nissan Pathfinder, follow these steps:"
+irrelevant_random,ragtruth-qa-17118,1,1,9,0.844929,0,"Also, using an ice pack wrapped in a towel (not in direct contact with the skin) can be applied for up to 20 minutes, with breaks in between as necessary."
+irrelevant_random,ragtruth-qa-17141,1,1,19,0.026113,1,"Based on the given passages, here's a step-by-step guide to cook a center cut pork loin:"
+irrelevant_random,ragtruth-qa-17165,1,1,9,0.009298,1,"Finally, water the tree regularly and mulch around the base to retain moisture and suppress weeds."
+irrelevant_random,ragtruth-qa-17168,1,1,12,0.012861,1,"If you want to make your golf cart stand out, consider a bold color or unique design."
+irrelevant_random,ragtruth-qa-17184,0,0,7,0.624620,0,Fold the top corner of the blanket down to form a triangle.
+irrelevant_random,ragtruth-qa-17189,0,0,10,0.707202,0,"7. Take the remaining swaddle and wrap it over the baby's arm and chest, tucking the fabric under their body."
+irrelevant_random,ragtruth-qa-17220,0,0,6,0.485882,0,"Another crucial step is studying the sacred texts of Pastafarianism, with the most important book being the Gospel of the Flying Spaghetti Monster."
+irrelevant_random,ragtruth-qa-17224,1,1,9,0.024710,1,"It is meant to be enjoyed and celebrated, but not adopted as a real religious belief."
+irrelevant_random,ragtruth-qa-17293,0,0,1,0.443859,0,"Based on the given passages, the benefits of broccoli include maintaining a healthy nervous system and brain function, promoting regular muscle growth, regulating blood pressure, providing vitamin C and other essential nutrients, preventing cancer, and improving liver health."
+irrelevant_random,ragtruth-qa-17336,0,0,3,0.229550,0,Do not add fertilizer to a dry plant and never overfeed your orchid.
+irrelevant_random,ragtruth-qa-17346,0,0,15,0.547485,0,"Based on the passages, to cook sinigang na baboy, start by boiling sampalok in water until the shell shows cracks."
+irrelevant_random,ragtruth-qa-17356,0,0,10,0.078804,1,"Therefore, I am unable to provide further information on this point."
+irrelevant_random,ragtruth-qa-17366,1,1,12,0.016587,1,"6. Harvest the pumpkins when they reach maturity, which is typically around 90-100 days after planting."
+irrelevant_random,ragtruth-qa-17445,1,1,9,0.015619,1,"6. After baking or cooking the ham, remove it from the oven and let it rest for 10-15 minutes before slicing and serving (Passage 3)."
+irrelevant_random,ragtruth-qa-17456,0,0,6,0.055824,1,"To bake the best potato, wash it thoroughly with a stiff brush and cold running water."
+irrelevant_random,ragtruth-qa-17560,1,1,12,0.012772,1,"5. Consider supplements: Some supplements such as celery seed extract, turmeric, and ginger have been shown to help reduce uric acid levels."
+irrelevant_random,ragtruth-qa-17578,0,0,18,0.005147,1,"Based on the given passages, here are the steps to transfer photos from an LG G3 to an Acer laptop:"
+irrelevant_random,ragtruth-qa-17613,1,1,9,0.028281,1,"If none of these steps resolve the issue, you may need to consult a professional plumber for further assistance."
+irrelevant_random,ragtruth-qa-17626,1,1,11,0.016003,1,"Based on the given passages, here are the steps to cook a Cuban Boston butt pork roast in the oven:"
+irrelevant_random,ragtruth-qa-17630,1,1,2,0.392455,0,"However, the passages do not provide information on how to create DIY concrete."
+irrelevant_random,ragtruth-qa-17637,1,1,8,0.069391,1,"* The earliest sunrise in Madrid in December is 8:18 AM on December 1, and the latest sunset is 5:57 PM on December 31."
+irrelevant_random,ragtruth-qa-17655,1,1,9,0.090454,1,"Based on the provided passages, the average cost for personal tax preparation varies depending on the complexity of the tax return."
+irrelevant_random,ragtruth-qa-17664,0,0,3,0.973045,0,"The left upper quadrant contains the left portion of the liver, the majority of the stomach, pancreas, left kidney, spleen, portions of the colon, and parts of the small intestine."
+irrelevant_random,ragtruth-qa-17671,0,0,11,0.598217,0,Bake for 10 minutes.
+irrelevant_random,ragtruth-qa-17679,1,1,9,0.020337,1,"It is important to use vitamin C products gradually and in moderation to avoid irritation, and to consult with a dermatologist for personalized recommendations."
+irrelevant_random,ragtruth-qa-17703,1,1,13,0.106570,1,Unable to answer based on given passages.
+irrelevant_random,ragtruth-qa-17715,0,0,12,0.090183,1,The passages do not provide specific recommendations for how to lower blood sugar quickly in a short period of time.
+irrelevant_random,ragtruth-qa-17776,0,0,5,0.965188,0,3. Polishing tooth surfaces.
+irrelevant_topical,ragtruth-qa-11871,1,1,10,0.060603,1,The passages do not provide specific instructions for cleaning the screen with liquid or other solutions.
+irrelevant_topical,ragtruth-qa-11967,0,0,8,0.131270,0,2. Soak the peaches in a water mixture of 1 tablespoon lemon juice per 2 cups of water for a few minutes to prevent browning (Passage 2).
+irrelevant_topical,ragtruth-qa-11992,1,1,12,0.159337,0,"It's important to note that the speed of hair growth is individual and can vary depending on factors such as genetics, hormones, and overall health."
+irrelevant_topical,ragtruth-qa-11994,0,0,8,0.541145,0,"Men typically wore simple, knee-length tunics with a cloak and cap, on which they tied a folded piece of cloth."
+irrelevant_topical,ragtruth-qa-12003,1,1,10,0.030411,1,"4. If the problem is with the soft-close mechanism itself, you may need to replace the entire seat (unable to answer based on given passages)."
+irrelevant_topical,ragtruth-qa-12028,1,1,5,0.030606,1,"Passage 2 suggests that taking an ice bath can also provide benefits, such as reducing inflammation and improving recovery after exercise."
+irrelevant_topical,ragtruth-qa-12080,1,1,13,0.058667,1,"To cook from frozen, place the hash browns on a parchment paper lined baking sheet and bake at 375°F for 8-10 minutes, turning once halfway through."
+irrelevant_topical,ragtruth-qa-12089,0,0,5,0.100316,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-12091,0,0,3,0.739406,0,"However, the specific relationship between age and income is not provided."
+irrelevant_topical,ragtruth-qa-12097,0,0,1,0.963889,0,"Whole grains, fish, eggs, and nuts are foods that should be eaten for eye health."
+irrelevant_topical,ragtruth-qa-12101,1,1,6,0.039162,1,"* Nuts, including almonds, walnuts, and pistachios"
+irrelevant_topical,ragtruth-qa-12117,0,0,7,0.896680,0,"Based on the provided passages, here's how to reclaim deleted Google messages:"
+irrelevant_topical,ragtruth-qa-12122,0,0,1,0.982327,0,"An example of an infinitive used as a noun is ""to run"" in the sentence ""Amelia's greatest dream was to run a marathon."""
+irrelevant_topical,ragtruth-qa-12206,1,1,9,0.011803,1,6. Cover the roast with aluminum foil and place it in the preheated oven.
+irrelevant_topical,ragtruth-qa-12236,1,1,3,0.023213,1,"Employers typically look for candidates who possess both technical and soft skills such as communication, problem-solving, time management, and teamwork."
+irrelevant_topical,ragtruth-qa-12309,0,0,5,0.579876,0,"Passage 3 also confirms this warning by mentioning that a battery charge issue caused the device to display the ""Downloading."
+irrelevant_topical,ragtruth-qa-12353,0,0,12,0.069831,1,"Sure, I can help you with that!"
+irrelevant_topical,ragtruth-qa-12481,0,0,3,0.961083,0,"Additionally, you can frame your brows with concealer to add highlight and maintain their shape."
+irrelevant_topical,ragtruth-qa-12485,0,0,9,0.111545,1,1. Determine your ideal shape.
+irrelevant_topical,ragtruth-qa-12541,0,0,3,0.940770,0,"Additionally, building muscle through strength training can increase your resting metabolic rate, leading to more calories burned throughout the day."
+irrelevant_topical,ragtruth-qa-12542,0,0,6,0.916982,0,Regular strength training can increase your resting metabolic rate by up to 7.8%.
+irrelevant_topical,ragtruth-qa-12661,0,0,4,0.849335,0,"Additionally, a visual exam should be conducted regularly, and any changes in the horse's behavior or appearance should be noted."
+irrelevant_topical,ragtruth-qa-12664,1,1,10,0.098780,1,A normal respiratory rate is around 8-12 breaths per minute.
+irrelevant_topical,ragtruth-qa-12681,1,1,25,0.063496,1,"Based on the provided passages, here is how to cook a beef tip roast in the oven:"
+irrelevant_topical,ragtruth-qa-12712,1,1,10,0.037789,1,"Then, add olive oil, garlic, salt, and pepper to the foil, close the pouch, and place it on the grill for about five minutes, or until the asparagus is tender."
+irrelevant_topical,ragtruth-qa-12809,0,0,10,0.015406,1,"Sure, I can help you with that!"
+irrelevant_topical,ragtruth-qa-12815,1,1,9,0.022580,1,"The city offers a range of activities, including water sports, golfing, and family-friendly attractions."
+irrelevant_topical,ragtruth-qa-12816,0,0,4,0.836287,0,French food varies by region and meal.
+irrelevant_topical,ragtruth-qa-12839,1,1,8,0.018966,1,"2. Gather required documents: You will need documentation such as your military ID, marriage certificate, birth certificate, and proof of enrollment in a program."
+irrelevant_topical,ragtruth-qa-12861,1,1,7,0.016253,1,"1. Purpose: An ATM fee is charged to cover the costs associated with using an automated teller machine (ATM), such as maintenance and management, whereas a surcharge is typically added to an existing tax to defray the cost of increased commodity pricing, such as with a fuel surcharge."
+irrelevant_topical,ragtruth-qa-12883,0,0,4,0.172351,0,"To bake ahi tuna steaks, preheat your grill to 400 degrees."
+irrelevant_topical,ragtruth-qa-12899,1,1,6,0.151240,0,"Overall, the recommended daily intake of protein varies based on age, gender, and activity level, so it's important to consult with a healthcare professional or registered dietitian to determine an appropriate protein intake for an individual's specific needs."
+irrelevant_topical,ragtruth-qa-12939,0,0,13,0.021101,1,"3. Other factors: While the passages do not explicitly state this, it can be inferred that ETFs may have other advantages over index funds, such as lower fees and commissions, greater flexibility, and the ability to trade throughout the day."
+irrelevant_topical,ragtruth-qa-12946,1,1,10,0.018484,1,"However, based on the given passages, there is no specific step-by-step guide on how to stop a person from committing suicide."
+irrelevant_topical,ragtruth-qa-12958,0,0,12,0.150841,0,Sure!
+irrelevant_topical,ragtruth-qa-12991,1,1,4,0.883098,0,"The goals of treatment for COPD are to slow down the disease by quitting smoking and avoiding triggers, limit symptoms with medicines, increase overall health through regular activity, and prevent and treat flare-ups with medicines and other treatments."
+irrelevant_topical,ragtruth-qa-12993,1,1,16,0.026337,1,It is a chronic lung disease that makes it difficult to breathe and can cause long-term disability.
+irrelevant_topical,ragtruth-qa-12994,1,1,15,0.015402,1,"Sure, I can help with that!"
+irrelevant_topical,ragtruth-qa-13032,0,0,6,0.920856,0,"Then, in the Pointers tab, select the mouse cursor you want to change in the Customize section, and click Browse."
+irrelevant_topical,ragtruth-qa-13065,0,0,7,0.177653,0,"However, it does not provide guidance on the duration between rounds."
+irrelevant_topical,ragtruth-qa-13082,0,0,1,0.940277,0,"Based on the given passages, the symptoms of Parkinson's disease may include tremor, stiff muscles (rigidity), aching muscles, reduced arm swing on one side when walking due to rigidity, and stiffness affecting other parts of the body like the legs, face, neck, etc. It's important to note that every person's experience of Parkinson's is different and not everyone will experience all of these symptoms."
+irrelevant_topical,ragtruth-qa-13277,0,0,7,0.139277,0,Sure!
+irrelevant_topical,ragtruth-qa-13287,1,1,8,0.046491,1,The passages do not provide specific instructions on how to properly position the cup or ensure it stays in place during play.
+irrelevant_topical,ragtruth-qa-13305,1,1,6,0.063904,1,"However, these costs are not directly related to long-term care insurance premiums."
+irrelevant_topical,ragtruth-qa-13317,1,1,13,0.051626,1,3. Find the flash drive you want to eject in the list of devices in the Trash window.
+irrelevant_topical,ragtruth-qa-13325,0,0,8,0.954736,0,* Evening out skin tone
+irrelevant_topical,ragtruth-qa-13371,0,0,9,0.118786,1,2. Words can destroy: Proverbs 15:4 and Psalm 19:14 both suggest that a harsh or unkind tongue can break a person's spirit.
+irrelevant_topical,ragtruth-qa-13513,0,0,3,0.974777,0,"This happens when bacteria are exposed to antibiotics unnecessarily or inappropriately, leading to the development of mutations that render the antibiotics ineffective against those bacteria."
+irrelevant_topical,ragtruth-qa-13545,0,0,6,0.074146,1,4. Reduced magnetism: Rusting reduces the magnetic properties of metal compared to its original state.
+irrelevant_topical,ragtruth-qa-13579,1,1,8,0.871482,0,"To determine the desired doneness, use a thermometer or learn how the meat ""feels"" when cooked to medium well."
+irrelevant_topical,ragtruth-qa-13594,1,1,9,0.017454,1,It may also be helpful to consult with a professional arborist or forester before attempting to cut down a tree.
+irrelevant_topical,ragtruth-qa-13617,1,1,17,0.033393,1,"Additional steps or instructions may be required, such as disconnecting electrical connectors or removing additional components."
+irrelevant_topical,ragtruth-qa-13625,0,0,6,0.599634,0,"Therefore, the answer to the question is partially answered based on the given passages."
+irrelevant_topical,ragtruth-qa-13629,1,1,21,0.208543,0,Sure!
+irrelevant_topical,ragtruth-qa-13771,0,0,7,0.045459,1,- There is no age limit for contributing to a Roth IRA.
+irrelevant_topical,ragtruth-qa-13804,0,0,6,0.255803,0,"However, the passages do not directly mention the cardiovascular system."
+irrelevant_topical,ragtruth-qa-13841,0,0,10,0.226158,0,"It's important to note that draining a pool can be risky, especially if you have a vinyl-lined pool, so it's recommended to seek professional help if you're not confident in the process."
+irrelevant_topical,ragtruth-qa-13855,0,0,7,0.961757,0,"Richard Carlson was an actor, director, and writer."
+irrelevant_topical,ragtruth-qa-13880,1,1,5,0.027887,1,"The best way to obtain these nutrients is through a balanced diet that includes a variety of fruits, vegetables, whole grains, lean proteins, and healthy fats."
+irrelevant_topical,ragtruth-qa-13899,0,0,16,0.066164,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-13920,0,0,5,0.882544,0,"Some examples of suitable foods include small pieces of banana, wafer-type cookies or crackers, scrambled eggs, well-cooked pasta, well-cooked and finely chopped chicken, and well-cooked and cut up yellow squash, peas, and potatoes."
+irrelevant_topical,ragtruth-qa-14071,0,0,4,0.966957,0,"Additionally, planting radish seeds along with the carrot seeds can help prevent soil crusting and aid in loosening the soil for better germination."
+irrelevant_topical,ragtruth-qa-14079,0,0,12,0.877198,0,This will also promote hair growth.
+irrelevant_topical,ragtruth-qa-14090,1,1,10,0.037237,1,"Examples include water ducts, ventilation ducts, and air ducts."
+irrelevant_topical,ragtruth-qa-14115,1,1,11,0.018445,1,It's important to use a meat thermometer to check the internal temperature of the steak to ensure it reaches a safe minimum internal temperature of 145°F (63°C) for medium-rare.
+irrelevant_topical,ragtruth-qa-14136,0,0,5,0.928994,0,Maintaining good posture throughout the day can also help prevent muscle tension and poor circulation.
+irrelevant_topical,ragtruth-qa-14148,0,0,6,0.870267,0,"Next, wrap the wide end behind the narrow end from right to left."
+irrelevant_topical,ragtruth-qa-14152,0,0,6,0.262315,0,Step 2: Bring the wide end in front and over the loop between the collar and tie.
+irrelevant_topical,ragtruth-qa-14187,1,1,6,0.114322,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-14234,1,1,5,0.180868,0,"Based on the given passages, it is currently spring in Buenos Aires, as it is April 17th."
+irrelevant_topical,ragtruth-qa-14248,0,0,8,0.086140,1,"When the submarine needs to be recharged, it rises to a shallow depth and raises the snorkel, allowing the diesel engine to run while remaining underwater."
+irrelevant_topical,ragtruth-qa-14259,1,1,10,0.087171,1,4. Plate tomatoes with the flat side up and top with cheese.
+irrelevant_topical,ragtruth-qa-14308,1,1,5,0.020736,1,"Menlo Worldwide offers logistics services for government agencies and their suppliers, which includes supply chain management, freight forwarding, and transportation management."
+irrelevant_topical,ragtruth-qa-14316,0,0,3,0.932244,0,"Starting as an apprentice and applying for jobs could be a way to work one's way into the sector, and networking directly with investment bankers could also be beneficial."
+irrelevant_topical,ragtruth-qa-14382,0,0,5,0.945101,0,"If you are calculating the amount of paint needed, subtract the surface area of doors, including the frame, and windows from the total wall area."
+irrelevant_topical,ragtruth-qa-14474,1,1,9,0.029508,1,"4. If there are any stubborn spots that won't come off, you can try using an oven cleaner or baking soda and water solution."
+irrelevant_topical,ragtruth-qa-14477,0,0,7,0.115137,1,"Afterward, wash the microwave with water and lemon juice and light candles in the house to help remove any remaining odors."
+irrelevant_topical,ragtruth-qa-14481,0,0,6,0.168196,0,"* Fruits: all types of fruits, but peeling the skin and avoiding seeds is recommended"
+irrelevant_topical,ragtruth-qa-14542,1,1,12,0.021727,1,"4. Store the seeds: Once the seeds are dry, store them in an airtight container in a cool, dark place."
+irrelevant_topical,ragtruth-qa-14548,1,1,3,0.731626,0,"Based on the given passages, the electric companies can justify charging for solar power by pointing to the costs associated with transmitting and distributing electricity, even if the solar power is generated locally and does not use the main grid."
+irrelevant_topical,ragtruth-qa-14583,1,1,8,0.027003,1,"Additionally, S corporations have simpler formation requirements and fewer options for stock issuance compared to C corporations."
+irrelevant_topical,ragtruth-qa-14590,1,1,16,0.007841,1,7. Take clear photos of the item from multiple angles.
+irrelevant_topical,ragtruth-qa-14598,0,0,6,0.165983,0,"The Maldives, for instance, experiences the impact of climate change, although the specific effects on this region are not detailed in the provided passages."
+irrelevant_topical,ragtruth-qa-14604,0,0,7,0.905937,0,"As a tropical plant, it thrives in warm conditions and is sensitive to cold climates."
+irrelevant_topical,ragtruth-qa-14618,1,1,10,0.039540,1,"5. If you are a shared owner, you will pay a rent on the proportion of the property that you do not own."
+irrelevant_topical,ragtruth-qa-14621,0,0,6,0.050293,1,The passages provided do not contain sufficient information to calculate ground rent on an apartment.
+irrelevant_topical,ragtruth-qa-14677,0,0,2,0.960026,0,"Passage 3 also mentions that Firefox has a feature to remember your username and password, automatically entering them for you when you visit the website again."
+irrelevant_topical,ragtruth-qa-14709,1,1,10,0.277859,0,7. Brown sugar: 1 cup of brown sugar weighs 175 grams (passage 3)
+irrelevant_topical,ragtruth-qa-14812,0,0,8,0.103290,1,Sure!
+irrelevant_topical,ragtruth-qa-14829,0,0,8,0.255683,0,1. Drill out the hole to the proper size for the thread repair tap (passage 1).
+irrelevant_topical,ragtruth-qa-14836,1,1,2,0.709989,0,"Additionally, the growth of railroads had significant impacts on the state's economy and society, including the contributions of James Hogg."
+irrelevant_topical,ragtruth-qa-14884,1,1,4,0.012234,1,"According to passage 3, ATVs are more physically demanding to ride and require more balance and control, while UTVs provide a smoother and more comfortable ride."
+irrelevant_topical,ragtruth-qa-14885,1,1,6,0.052124,1,"4. Physical demands: ATVs are more physically demanding to ride, as riders need to use their balance to manipulate and control the vehicle, while UTVs are larger and more stable, making them less physically demanding to ride."
+irrelevant_topical,ragtruth-qa-14912,1,1,6,0.022240,1,"Tobianos typically have a large patch of a clearly defined color, usually black or dark brown, on a white coat."
+irrelevant_topical,ragtruth-qa-14913,1,1,5,0.050084,1,"* Coloration: Tobianos can have any solid color head with any combination of stars, stripes, blades, and snipes, while overos are typically colorful with no white markings on their faces, legs, or tails."
+irrelevant_topical,ragtruth-qa-14925,0,0,14,0.244046,0,"Note: If you encounter any issues during the uninstallation process, you can refer to the passages for additional guidance."
+irrelevant_topical,ragtruth-qa-14935,0,0,7,0.076446,1,JSON is preferred over XML for several reasons.
+irrelevant_topical,ragtruth-qa-14950,0,0,6,0.191520,0,"4. The curve shows decreasing marginal cost at low levels of output, followed by increasing marginal cost at higher levels of output."
+irrelevant_topical,ragtruth-qa-14968,1,1,13,0.016605,1,* Some people may experience gas and bloating after eating asparagus
+irrelevant_topical,ragtruth-qa-14984,1,1,5,0.033160,1,"For example, using a lemonade stand as an example, a company can use debt to finance more production and distribution of its product, resulting in higher revenue and ultimately higher profits."
+irrelevant_topical,ragtruth-qa-15032,0,0,9,0.726723,0,Save it.
+irrelevant_topical,ragtruth-qa-15068,1,1,9,0.064355,1,"6. Pour the sugar mixture over the bread, making sure to coat each piece thoroughly."
+irrelevant_topical,ragtruth-qa-15119,1,1,13,0.035994,1,"It's recommended to consult a reliable canning resource, such as the USDA's Complete Guide to Home Canning, for detailed instructions and guidelines."
+irrelevant_topical,ragtruth-qa-15214,1,1,14,0.019717,1,"If the cancer has spread to the lymph nodes, additional treatments such as radiation therapy may be necessary."
+irrelevant_topical,ragtruth-qa-15219,0,0,11,0.018127,1,"* Futures contracts are standardized and traded on an exchange, while forward contracts are customizable and negotiated directly between the parties involved."
+irrelevant_topical,ragtruth-qa-15220,0,0,9,0.023987,1,Sure!
+irrelevant_topical,ragtruth-qa-15226,0,0,6,0.459310,0,"If temperatures are expected to be 28 degrees or below for at least 4 hours, additional steps may be necessary, such as opening cabinet doors under sinks adjacent to outside walls and shutting off water to washing machines in unheated garages."
+irrelevant_topical,ragtruth-qa-15268,1,1,14,0.020931,1,"This process is accompanied by the release of chemical signals that attract more platelets to the injury site and promote the cross-linking of platelet fibers, which strengthens the plug."
+irrelevant_topical,ragtruth-qa-15284,1,1,9,0.043797,1,"However, the exact number of calories needed may vary depending on individual factors such as activity level and metabolism."
+irrelevant_topical,ragtruth-qa-15304,1,1,9,0.213476,0,"Based on these factors, you can create a comprehensive estimate for your tiling job by totaling the cost of the tiles, labor, adhesive, grout, and any additional features or challenges."
+irrelevant_topical,ragtruth-qa-15374,1,1,8,0.024191,1,"5. If the walls are not square, use a level or laser to ensure that the molding is installed correctly."
+irrelevant_topical,ragtruth-qa-15401,1,1,6,0.009601,1,5. Relaxation: Unwind and relax on the island's picturesque beaches or at one of the many spas and resorts.
+irrelevant_topical,ragtruth-qa-15404,1,1,4,0.436200,0,Then transfer the cauliflower to a food processor and pulse until it resembles rice.
+irrelevant_topical,ragtruth-qa-15430,1,1,8,0.024668,1,4. Upgrade to a vehicle with framed doors to avoid difficulties with the mozzie netting (passage 2)
+irrelevant_topical,ragtruth-qa-15454,0,0,7,0.752169,0,"Based on the given passages, here's the answer to the question:"
+irrelevant_topical,ragtruth-qa-15473,0,0,11,0.028773,1,Sure!
+irrelevant_topical,ragtruth-qa-15486,0,0,4,0.809417,0,"However, avoid slobbering, biting too hard, too deep, too fast, or biting straight down into the skin."
+irrelevant_topical,ragtruth-qa-15495,0,0,9,0.046605,1,(Passage 2)
+irrelevant_topical,ragtruth-qa-15520,1,1,8,0.029836,1,"5. Tail length: The three-toed sloth has a small tail, while the two-toed sloth does not have a tail."
+irrelevant_topical,ragtruth-qa-15604,1,1,4,0.027211,1,"However, private pension income is taxed at the normal state tax rate of 5%."
+irrelevant_topical,ragtruth-qa-15605,1,1,10,0.018946,1,3. TIAA: TIAA (Teachers Insurance and Annuity Association) is the provider of Penn State's retirement plan.
+irrelevant_topical,ragtruth-qa-15654,0,0,5,0.976769,0,"A good safety culture is established when safety is valued as highly as productivity, with managers and supervisors being held accountable for safety in the same manner as production."
+irrelevant_topical,ragtruth-qa-15664,0,0,7,0.751386,0,Unable to answer based on given passages: The passages do not provide information about other symbols that may appear at the top of the screen.
+irrelevant_topical,ragtruth-qa-15683,1,1,7,0.010877,1,"The white stripe symbolizes peace and unity among the different ethnic groups in Botswana, and is also said to represent the salt pans found in the country."
+irrelevant_topical,ragtruth-qa-15720,0,0,2,0.985406,0,"At least 500 million user accounts were stolen from Yahoo, making it the largest data breach from a single site in history."
+irrelevant_topical,ragtruth-qa-15725,1,1,5,0.125391,0,The passages do not provide enough information to list the biggest recent breaches of security.
+irrelevant_topical,ragtruth-qa-15743,1,1,12,0.025876,1,"* Consume foods that are rich in omega-3 fatty acids, such as fatty fish, walnuts, and chia seeds."
+irrelevant_topical,ragtruth-qa-15765,0,0,12,0.133076,0,5. Frequent nosebleeds (mentioned in passage 3)
+irrelevant_topical,ragtruth-qa-15812,0,0,2,0.961092,0,"Based on the given passages, a music producer ensures that a song is well produced and well recorded, selects the songs, manages a recording budget, contracts session players, and supervises all of the recordings."
+irrelevant_topical,ragtruth-qa-15815,0,0,11,0.956995,0,They also have extensive knowledge of audio recording techniques and music studio equipment to help musical artists achieve the best possible sound.
+irrelevant_topical,ragtruth-qa-15845,0,0,5,0.956853,0,"2. When the company that owns the stock issues dividends, which are payouts made to shareholders."
+irrelevant_topical,ragtruth-qa-15846,0,0,5,0.733329,0,"Symptoms include high fever (up to 104 degrees F), muscle aches, severe headache, sore throat, weakness, confusion or agitation, loss of appetite, stomach pain, diarrhea or constipation."
+irrelevant_topical,ragtruth-qa-15888,0,0,10,0.582460,0,"Finally, invest in a stainless steel cap as it offers several advantages such as preventing excess rain, snow, wind, birds, and other animals from entering your chimney."
+irrelevant_topical,ragtruth-qa-15906,0,0,4,0.693104,0,"Products containing bromine are used in agriculture and sanitation, as fire retardants, in the manufacture of photographic film, in making car engines run better, and occasionally as a pesticide."
+irrelevant_topical,ragtruth-qa-15987,1,1,14,0.016698,1,5. Remove the pork tenderloin from the oven and let it rest for 10-15 minutes before slicing and serving.
+irrelevant_topical,ragtruth-qa-15997,0,0,1,0.938759,0,"Commas should be used in a simple series of three or more items, to separate independent clauses joined by coordinating conjunctions, and to separate two adjectives when the order is interchangeable."
+irrelevant_topical,ragtruth-qa-16019,1,1,8,0.030886,1,"It's important to avoid using abrasive cleaners or scourers, as they can damage the enamel coating on the grill pan."
+irrelevant_topical,ragtruth-qa-16026,0,0,1,0.969074,0,Remove the mushroom from the water and then drain well.
+irrelevant_topical,ragtruth-qa-16043,0,0,2,0.897576,0,"Based on the provided passages, clutch in golf refers to a crucial putt that a player must make, particularly in high-pressure situations, such as a 6-foot par putt for an average golfer or a 10-footer to win a tournament or get into a playoff for a professional."
+irrelevant_topical,ragtruth-qa-16073,1,1,8,0.018831,1,4. Join a community forum: You can join a community forum or discussion board dedicated to Lego Star Wars: The Complete Saga to ask other players about updates and share tips and strategies.
+irrelevant_topical,ragtruth-qa-16112,0,0,2,0.886739,0,"However, if you have a CDL-A, air brakes are already included and no separate endorsement is required."
+irrelevant_topical,ragtruth-qa-16196,0,0,4,0.032275,1,It is recommended to consult with a tax professional or the IRS for more detailed guidance on this matter.
+irrelevant_topical,ragtruth-qa-16201,1,1,5,0.576966,0,You can mention that the email allows for quick approval.
+irrelevant_topical,ragtruth-qa-16215,1,1,12,0.014361,1,"* Involves identifying target audiences, selecting marketing channels, and creating messaging and campaigns (ibid.)"
+irrelevant_topical,ragtruth-qa-16225,1,1,3,0.789066,0,"To make healthy frozen yogurt, you will need yogurt, frozen strawberries, agave nectar or honey, and lemon juice."
+irrelevant_topical,ragtruth-qa-16229,1,1,10,0.013806,1,"Note: The passages do not specify the type of yogurt to use, but it's recommended to use a plain, unflavored yogurt to avoid added sugars and artificial flavors."
+irrelevant_topical,ragtruth-qa-16281,1,1,7,0.044543,1,"3. The Clove hitch is a simple knot that is easy to tie and very strong if done correctly, with no crossing (Passage 3)."
+irrelevant_topical,ragtruth-qa-16291,1,1,10,0.015118,1,"Finally, set the objective function that you want to maximize or minimize by clicking on ""Set Objective"" in the Solver window."
+irrelevant_topical,ragtruth-qa-16313,0,0,5,0.137119,0,"The second passage is a customer review mentioning the quality and design of the backpack, but does not address the question of charging an iPhone."
+irrelevant_topical,ragtruth-qa-16423,0,0,2,0.948716,0,Passage 2 provides the necessary information to answer the question.
+irrelevant_topical,ragtruth-qa-16479,1,1,15,0.008264,1,"* Some groups may have understood this freedom as primarily referring to economic security, while others may have seen it as encompassing broader aspects of well-being, such as access to education or healthcare."
+irrelevant_topical,ragtruth-qa-16485,1,1,7,0.105544,1,"Therefore, based on the information provided in the passages, Type 2 diabetes appears to be worse than Type 1 diabetes."
+irrelevant_topical,ragtruth-qa-16521,1,1,8,0.047098,1,"Therefore, based on the provided passages, some of the negative effects of colonialism in Africa include limited access to education, disruption of the natural economic development, economic isolation, and loss of land and resources."
+irrelevant_topical,ragtruth-qa-16523,1,1,8,0.117804,1,* Economic exploitation
+irrelevant_topical,ragtruth-qa-16531,0,0,1,0.207067,0,"Based on the given passages, the cost of living in Dubrovnik is 46% cheaper than in Manchester and 34% cheaper than in Salt Lake City, Utah."
+irrelevant_topical,ragtruth-qa-16556,1,1,2,0.048331,1,"These difficulties are caused by overspending and debt accumulation, leading to a loss of confidence in the ability of these countries to repay their debts."
+irrelevant_topical,ragtruth-qa-16592,1,1,4,0.767505,0,"Finally, dabbing a few drops of lemon juice over the zits on the forehead and leaving it overnight is also an effective way to remove forehead pimples overnight (Passage 4)."
+irrelevant_topical,ragtruth-qa-16594,1,1,7,0.009046,1,"4. Leave a natural mask made of a mixture of ingredients such as honey, yogurt, and oatmeal on your forehead overnight, and rinse it off in the morning."
+irrelevant_topical,ragtruth-qa-16607,1,1,15,0.014690,1,1. Insert the Windows XP installation disc into your computer.
+irrelevant_topical,ragtruth-qa-16615,0,0,3,0.141380,0,"However, there is no specific information provided about installing electrical receptacles in a shaft wall."
+irrelevant_topical,ragtruth-qa-16624,1,1,8,0.010518,1,"To make styrofoam look like concrete, you can coat the surface of the styrofoam with a mixture of water and gray paint."
+irrelevant_topical,ragtruth-qa-16630,1,1,5,0.014344,1,"Based on the given passages, the Battle of Midway illustrates the importance of intelligence gathering and espionage in modern warfare in the following ways:"
+irrelevant_topical,ragtruth-qa-16649,0,0,5,0.748148,0,"However, it's important to note that everyone's body reacts differently to medications, and not everyone who takes Ambien will experience these side effects."
+irrelevant_topical,ragtruth-qa-16707,1,1,6,0.038669,1,"Therefore, the answer to the question is: To create a will in South Africa, you can use an online platform that provides a legally binding Last Will and Testament made specifically for South African law, which is valid in all provinces and easy to write and understand."
+irrelevant_topical,ragtruth-qa-16810,1,1,13,0.011836,1,"6. The backup process will start, and you will be prompted to insert the external hard drive when it's time to save the backup."
+irrelevant_topical,ragtruth-qa-16845,0,0,7,0.066686,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-16953,1,1,25,0.009275,1,2. Season the roast with salt and pepper
+irrelevant_topical,ragtruth-qa-16973,0,0,13,0.701296,0,5. Attach the diagonal brace and mailbox.
+irrelevant_topical,ragtruth-qa-16992,0,0,7,0.481963,0,"Recycling one ton of newspaper saves 15 trees and 4100 kWh of energy, enough to power a TV for 31 hours."
+irrelevant_topical,ragtruth-qa-17003,0,0,7,0.929722,0,"In 1977, Apple was incorporated without Wayne, who sold his share of the company to Jobs and Wozniak for $800."
+irrelevant_topical,ragtruth-qa-17005,0,0,1,0.497549,0,"Blueberries during pregnancy have the following benefits: reducing inflammation, helping to get rid of acne, making the baby's bones strong, preventing premature delivery, protecting an unborn girl's mammary glands, and removing free radicals from the system."
+irrelevant_topical,ragtruth-qa-17018,0,0,10,0.079612,1,2. Press in on the sides of the glove compartment and allow it to hang by the cord.
+irrelevant_topical,ragtruth-qa-17118,1,1,9,0.849738,0,"Also, using an ice pack wrapped in a towel (not in direct contact with the skin) can be applied for up to 20 minutes, with breaks in between as necessary."
+irrelevant_topical,ragtruth-qa-17141,1,1,19,0.027069,1,"Based on the given passages, here's a step-by-step guide to cook a center cut pork loin:"
+irrelevant_topical,ragtruth-qa-17165,1,1,9,0.010493,1,"Finally, water the tree regularly and mulch around the base to retain moisture and suppress weeds."
+irrelevant_topical,ragtruth-qa-17168,1,1,12,0.014069,1,"If you want to make your golf cart stand out, consider a bold color or unique design."
+irrelevant_topical,ragtruth-qa-17184,0,0,7,0.570979,0,Fold the top corner of the blanket down to form a triangle.
+irrelevant_topical,ragtruth-qa-17189,0,0,10,0.729926,0,"7. Take the remaining swaddle and wrap it over the baby's arm and chest, tucking the fabric under their body."
+irrelevant_topical,ragtruth-qa-17220,0,0,6,0.469156,0,"Another crucial step is studying the sacred texts of Pastafarianism, with the most important book being the Gospel of the Flying Spaghetti Monster."
+irrelevant_topical,ragtruth-qa-17224,1,1,9,0.024681,1,"It is meant to be enjoyed and celebrated, but not adopted as a real religious belief."
+irrelevant_topical,ragtruth-qa-17293,0,0,1,0.385466,0,"Based on the given passages, the benefits of broccoli include maintaining a healthy nervous system and brain function, promoting regular muscle growth, regulating blood pressure, providing vitamin C and other essential nutrients, preventing cancer, and improving liver health."
+irrelevant_topical,ragtruth-qa-17336,0,0,3,0.148293,0,Do not add fertilizer to a dry plant and never overfeed your orchid.
+irrelevant_topical,ragtruth-qa-17346,0,0,15,0.668963,0,"Based on the passages, to cook sinigang na baboy, start by boiling sampalok in water until the shell shows cracks."
+irrelevant_topical,ragtruth-qa-17356,0,0,10,0.081672,1,"Therefore, I am unable to provide further information on this point."
+irrelevant_topical,ragtruth-qa-17366,1,1,12,0.017927,1,"6. Harvest the pumpkins when they reach maturity, which is typically around 90-100 days after planting."
+irrelevant_topical,ragtruth-qa-17445,1,1,9,0.010947,1,"6. After baking or cooking the ham, remove it from the oven and let it rest for 10-15 minutes before slicing and serving (Passage 3)."
+irrelevant_topical,ragtruth-qa-17456,0,0,6,0.039850,1,"To bake the best potato, wash it thoroughly with a stiff brush and cold running water."
+irrelevant_topical,ragtruth-qa-17560,1,1,12,0.011906,1,"5. Consider supplements: Some supplements such as celery seed extract, turmeric, and ginger have been shown to help reduce uric acid levels."
+irrelevant_topical,ragtruth-qa-17578,0,0,18,0.005213,1,"Based on the given passages, here are the steps to transfer photos from an LG G3 to an Acer laptop:"
+irrelevant_topical,ragtruth-qa-17613,1,1,9,0.034767,1,"If none of these steps resolve the issue, you may need to consult a professional plumber for further assistance."
+irrelevant_topical,ragtruth-qa-17626,1,1,11,0.018000,1,"Based on the given passages, here are the steps to cook a Cuban Boston butt pork roast in the oven:"
+irrelevant_topical,ragtruth-qa-17630,1,1,2,0.784897,0,"However, the passages do not provide information on how to create DIY concrete."
+irrelevant_topical,ragtruth-qa-17637,1,1,8,0.107543,1,Average low temperature: 0°C (32°F)
+irrelevant_topical,ragtruth-qa-17655,1,1,9,0.249099,0,"Additionally, these figures are based on the National Society of Accountants' biennial survey, which was conducted in 2015, so the costs may have changed since then."
+irrelevant_topical,ragtruth-qa-17664,0,0,3,0.973740,0,"The right lower quadrant contains the large and small intestines, the appendix and for females, the ovaries."
+irrelevant_topical,ragtruth-qa-17671,0,0,11,0.594338,0,Bake for 10 minutes.
+irrelevant_topical,ragtruth-qa-17679,1,1,9,0.047437,1,"It is important to use vitamin C products gradually and in moderation to avoid irritation, and to consult with a dermatologist for personalized recommendations."
+irrelevant_topical,ragtruth-qa-17703,1,1,13,0.088245,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-17715,0,0,12,0.072668,1,Unable to answer based on given passages.
+irrelevant_topical,ragtruth-qa-17776,0,0,5,0.962699,0,3. Polishing tooth surfaces.
+contradictory,ragtruth-qa-11871,1,1,10,0.059009,1,The passages do not provide specific instructions for cleaning the screen with liquid or other solutions.
+contradictory,ragtruth-qa-11967,0,1,8,0.062099,1,2. Soak the peaches in a water mixture of 1 tablespoon lemon juice per 2 cups of water for a few minutes to prevent browning (Passage 2).
+contradictory,ragtruth-qa-11992,1,1,12,0.099617,1,"It's important to note that the speed of hair growth is individual and can vary depending on factors such as genetics, hormones, and overall health."
+contradictory,ragtruth-qa-11994,0,1,8,0.746187,0,"Men typically wore simple, knee-length tunics with a cloak and cap, on which they tied a folded piece of cloth."
+contradictory,ragtruth-qa-12003,1,1,10,0.026917,1,"It's important to note that if you are unsure about how to proceed, it may be best to consult a professional plumber for assistance."
+contradictory,ragtruth-qa-12028,1,1,5,0.028226,1,"Passage 2 suggests that taking an ice bath can also provide benefits, such as reducing inflammation and improving recovery after exercise."
+contradictory,ragtruth-qa-12080,1,1,13,0.046028,1,"To cook from frozen, place the hash browns on a parchment paper lined baking sheet and bake at 375°F for 8-10 minutes, turning once halfway through."
+contradictory,ragtruth-qa-12089,0,1,5,0.095312,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-12091,0,1,3,0.681409,0,"However, the specific relationship between age and income is not provided."
+contradictory,ragtruth-qa-12097,0,1,1,0.878689,0,"Whole grains, fish, eggs, and nuts are foods that should be eaten for eye health."
+contradictory,ragtruth-qa-12101,1,1,6,0.032131,1,"* Nuts, including almonds, walnuts, and pistachios"
+contradictory,ragtruth-qa-12117,0,1,7,0.952629,0,"The steps involve connecting the device to the computer via USB, enabling USB debugging on the phone, scanning the device for deleted SMS, and previewing and restoring the recovered messages."
+contradictory,ragtruth-qa-12122,0,1,1,0.982432,0,"An example of an infinitive used as a noun is ""to run"" in the sentence ""Amelia's greatest dream was to run a marathon."""
+contradictory,ragtruth-qa-12206,1,1,9,0.012269,1,6. Cover the roast with aluminum foil and place it in the preheated oven.
+contradictory,ragtruth-qa-12236,1,1,3,0.029763,1,"Employers typically look for candidates who possess both technical and soft skills such as communication, problem-solving, time management, and teamwork."
+contradictory,ragtruth-qa-12309,0,1,5,0.253817,0,"Therefore, it is essential to keep the target Tizen powered on during the flashing process to avoid any issues."
+contradictory,ragtruth-qa-12353,0,1,12,0.069389,1,"Sure, I can help you with that!"
+contradictory,ragtruth-qa-12481,0,1,3,0.959981,0,"You can fill in sparse spots with an eyebrow pencil that is two shades darker than your hair if your brows are fair, or two shades lighter if you have dark hair."
+contradictory,ragtruth-qa-12485,0,1,9,0.415909,0,1. Determine your ideal shape.
+contradictory,ragtruth-qa-12541,0,1,3,0.124608,0,"Additionally, building muscle through strength training can increase your resting metabolic rate, leading to more calories burned throughout the day."
+contradictory,ragtruth-qa-12542,0,1,6,0.477459,0,Regular strength training can increase your resting metabolic rate by up to 7.8%.
+contradictory,ragtruth-qa-12661,0,1,4,0.847927,0,"Additionally, a visual exam should be conducted regularly, and any changes in the horse's behavior or appearance should be noted."
+contradictory,ragtruth-qa-12664,1,1,10,0.076217,1,A normal respiratory rate is around 8-12 breaths per minute.
+contradictory,ragtruth-qa-12681,1,1,25,0.163175,0,"Once the butter and oil are melted, add the roast to the pan and place it in the oven."
+contradictory,ragtruth-qa-12712,1,1,10,0.066406,1,Passage 2 provides the most detailed instructions:
+contradictory,ragtruth-qa-12809,0,1,10,0.017301,1,"Sure, I can help you with that!"
+contradictory,ragtruth-qa-12815,1,1,9,0.019253,1,"The city offers a range of activities, including water sports, golfing, and family-friendly attractions."
+contradictory,ragtruth-qa-12816,0,1,4,0.870086,0,"French regional cuisines also heavily utilize locally grown vegetables, including potatoes, haricot verts (French green beans), carrots, leeks, turnips, aubergine (eggplant), courgette (zucchini), various types of mushrooms such as oyster mushrooms and cepes, porcini, truffle, and shallots."
+contradictory,ragtruth-qa-12839,1,1,8,0.012879,1,"2. Gather required documents: You will need documentation such as your military ID, marriage certificate, birth certificate, and proof of enrollment in a program."
+contradictory,ragtruth-qa-12861,1,1,7,0.022865,1,"1. Purpose: An ATM fee is charged to cover the costs associated with using an automated teller machine (ATM), such as maintenance and management, whereas a surcharge is typically added to an existing tax to defray the cost of increased commodity pricing, such as with a fuel surcharge."
+contradictory,ragtruth-qa-12883,0,1,4,0.104588,1,"To bake ahi tuna steaks, preheat your grill to 400 degrees."
+contradictory,ragtruth-qa-12899,1,1,6,0.060437,1,"Overall, the recommended daily intake of protein varies based on age, gender, and activity level, so it's important to consult with a healthcare professional or registered dietitian to determine an appropriate protein intake for an individual's specific needs."
+contradictory,ragtruth-qa-12939,0,1,13,0.013298,1,"3. Other factors: While the passages do not explicitly state this, it can be inferred that ETFs may have other advantages over index funds, such as lower fees and commissions, greater flexibility, and the ability to trade throughout the day."
+contradictory,ragtruth-qa-12946,1,1,10,0.018129,1,"However, based on the given passages, there is no specific step-by-step guide on how to stop a person from committing suicide."
+contradictory,ragtruth-qa-12958,0,1,12,0.157845,0,Sure!
+contradictory,ragtruth-qa-12991,1,1,4,0.913835,0,"The goals of treatment for COPD are to slow down the disease by quitting smoking and avoiding triggers, limit symptoms with medicines, increase overall health through regular activity, and prevent and treat flare-ups with medicines and other treatments."
+contradictory,ragtruth-qa-12993,1,1,16,0.015854,1,It is a chronic lung disease that makes it difficult to breathe and can cause long-term disability.
+contradictory,ragtruth-qa-12994,1,1,15,0.012752,1,It is a progressive lung disease that makes it difficult to breathe and can cause long-term disability and even death.
+contradictory,ragtruth-qa-13032,0,1,6,0.893001,0,"To reset your mouse cursor, press the Windows Key and type ""Change how the mouse pointer looks"" into the Windows search box and press Enter."
+contradictory,ragtruth-qa-13065,0,1,7,0.127819,0,"Therefore, based on the provided passages, it is unable to answer the question of how long between HCG rounds."
+contradictory,ragtruth-qa-13082,0,1,1,0.919527,0,"Based on the given passages, the symptoms of Parkinson's disease may include tremor, stiff muscles (rigidity), aching muscles, reduced arm swing on one side when walking due to rigidity, and stiffness affecting other parts of the body like the legs, face, neck, etc. It's important to note that every person's experience of Parkinson's is different and not everyone will experience all of these symptoms."
+contradictory,ragtruth-qa-13277,0,1,7,0.138694,0,Sure!
+contradictory,ragtruth-qa-13287,1,1,8,0.049254,1,The passages do not provide specific instructions on how to properly position the cup or ensure it stays in place during play.
+contradictory,ragtruth-qa-13305,1,1,6,0.081933,1,"However, these costs are not directly related to long-term care insurance premiums."
+contradictory,ragtruth-qa-13317,1,1,13,0.045764,1,3. Find the flash drive you want to eject in the list of devices in the Trash window.
+contradictory,ragtruth-qa-13325,0,1,8,0.660111,0,"Based on the given passages, collagen helps the skin by:"
+contradictory,ragtruth-qa-13371,0,1,9,0.149694,0,2. Words can destroy: Proverbs 15:4 and Psalm 19:14 both suggest that a harsh or unkind tongue can break a person's spirit.
+contradictory,ragtruth-qa-13513,0,1,3,0.973252,0,"This happens when bacteria are exposed to antibiotics unnecessarily or inappropriately, leading to the development of mutations that render the antibiotics ineffective against those bacteria."
+contradictory,ragtruth-qa-13545,0,1,6,0.100659,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-13579,1,1,8,0.953449,0,The given passages provide the necessary information to answer the question.
+contradictory,ragtruth-qa-13594,1,1,9,0.013486,1,It may also be helpful to consult with a professional arborist or forester before attempting to cut down a tree.
+contradictory,ragtruth-qa-13617,1,1,17,0.038953,1,"Additional steps or instructions may be required, such as disconnecting electrical connectors or removing additional components."
+contradictory,ragtruth-qa-13625,0,1,6,0.444181,0,"Therefore, the answer to the question is partially answered based on the given passages."
+contradictory,ragtruth-qa-13629,1,1,21,0.075705,1,Passage 1:
+contradictory,ragtruth-qa-13771,0,1,7,0.056751,1,- There is no age limit for contributing to a Roth IRA.
+contradictory,ragtruth-qa-13804,0,1,6,0.217993,0,"However, the passages do not directly mention the cardiovascular system."
+contradictory,ragtruth-qa-13841,0,1,10,0.253929,0,"It's important to note that draining a pool can be risky, especially if you have a vinyl-lined pool, so it's recommended to seek professional help if you're not confident in the process."
+contradictory,ragtruth-qa-13855,0,1,7,0.938591,0,"He also directed films, starting with Riders to the Stars in 1954, which he also wrote and acted in."
+contradictory,ragtruth-qa-13880,1,1,5,0.035754,1,"The best way to obtain these nutrients is through a balanced diet that includes a variety of fruits, vegetables, whole grains, lean proteins, and healthy fats."
+contradictory,ragtruth-qa-13899,0,1,16,0.062014,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-13920,0,1,5,0.096779,1,A good first solid food to introduce could be infant rice or oatmeal cereal.
+contradictory,ragtruth-qa-14071,0,1,4,0.962923,0,"Additionally, planting radish seeds along with the carrot seeds can help prevent soil crusting and aid in loosening the soil for better germination."
+contradictory,ragtruth-qa-14079,0,1,12,0.752675,0,This will also promote hair growth.
+contradictory,ragtruth-qa-14090,1,1,10,0.034030,1,"Examples include water ducts, ventilation ducts, and air ducts."
+contradictory,ragtruth-qa-14115,1,1,11,0.024809,1,It's important to use a meat thermometer to check the internal temperature of the steak to ensure it reaches a safe minimum internal temperature of 145°F (63°C) for medium-rare.
+contradictory,ragtruth-qa-14136,0,1,5,0.033949,1,"Additionally, chiropractic adjustments and alignments can increase blood circulation in the hands and arms."
+contradictory,ragtruth-qa-14148,0,1,6,0.032355,1,"This is a simple knot, best used with a skinny tie and a skinny suit."
+contradictory,ragtruth-qa-14152,0,1,6,0.325799,0,Step 2: Bring the wide end in front and over the loop between the collar and tie.
+contradictory,ragtruth-qa-14187,1,1,6,0.081704,1,"* For works created before January 1, 1978, copyright protection lasts for 28 years with a possibility of renewal for another 28 years, for a total term of 56 years."
+contradictory,ragtruth-qa-14234,1,1,5,0.090530,1,"During this time of year, the temperature ranges from 7 to 17 degrees Celsius (45 to 63 degrees Fahrenheit)."
+contradictory,ragtruth-qa-14248,0,1,8,0.408695,0,The exact mechanism for how the snorkel works underwater is not described in the provided passages.
+contradictory,ragtruth-qa-14259,1,1,10,0.078585,1,4. Plate tomatoes with the flat side up and top with cheese.
+contradictory,ragtruth-qa-14308,1,1,5,0.012033,1,"Menlo Worldwide offers logistics services for government agencies and their suppliers, which includes supply chain management, freight forwarding, and transportation management."
+contradictory,ragtruth-qa-14316,0,1,3,0.944409,0,"Starting as an apprentice and applying for jobs could be a way to work one's way into the sector, and networking directly with investment bankers could also be beneficial."
+contradictory,ragtruth-qa-14382,0,1,5,0.929347,0,"If you are calculating the amount of paint needed, subtract the surface area of doors, including the frame, and windows from the total wall area."
+contradictory,ragtruth-qa-14474,1,1,9,0.029544,1,"4. If there are any stubborn spots that won't come off, you can try using an oven cleaner or baking soda and water solution."
+contradictory,ragtruth-qa-14477,0,1,7,0.149822,0,"You can try microwaving a bowl of water for 2 minutes, then letting it sit inside the microwave for 15 minutes."
+contradictory,ragtruth-qa-14481,0,1,6,0.115194,1,"* Fruits: all types of fruits, but peeling the skin and avoiding seeds is recommended"
+contradictory,ragtruth-qa-14542,1,1,12,0.018548,1,"4. Store the seeds: Once the seeds are dry, store them in an airtight container in a cool, dark place."
+contradictory,ragtruth-qa-14548,1,1,3,0.313979,0,"Based on the given passages, the electric companies can justify charging for solar power by pointing to the costs associated with transmitting and distributing electricity, even if the solar power is generated locally and does not use the main grid."
+contradictory,ragtruth-qa-14583,1,1,8,0.025613,1,"This means that C corporations can provide different voting and profit privileges to different shareholders, while S corporations have a simpler ownership structure."
+contradictory,ragtruth-qa-14590,1,1,16,0.008449,1,7. Take clear photos of the item from multiple angles.
+contradictory,ragtruth-qa-14598,0,1,6,0.150350,0,"The Maldives, for instance, experiences the impact of climate change, although the specific effects on this region are not detailed in the provided passages."
+contradictory,ragtruth-qa-14604,0,1,7,0.870731,0,"To grow dwarf banana trees, plant them in well-draining soil with a pH between 5.5 and 7.0."
+contradictory,ragtruth-qa-14618,1,1,10,0.062792,1,"5. If you are a shared owner, you will pay a rent on the proportion of the property that you do not own."
+contradictory,ragtruth-qa-14621,0,1,6,0.034665,1,The passages provided do not contain sufficient information to calculate ground rent on an apartment.
+contradictory,ragtruth-qa-14677,0,1,2,0.906938,0,"Passage 3 also mentions that Firefox has a feature to remember your username and password, automatically entering them for you when you visit the website again."
+contradictory,ragtruth-qa-14709,1,1,10,0.138495,0,6. Icing sugar: 1 cup of icing sugar weighs 115 grams (passage 3)
+contradictory,ragtruth-qa-14812,0,1,8,0.137391,0,Sure!
+contradictory,ragtruth-qa-14829,0,1,8,0.333360,0,5. Thread the fastener into the Helicoil threaded insert after the thread locking fluid has cured to complete the installation (passage 3).
+contradictory,ragtruth-qa-14836,1,1,2,0.330785,0,"Additionally, the growth of railroads had significant impacts on the state's economy and society, including the contributions of James Hogg."
+contradictory,ragtruth-qa-14884,1,1,4,0.013453,1,"According to passage 3, ATVs are more physically demanding to ride and require more balance and control, while UTVs provide a smoother and more comfortable ride."
+contradictory,ragtruth-qa-14885,1,1,6,0.046218,1,"4. Physical demands: ATVs are more physically demanding to ride, as riders need to use their balance to manipulate and control the vehicle, while UTVs are larger and more stable, making them less physically demanding to ride."
+contradictory,ragtruth-qa-14912,1,1,6,0.021997,1,"Tobianos typically have a large patch of a clearly defined color, usually black or dark brown, on a white coat."
+contradictory,ragtruth-qa-14913,1,1,5,0.045796,1,"* Location of white markings: Tobianos have white markings on their coat that are located on the body, primarily above the spine, whereas overos have white markings that cover the entire body, including the face, legs, and tail."
+contradictory,ragtruth-qa-14925,0,1,14,0.223861,0,"Note: If you encounter any issues during the uninstallation process, you can refer to the passages for additional guidance."
+contradictory,ragtruth-qa-14935,0,1,7,0.053326,1,JSON is preferred over XML for several reasons.
+contradictory,ragtruth-qa-14950,0,1,6,0.257326,0,"4. The curve shows decreasing marginal cost at low levels of output, followed by increasing marginal cost at higher levels of output."
+contradictory,ragtruth-qa-14968,1,1,13,0.014824,1,* Some people may experience gas and bloating after eating asparagus
+contradictory,ragtruth-qa-14984,1,1,5,0.033848,1,"For example, using a lemonade stand as an example, a company can use debt to finance more production and distribution of its product, resulting in higher revenue and ultimately higher profits."
+contradictory,ragtruth-qa-15032,0,1,9,0.904918,0,Save it.
+contradictory,ragtruth-qa-15068,1,1,9,0.154247,0,"6. Pour the sugar mixture over the bread, making sure to coat each piece thoroughly."
+contradictory,ragtruth-qa-15119,1,1,13,0.032176,1,"It's recommended to consult a reliable canning resource, such as the USDA's Complete Guide to Home Canning, for detailed instructions and guidelines."
+contradictory,ragtruth-qa-15214,1,1,14,0.020792,1,"If the cancer has spread to the lymph nodes, additional treatments such as radiation therapy may be necessary."
+contradictory,ragtruth-qa-15219,0,1,11,0.016098,1,"* Asymmetry of rights: In a futures contract, the buyer and seller have asymmetric rights, meaning that the buyer has more risk management tools available to them, such as the ability to offset their position."
+contradictory,ragtruth-qa-15220,0,1,9,0.023174,1,Sure!
+contradictory,ragtruth-qa-15226,0,1,6,0.522011,0,"If temperatures are expected to be 28 degrees or below for at least 4 hours, additional steps may be necessary, such as opening cabinet doors under sinks adjacent to outside walls and shutting off water to washing machines in unheated garages."
+contradictory,ragtruth-qa-15268,1,1,14,0.017499,1,"This process is accompanied by the release of chemical signals that attract more platelets to the injury site and promote the cross-linking of platelet fibers, which strengthens the plug."
+contradictory,ragtruth-qa-15284,1,1,9,0.043083,1,3. Add the calorie deficit to the maintenance level to get the new maintenance level.
+contradictory,ragtruth-qa-15304,1,1,9,0.175130,0,"Based on these factors, you can create a comprehensive estimate for your tiling job by totaling the cost of the tiles, labor, adhesive, grout, and any additional features or challenges."
+contradictory,ragtruth-qa-15374,1,1,8,0.019956,1,"5. If the walls are not square, use a level or laser to ensure that the molding is installed correctly."
+contradictory,ragtruth-qa-15401,1,1,6,0.009553,1,5. Relaxation: Unwind and relax on the island's picturesque beaches or at one of the many spas and resorts.
+contradictory,ragtruth-qa-15404,1,1,4,0.234457,0,Then transfer the cauliflower to a food processor and pulse until it resembles rice.
+contradictory,ragtruth-qa-15430,1,1,8,0.034167,1,4. Upgrade to a vehicle with framed doors to avoid difficulties with the mozzie netting (passage 2)
+contradictory,ragtruth-qa-15454,0,1,7,0.793203,0,"Based on the given passages, here's the answer to the question:"
+contradictory,ragtruth-qa-15473,0,1,11,0.094053,1,Sure!
+contradictory,ragtruth-qa-15486,0,1,4,0.801554,0,"However, avoid slobbering, biting too hard, too deep, too fast, or biting straight down into the skin."
+contradictory,ragtruth-qa-15495,0,1,9,0.054172,1,(Passage 2)
+contradictory,ragtruth-qa-15520,1,1,8,0.027479,1,"5. Tail length: The three-toed sloth has a small tail, while the two-toed sloth does not have a tail."
+contradictory,ragtruth-qa-15604,1,1,4,0.028558,1,"However, private pension income is taxed at the normal state tax rate of 5%."
+contradictory,ragtruth-qa-15605,1,1,10,0.015400,1,3. TIAA: TIAA (Teachers Insurance and Annuity Association) is the provider of Penn State's retirement plan.
+contradictory,ragtruth-qa-15654,0,1,5,0.968615,0,A good safety culture is also reflected by a large number of factors including those that show commitment to and support for safety.
+contradictory,ragtruth-qa-15664,0,1,7,0.756572,0,Unable to answer based on given passages: The passages do not provide information about other symbols that may appear at the top of the screen.
+contradictory,ragtruth-qa-15683,1,1,7,0.010978,1,"The white stripe symbolizes peace and unity among the different ethnic groups in Botswana, and is also said to represent the salt pans found in the country."
+contradictory,ragtruth-qa-15720,0,1,2,0.984131,0,"At least 500 million user accounts were stolen from Yahoo, making it the largest data breach from a single site in history."
+contradictory,ragtruth-qa-15725,1,1,5,0.135368,0,Unable to answer based on given passages.
+contradictory,ragtruth-qa-15743,1,1,12,0.030824,1,"* Consume foods that are rich in omega-3 fatty acids, such as fatty fish, walnuts, and chia seeds."
+contradictory,ragtruth-qa-15765,0,1,12,0.059675,1,"Based on the provided passages, the common symptoms of leukemia in adults are:"
+contradictory,ragtruth-qa-15812,0,1,2,0.969721,0,"Based on the given passages, a music producer ensures that a song is well produced and well recorded, selects the songs, manages a recording budget, contracts session players, and supervises all of the recordings."
+contradictory,ragtruth-qa-15815,0,1,11,0.946190,0,They also have extensive knowledge of audio recording techniques and music studio equipment to help musical artists achieve the best possible sound.
+contradictory,ragtruth-qa-15845,0,1,5,0.961011,0,"2. When the company that owns the stock issues dividends, which are payouts made to shareholders."
+contradictory,ragtruth-qa-15846,0,1,5,0.726465,0,"Symptoms include high fever (up to 104 degrees F), muscle aches, severe headache, sore throat, weakness, confusion or agitation, loss of appetite, stomach pain, diarrhea or constipation."
+contradictory,ragtruth-qa-15888,0,1,10,0.081310,1,"Finally, invest in a stainless steel cap as it offers several advantages such as preventing excess rain, snow, wind, birds, and other animals from entering your chimney."
+contradictory,ragtruth-qa-15906,0,1,4,0.551236,0,"Products containing bromine are used in agriculture and sanitation, as fire retardants, in the manufacture of photographic film, in making car engines run better, and occasionally as a pesticide."
+contradictory,ragtruth-qa-15987,1,1,14,0.013279,1,5. Remove the pork tenderloin from the oven and let it rest for 10-15 minutes before slicing and serving.
+contradictory,ragtruth-qa-15997,0,1,1,0.889520,0,"Commas should be used in a simple series of three or more items, to separate independent clauses joined by coordinating conjunctions, and to separate two adjectives when the order is interchangeable."
+contradictory,ragtruth-qa-16019,1,1,8,0.047733,1,"It's important to avoid using abrasive cleaners or scourers, as they can damage the enamel coating on the grill pan."
+contradictory,ragtruth-qa-16026,0,1,1,0.969632,0,Remove the mushroom from the water and then drain well.
+contradictory,ragtruth-qa-16043,0,1,2,0.670171,0,"Based on the provided passages, clutch in golf refers to a crucial putt that a player must make, particularly in high-pressure situations, such as a 6-foot par putt for an average golfer or a 10-footer to win a tournament or get into a playoff for a professional."
+contradictory,ragtruth-qa-16073,1,1,8,0.015201,1,4. Join a community forum: You can join a community forum or discussion board dedicated to Lego Star Wars: The Complete Saga to ask other players about updates and share tips and strategies.
+contradictory,ragtruth-qa-16112,0,1,2,0.822763,0,"However, if you have a CDL-A, air brakes are already included and no separate endorsement is required."
+contradictory,ragtruth-qa-16196,0,1,4,0.023625,1,It is recommended to consult with a tax professional or the IRS for more detailed guidance on this matter.
+contradictory,ragtruth-qa-16201,1,1,5,0.856906,0,You can mention that the email allows for quick approval.
+contradictory,ragtruth-qa-16215,1,1,12,0.015851,1,"* Involves identifying target audiences, selecting marketing channels, and creating messaging and campaigns (ibid.)"
+contradictory,ragtruth-qa-16225,1,1,3,0.875831,0,Serve immediately or store in the freezer for up to 1 month.
+contradictory,ragtruth-qa-16229,1,1,10,0.018326,1,"Note: The passages do not specify the type of yogurt to use, but it's recommended to use a plain, unflavored yogurt to avoid added sugars and artificial flavors."
+contradictory,ragtruth-qa-16281,1,1,7,0.032866,1,"3. The Clove hitch is a simple knot that is easy to tie and very strong if done correctly, with no crossing (Passage 3)."
+contradictory,ragtruth-qa-16291,1,1,10,0.017780,1,"Finally, set the objective function that you want to maximize or minimize by clicking on ""Set Objective"" in the Solver window."
+contradictory,ragtruth-qa-16313,0,1,5,0.056017,1,The passages provided do not contain information on how to get a Que backpack to charge an iPhone 6.
+contradictory,ragtruth-qa-16423,0,1,2,0.939428,0,Passage 2 provides the necessary information to answer the question.
+contradictory,ragtruth-qa-16479,1,1,15,0.008385,1,"* Some groups may have understood this freedom as primarily referring to economic security, while others may have seen it as encompassing broader aspects of well-being, such as access to education or healthcare."
+contradictory,ragtruth-qa-16485,1,1,7,0.076440,1,"Based on the provided passages, I would say that Type 2 diabetes is worse than Type 1 diabetes."
+contradictory,ragtruth-qa-16521,1,1,8,0.044646,1,"Therefore, based on the provided passages, some of the negative effects of colonialism in Africa include limited access to education, disruption of the natural economic development, economic isolation, and loss of land and resources."
+contradictory,ragtruth-qa-16523,1,1,8,0.058425,1,3. Economic exploitation: European imperialism in Africa was characterized by the exploitation of African resources and labor for the benefit of European powers.
+contradictory,ragtruth-qa-16531,0,1,1,0.092865,1,"Based on the given passages, the cost of living in Dubrovnik is 46% cheaper than in Manchester and 34% cheaper than in Salt Lake City, Utah."
+contradictory,ragtruth-qa-16556,1,1,2,0.091556,1,"These difficulties are caused by overspending and debt accumulation, leading to a loss of confidence in the ability of these countries to repay their debts."
+contradictory,ragtruth-qa-16592,1,1,4,0.813570,0,"Finally, dabbing a few drops of lemon juice over the zits on the forehead and leaving it overnight is also an effective way to remove forehead pimples overnight (Passage 4)."
+contradictory,ragtruth-qa-16594,1,1,7,0.009713,1,"4. Leave a natural mask made of a mixture of ingredients such as honey, yogurt, and oatmeal on your forehead overnight, and rinse it off in the morning."
+contradictory,ragtruth-qa-16607,1,1,15,0.010627,1,1. Insert the Windows XP installation disc into your computer.
+contradictory,ragtruth-qa-16615,0,1,3,0.028164,1,"However, there is no specific information provided about installing electrical receptacles in a shaft wall."
+contradictory,ragtruth-qa-16624,1,1,8,0.009756,1,"To make styrofoam look like concrete, you can coat the surface of the styrofoam with a mixture of water and gray paint."
+contradictory,ragtruth-qa-16630,1,1,5,0.016706,1,"Based on the given passages, the Battle of Midway illustrates the importance of intelligence gathering and espionage in modern warfare in the following ways:"
+contradictory,ragtruth-qa-16649,0,1,5,0.842283,0,"However, it's important to note that everyone's body reacts differently to medications, and not everyone who takes Ambien will experience these side effects."
+contradictory,ragtruth-qa-16707,1,1,6,0.232227,0,"The process is quick and economical, taking only a few minutes to complete (Passage 3)."
+contradictory,ragtruth-qa-16810,1,1,13,0.014381,1,"Sure, I can help you with that!"
+contradictory,ragtruth-qa-16845,0,1,7,0.074265,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-16953,1,1,25,0.010096,1,2. Season the roast with salt and pepper
+contradictory,ragtruth-qa-16973,0,1,13,0.741874,0,5. Attach the diagonal brace and mailbox.
+contradictory,ragtruth-qa-16992,0,1,7,0.834000,0,Other benefits include saving landfill space and reducing air and water pollution.
+contradictory,ragtruth-qa-17003,0,1,7,0.917749,0,Here's a brief history of Apple Company based on the given passages:
+contradictory,ragtruth-qa-17005,0,1,1,0.055827,1,"Blueberries during pregnancy have the following benefits: reducing inflammation, helping to get rid of acne, making the baby's bones strong, preventing premature delivery, protecting an unborn girl's mammary glands, and removing free radicals from the system."
+contradictory,ragtruth-qa-17018,0,1,10,0.069815,1,2. Press in on the sides of the glove compartment and allow it to hang by the cord.
+contradictory,ragtruth-qa-17118,1,1,9,0.828115,0,This method is known to work like magic for swelling.
+contradictory,ragtruth-qa-17141,1,1,19,0.032566,1,9. Let the pork loin rest for a few minutes before slicing and serving (not mentioned in the passages but a standard practice for roasted meats).
+contradictory,ragtruth-qa-17165,1,1,9,0.006686,1,"Finally, water the tree regularly and mulch around the base to retain moisture and suppress weeds."
+contradictory,ragtruth-qa-17168,1,1,12,0.013722,1,"If you simply want to refresh an old paint job, choose a neutral color."
+contradictory,ragtruth-qa-17184,0,1,7,0.833820,0,Fold the top corner of the blanket down to form a triangle.
+contradictory,ragtruth-qa-17189,0,1,10,0.750235,0,"Based on the given passages, here are the steps to swaddle a baby:"
+contradictory,ragtruth-qa-17220,0,1,6,0.668255,0,"Another crucial step is studying the sacred texts of Pastafarianism, with the most important book being the Gospel of the Flying Spaghetti Monster."
+contradictory,ragtruth-qa-17224,1,1,9,0.023782,1,"It is meant to be enjoyed and celebrated, but not adopted as a real religious belief."
+contradictory,ragtruth-qa-17293,0,1,1,0.068192,1,"Based on the given passages, the benefits of broccoli include maintaining a healthy nervous system and brain function, promoting regular muscle growth, regulating blood pressure, providing vitamin C and other essential nutrients, preventing cancer, and improving liver health."
+contradictory,ragtruth-qa-17336,0,1,3,0.528663,0,Do not add fertilizer to a dry plant and never overfeed your orchid.
+contradictory,ragtruth-qa-17346,0,1,15,0.617831,0,Let it cook for three more minutes.
+contradictory,ragtruth-qa-17356,0,1,10,0.065603,1,"Therefore, I am unable to provide further information on this point."
+contradictory,ragtruth-qa-17366,1,1,12,0.021503,1,Fertilize the plants according to the recommended rate on the seed package.
+contradictory,ragtruth-qa-17445,1,1,9,0.018657,1,"6. After baking or cooking the ham, remove it from the oven and let it rest for 10-15 minutes before slicing and serving (Passage 3)."
+contradictory,ragtruth-qa-17456,0,1,6,0.438892,0,"To bake the best potato, wash it thoroughly with a stiff brush and cold running water."
+contradictory,ragtruth-qa-17560,1,1,12,0.016938,1,"5. Consider supplements: Some supplements such as celery seed extract, turmeric, and ginger have been shown to help reduce uric acid levels."
+contradictory,ragtruth-qa-17578,0,1,18,0.045684,1,4. Choose the photos you want to transfer and click on the Export button.
+contradictory,ragtruth-qa-17613,1,1,9,0.029855,1,"If none of these steps resolve the issue, you may need to consult a professional plumber for further assistance."
+contradictory,ragtruth-qa-17626,1,1,11,0.037703,1,6. Add 1 cup of water to the pan and cover with foil.
+contradictory,ragtruth-qa-17630,1,1,2,0.254064,0,"Based on the given passages, it is possible to make concrete using a mixer and scooping it into molds."
+contradictory,ragtruth-qa-17637,1,1,8,0.100786,1,"* The earliest sunrise in Madrid in December is 8:18 AM on December 1, and the latest sunset is 5:57 PM on December 31."
+contradictory,ragtruth-qa-17655,1,1,9,0.390892,0,"Based on the provided passages, the average cost for personal tax preparation varies depending on the complexity of the tax return."
+contradictory,ragtruth-qa-17664,0,1,3,0.959867,0,"The right lower quadrant contains the large and small intestines, the appendix and for females, the ovaries."
+contradictory,ragtruth-qa-17671,0,1,11,0.427210,0,Bake for 10 minutes.
+contradictory,ragtruth-qa-17679,1,1,9,0.042186,1,"It is important to use vitamin C products gradually and in moderation to avoid irritation, and to consult with a dermatologist for personalized recommendations."
+contradictory,ragtruth-qa-17703,1,1,13,0.037413,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-17715,0,1,12,0.081983,1,Unable to answer based on given passages.
+contradictory,ragtruth-qa-17776,0,1,5,0.939592,0,"Therefore, the main functions of toothpaste are to clean teeth, fight plaque bacteria, and prevent cavities by delivering fluoride to the teeth."

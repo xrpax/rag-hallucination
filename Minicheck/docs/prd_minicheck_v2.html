@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRD — MiniCheck v2: threshold-only tuning, shared splitter, 3 conditions</title>
+<style>
+  :root { --fg:#1d1f23; --muted:#5b6270; --line:#dde1e7; --bg:#ffffff; --soft:#f5f7fa;
+          --accent:#2f5fd0; --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         color:var(--fg); background:var(--bg); margin:0; }
+  main { max-width:980px; margin:0 auto; padding:40px 28px 80px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:20px; margin:42px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3 { font-size:16px; margin:26px 0 8px; }
+  p, li { max-width:860px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:22px; }
+  .meta span { margin-right:16px; }
+  code { font:12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft);
+         padding:1px 5px; border-radius:4px; }
+  pre { font:12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft);
+        border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 16px; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  .callout { border-left:4px solid var(--accent); background:#f2f5fd; padding:10px 14px; margin:14px 0;
+             border-radius:0 6px 6px 0; }
+  .callout.warn { border-color:var(--warn); background:#fdf6ec; }
+  .callout.bad { border-color:var(--bad); background:#fcefee; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:10px;
+         background:var(--soft); border:1px solid var(--line); color:var(--muted); }
+  .tag.rm { color:var(--bad); border-color:#efc4c0; background:#fcefee; }
+  .tag.add { color:var(--ok); border-color:#bfe0cf; background:#eef8f2; }
+  .tag.chg { color:var(--warn); border-color:#ecd3ad; background:#fdf6ec; }
+  .toc { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:12px 18px; }
+  .toc ol { margin:4px 0; padding-left:20px; }
+  .phase { border:1px solid var(--line); border-radius:8px; padding:4px 18px 10px; margin:16px 0; }
+  .phase h3 { margin-top:14px; }
+  .phase .when { color:var(--muted); font-size:13px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .diff-rm { color:var(--bad); } .diff-add { color:var(--ok); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PRD — MiniCheck v2</h1>
+<div style="font-size:17px;color:var(--muted);margin-bottom:8px">Tune aggregation + threshold · shared sentence splitter · conditions = original / irrelevant_random / contradictory</div>
+<div class="meta">
+  <span><b>Owner:</b> B (MiniCheck)</span>
+  <span><b>Branch:</b> <code>b/minicheck-detector</code></span>
+  <span><b>Status:</b> IMPLEMENTED 2026-12-02 (see §0)</span>
+  <span><b>Date:</b> 2026-12-02</span>
+</div>
+
+<div class="toc">
+<b>Contents</b>
+<ol>
+  <li><a href="#summary">Summary</a></li>
+  <li><a href="#why">Why</a></li>
+  <li><a href="#scope">Goals and non-goals</a></li>
+  <li><a href="#req">Requirements and acceptance criteria</a></li>
+  <li><a href="#decisions">Decisions that need your sign-off</a></li>
+  <li><a href="#design">Design: file-by-file changes</a></li>
+  <li><a href="#roadmap">Roadmap</a></li>
+  <li><a href="#verify">Verification plan</a></li>
+  <li><a href="#effects">Expected effect on the numbers</a></li>
+  <li><a href="#risks">Risks and mitigations</a></li>
+  <li><a href="#after">Out of scope and follow-ups</a></li>
+</ol>
+</div>
+
+<h2 id="status">0. Outcome (added after implementation)</h2>
+<p>Implemented as specified, with one change from review: <b>aggregation (min/mean) is tuned together with τ</b>. Everything else (D1, D3–D7) took the recommended default. All report checks pass: 0 split mismatches, 1,578 sentences per condition, every document in one chunk.</p>
+<table>
+  <tr><th></th><th>before (nltk, 8-setting grid: question_evidence / min / drop)</th><th>v2 (shared splitter, evidence, min selected)</th></tr>
+  <tr><td>tuning AUROC</td><td class="num">0.821</td><td class="num">0.822 (min) vs 0.772 (mean)</td></tr>
+  <tr><td>τ</td><td class="num">0.060</td><td class="num">0.062 (bootstrap 0.052–0.084)</td></tr>
+  <tr><td>dev original AUROC / BAcc at τ</td><td class="num">0.831 / 0.775</td><td class="num">0.865 / 0.800</td></tr>
+  <tr><td>H1: ΔAUROC irrelevant_random − original</td><td class="num">+0.010</td><td class="num">+0.004 (−0.009 to +0.018)</td></tr>
+  <tr><td>H2: G-set Δflip, contradictory − control</td><td class="num">+0.036 (−0.024 to +0.096) vs topical</td><td class="num">+0.092 (+0.034 to +0.161), McNemar p = 0.008, vs irrelevant_random</td></tr>
+  <tr><td>G flagged: contradictory / control</td><td class="num">5/83 / 2/83 (topical); random 4/83</td><td class="num">8/87 / 0/87</td></tr>
+</table>
+<p>The H2 change comes from both sides: the control no longer produces any flips (the old 4/83 under random came from contentless fragments such as <code>"3."</code>, which no longer exist), and contradictory flags 8 instead of 5. These are dev numbers with an answer-level bootstrap; the plan's decision rule uses a source-level bootstrap on test.</p>
+
+<!-- ============================================================ -->
+<h2 id="summary">1. Summary</h2>
+
+<p>Four changes to the MiniCheck pipeline (<code>Minicheck/</code>):</p>
+<table>
+  <tr><th>#</th><th>Change</th><th>Today</th><th>After</th></tr>
+  <tr><td>C1</td><td><b>Tune only aggregation and τ</b></td>
+      <td>tune.py searches 8 combinations (2 document formats × 2 aggregations × 2 refusal options), picks the one with the best AUROC, then picks τ</td>
+      <td>Document format and refusal handling are <b>fixed in config</b>. tune.py searches <code>min</code>/<code>mean</code> only (best tuning AUROC), then τ for the winner (max balanced accuracy)</td></tr>
+  <tr><td>C2</td><td><b>No refusal keep/drop option</b></td>
+      <td><code>refusal_sentences: [keep, drop]</code>; frozen run selected <code>drop</code></td>
+      <td>Every sentence is scored and counted, refusals included. The refusal regexes are deleted</td></tr>
+  <tr><td>C3</td><td><b>No question-in-document option</b></td>
+      <td><code>doc_format: [evidence, question_evidence]</code>; frozen run selected <code>question_evidence</code></td>
+      <td>Document = evidence passages only (<code>evidence</code>)</td></tr>
+  <tr><td>C4</td><td><b>Shared sentence splitter</b></td>
+      <td><code>mc_common.split_claims</code> (nltk <code>sent_tokenize</code> per line)</td>
+      <td><code>split_sentences</code> from <code>src/detector_inputs.py</code> (<code>rule-v1</code>), the one DeBERTa and HHEM already use</td></tr>
+  <tr><td>C5</td><td><b>Dev conditions</b></td>
+      <td>original, irrelevant_random, irrelevant_topical (+ contradictory in your uncommitted edits, with topical as its control)</td>
+      <td><b>original, irrelevant_random, contradictory</b>. <code>irrelevant_topical</code> removed everywhere; <code>irrelevant_random</code> becomes the matched control for contradictory</td></tr>
+</table>
+
+<p>The claim text changes, so <b>everything is re-scored</b>: the tuning set once, and the three dev conditions. That takes about 4.5 h of machine time, unattended and resumable. τ is then re-tuned and the report is regenerated.</p>
+
+<!-- ============================================================ -->
+<h2 id="why">2. Why</h2>
+
+<ul>
+  <li><b>Shared sentence boundaries.</b> The proposal says sentence boundaries are held fixed across detectors. Today they are not: on the 200 dev answers nltk and the shared module disagree on <b>48% of answers</b>. nltk gives 2,067 sentences against 1,578, and 477 of the extra pieces are list markers only (<code>"3."</code>). Under <code>min</code> aggregation one such contentless fragment can decide a whole answer's score (<code>docs/team_update_2026-12-01.md</code> §3).</li>
+  <li><b>Threshold only.</b> DeBERTa and HHEM fix their input format and aggregation in advance and tune only τ. Doing the same for MiniCheck makes the three detectors comparable and removes a selection step that dev results could be accused of influencing. The grid differences were small anyway (tuning AUROC 0.813–0.821 across the four <code>min</code> settings).</li>
+  <li><b>Three conditions.</b> The team froze scope on 2026-12-01 to <code>original / irrelevant_random / contradictory</code> (<code>configs/detectors.yaml</code> → <code>conditions</code>; <code>docs/analysis_plan.md</code> §2). The plan's H2 control is <code>irrelevant_random</code> (§5), so the contradictory analysis must use it, not topical.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="scope">3. Goals and non-goals</h2>
+
+<h3>Goals</h3>
+<ol>
+  <li>MiniCheck claims are exactly <code>detector_inputs.split_sentences(answer)</code>, for the tuning set and for every dev condition.</li>
+  <li>tune.py has two free choices: aggregation (<code>min</code>/<code>mean</code>) and τ.</li>
+  <li>The dev report covers exactly <code>original</code>, <code>irrelevant_random</code> and <code>contradictory</code>, with contradictory analysed against <code>irrelevant_random</code>.</li>
+  <li>All outputs (scores, <code>frozen.json</code>, <code>dev_results.json</code>, <code>dev_scores.csv</code>, <code>report.md</code>) are regenerated and internally consistent.</li>
+</ol>
+
+<h3>Non-goals</h3>
+<ul>
+  <li><b>Evidence chunking is unchanged.</b> MiniCheck keeps all passages in one 1,000-word chunk (setting S2, joint evidence). <code>detector_inputs.evidence_chunks</code> (one chunk per passage) is <i>not</i> adopted. The team note states that evidence granularity may differ by model, with the reason given. See D5.</li>
+  <li>No change to the model, library commit, batching, fp32, or the tuning-set construction (RAGTruth QA official train, dev sources excluded, 3,776 responses).</li>
+  <li>The test split is not touched.</li>
+  <li><code>irrelevant_topical</code> data files in <code>data/processed/</code> are not deleted. They belong to the shared dataset; MiniCheck only stops reading them.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="req">4. Requirements and acceptance criteria</h2>
+
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Accepted when</th></tr>
+  <tr><td>R1</td><td>Claims come from <code>detector_inputs.split_sentences</code>. <code>mc_common.split_claims</code> is deleted.</td>
+      <td>A check in evaluate.py (and an assert in score.py) recomputes <code>split_sentences(answer)</code> for every scored row and finds the same <code>(start, end, text)</code> list. 0 mismatches across tune + 3 dev conditions. Dev total = 1,578 sentences per condition.</td></tr>
+  <tr><td>R2</td><td>Each score row records the segmentation version (<code>"segmentation": "rule-v1"</code>), and the file name carries it.</td>
+      <td>tune.py and evaluate.py refuse to read a score file whose version is not <code>detector_inputs.SEGMENTATION_VERSION</code>. Old nltk files can therefore never be mixed in.</td></tr>
+  <tr><td>R3</td><td>The document is the evidence only.</td>
+      <td><code>build_document</code> has no <code>question_evidence</code> branch; config has a single fixed <code>doc_format: evidence</code>; score.py has no <code>--doc-format</code> flag.</td></tr>
+  <tr><td>R4</td><td>Response support = <code>min</code> or <code>mean</code> over all sentence probabilities. No refusal filtering.</td>
+      <td><code>refusal_patterns</code>, <code>refusal_flags</code> and the <code>refusal_sentences</code> argument are gone. A response with 0 sentences is a hard error, not a silent 1.0. Measured: 0 such responses in dev.</td></tr>
+  <tr><td>R5</td><td>tune.py tunes aggregation and τ only.</td>
+      <td><code>frozen.json</code> has a 2-row <code>grid</code> (min, mean). <code>selected</code> = <code>{doc_format, aggregation, tau}</code>; <code>doc_format</code> is fixed from config, aggregation = highest tuning AUROC (tie → <code>min</code>). It still reports tuning AUROC with 95% CI, the confusion matrix at τ and at 0.5, and the τ bootstrap (5/50/95%).</td></tr>
+  <tr><td>R6</td><td>Dev conditions = original, irrelevant_random, contradictory.</td>
+      <td>config lists exactly these three. <code>matched_control: irrelevant_random</code>. No output file or report line mentions <code>irrelevant_topical</code>. The stale <code>dev_irrelevant_topical__*</code> score files are archived (D4).</td></tr>
+  <tr><td>R7</td><td>Contradictory is analysed as an all-positive policy condition against <code>irrelevant_random</code>.</td>
+      <td>The report section shows flag rate, the G-set Δflip (contradictory − irrelevant_random) with 95% CI and McNemar p, the target-sentence analysis, and the stratum and type breakdowns. Refusal-specific lines are removed.</td></tr>
+  <tr><td>R8</td><td>Chunk-size sensitivity (500 words) still runs on the three conditions.</td>
+      <td>The report table has 3 rows. It can be skipped with a flag if time is short (D6).</td></tr>
+  <tr><td>R9</td><td>Docs match the code.</td>
+      <td><code>Minicheck/README.md</code> design decisions 2 and 3 and the pipeline section are rewritten; <code>report.md</code> is regenerated.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="decisions">5. Decisions that need your sign-off</h2>
+
+<p>Taking away a tuning option means fixing a value for it. The fixed values below are my recommendations. Please confirm or change each one.</p>
+
+<table>
+  <tr><th>ID</th><th>Question</th><th>Recommendation</th><th>Why / evidence</th></tr>
+  <tr><td>D1</td><td>Document format once the option is removed</td>
+      <td><b><code>evidence</code></b> (passages only)</td>
+      <td>This is how MiniCheck was trained and evaluated, and it matches DeBERTa and HHEM, which never see the question. The cost is small: in the old grid, tuning AUROC was 0.8131 (evidence/min/keep) vs 0.8166 (question_evidence/min/keep), and on dev original 0.843 vs 0.842.</td></tr>
+  <tr><td>D2</td><td>Aggregation</td>
+      <td><b>Tuned</b>: <code>min</code> vs <code>mean</code> by tuning AUROC (decided by B, 2026-12-02)</td>
+      <td>In the old grid <code>min</code> won clearly (≈ 0.81 vs ≈ 0.77). If <code>min</code> wins again, MiniCheck matches the shared convention (answer risk = max sentence risk); if <code>mean</code> wins, the report says so.</td></tr>
+  <tr><td>D3</td><td>Refusal sentences once the option is removed</td>
+      <td><b>keep</b> (score them like any sentence)</td>
+      <td>The shared segmentation rule says "nothing is filtered out: preambles and refusal sentences are scored like any other sentence". DeBERTa and HHEM do the same. The old grid's <code>drop</code> gained only about 0.003–0.004 tuning AUROC.</td></tr>
+  <tr><td>D4</td><td>What happens to the old nltk score files</td>
+      <td>Move them to <code>Minicheck/outputs/scores/legacy_nltk/</code>, which no script reads</td>
+      <td>The committed ones are already in git history. The untracked <code>dev_contradictory__*</code> files are not, so archiving keeps them in case you want a before/after comparison. Alternative: delete them.</td></tr>
+  <tr><td>D5</td><td>Evidence chunking</td>
+      <td><b>Unchanged</b>: one chunk, 1,000 words</td>
+      <td>You asked only for the sentence splitter. One joint chunk is what lets MiniCheck see a conflict between passages at all (S2). The largest dev document is 631 words, so the single-chunk guard still holds.</td></tr>
+  <tr><td>D6</td><td>Keep the 500-word chunk sensitivity run?</td>
+      <td>Keep it (+≈40 min)</td>
+      <td>It is the only evidence for the claim that "splitting evidence hides conflict" for MiniCheck. It can be dropped to save time.</td></tr>
+  <tr><td>D7</td><td>Your uncommitted edits (contradictory analysis in evaluate.py, config, regenerated outputs)</td>
+      <td>Build on them; commit them first as a checkpoint</td>
+      <td>The contradictory analysis code (<code>policy_condition_analysis</code>) is reused as is. Only its control and refusal lines change. A checkpoint commit lets the v2 diff be reviewed on its own.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="design">6. Design: file-by-file changes</h2>
+
+<h3>6.1 <code>Minicheck/config.yaml</code> <span class="tag chg">changed</span></h3>
+<pre><code>fixed:
+  chunk_size_words: 1000
+  default_chunk_size_words: 500
+<span class="diff-rm">- sentence_splitter: nltk_punkt_per_line</span>
+<span class="diff-add">+ sentence_splitter: detector_inputs.split_sentences   # version checked at run time (rule-v1)
++ doc_format: evidence                                 # passages only; question never shown
++ # every sentence counts, refusals and preambles included (shared segmentation rule)</span>
+
+<span class="diff-rm">- search:
+-   doc_format: [evidence, question_evidence]
+-   aggregation: [min, mean]
+-   refusal_sentences: [keep, drop]
+-   threshold_metric: balanced_accuracy
+- refusal_patterns: [...]</span>
+<span class="diff-add">+ search:
++   aggregation: [min, mean]                           # chosen by tuning AUROC (tie -> min)
++   threshold_metric: balanced_accuracy                # then tau for the chosen aggregation</span>
+
+evaluate:
+  conditions:
+    original: data/processed/original_dev.jsonl
+    irrelevant_random: data/processed/irrelevant_random_dev.jsonl
+<span class="diff-rm">-   irrelevant_topical: data/processed/irrelevant_topical_dev.jsonl</span>
+    contradictory: data/processed/contradictory_dev.jsonl
+  policy_all_positive: [contradictory]
+<span class="diff-rm">- matched_control: irrelevant_topical</span>
+<span class="diff-add">+ matched_control: irrelevant_random                   # analysis_plan.md §5</span></code></pre>
+<p>The header comment block (workflow steps 1–4) is reworded: "tune.py picks τ" instead of "picks the settings + threshold".</p>
+
+<h3>6.2 <code>Minicheck/mc_common.py</code> <span class="tag chg">changed</span></h3>
+<table>
+  <tr><th>Item</th><th>Action</th></tr>
+  <tr><td><code>split_claims</code>, <code>_HAS_ALNUM</code></td><td><span class="tag rm">remove</span> Replaced by a thin wrapper <code>claims_of(answer)</code> that calls <code>detector_inputs.split_sentences</code> and returns <code>{index, start, end, text}</code>. <code>src/</code> is already on <code>sys.path</code>.</td></tr>
+  <tr><td><code>SEGMENTATION</code> constant</td><td><span class="tag add">add</span> Re-exports <code>detector_inputs.SEGMENTATION_VERSION</code> (<code>"rule-v1"</code>).</td></tr>
+  <tr><td><code>ensure_nltk</code></td><td><span class="tag chg">keep</span> It is still needed: the library's <i>document</i> chunking (<code>sent_tokenize_with_newlines</code>) uses nltk punkt. It was only called from <code>split_claims</code>, so score.py must now call it before <code>library_chunks</code>. Easy to miss.</td></tr>
+  <tr><td><code>build_document</code></td><td><span class="tag chg">simplify</span> Joins passages only. <code>question</code> and <code>doc_format</code> parameters removed.</td></tr>
+  <tr><td><code>refusal_flags</code></td><td><span class="tag rm">remove</span></td></tr>
+  <tr><td><code>response_support(probs, …)</code></td><td><span class="tag chg">simplify</span> <code>response_support(probs, aggregation)</code> = min or mean; raises on an empty list.</td></tr>
+  <tr><td>metrics (<code>auroc</code>, <code>confusion</code>, <code>best_threshold</code>, bootstrap, McNemar)</td><td>unchanged</td></tr>
+</table>
+
+<h3>6.3 <code>Minicheck/score.py</code> <span class="tag chg">changed</span></h3>
+<ul>
+  <li>Claims: <code>split_claims(r["answer"])</code> → <code>claims_of(r["answer"])</code>; <code>ensure_nltk()</code> is called once at start-up.</li>
+  <li><code>--doc-format</code> flag removed; the document is always <code>evidence</code>.</li>
+  <li>Output name: <code>{set}__evidence__c{chunk}__{seg}.jsonl</code>, e.g. <code>tune__evidence__c1000__rule-v1.jsonl</code>, <code>dev_contradictory__evidence__c1000__rule-v1.jsonl</code>. The new names cannot collide with the old nltk files, so resuming can never append to an nltk file.</li>
+  <li>Each row gains <code>"segmentation": "rule-v1"</code>. The claim dicts gain <code>index</code> (from split_sentences).</li>
+  <li>An assert before writing: every claim satisfies <code>answer[start:end] == text</code>, and the response has ≥ 1 claim.</li>
+  <li><code>record_sets("dev")</code> iterates the config's three conditions, so topical is never scored.</li>
+  <li>Unchanged: model loading, <code>library_chunks</code>, <code>batched_probs</code>, the <code>--engine library</code> verification path, resumability, the single-chunk guard.</li>
+</ul>
+
+<h3>6.4 <code>Minicheck/tune.py</code> <span class="tag chg">simplified</span></h3>
+<ul>
+  <li>Reads one file, <code>tune__evidence__c1000__rule-v1.jsonl</code>, and checks its <code>segmentation</code> field.</li>
+  <li>For each aggregation in <code>[min, mean]</code>: support per response, AUROC, and the best τ. The aggregation with the highest AUROC wins (tie → <code>min</code>); its τ is frozen.</li>
+  <li>The doc-format and refusal dimensions, and the multi-file alignment, are removed. <code>--allow-partial</code> stays for testing.</li>
+  <li>Still computed and saved: tuning AUROC + bootstrap CI, confusion at τ and at 0.5, τ bootstrap 5/50/95%, claims per response, file SHA-256.</li>
+</ul>
+<p><code>frozen.json</code> after the change:</p>
+<pre><code>{
+  "created": "...", "partial": false,
+  "model": {...}, "fixed": {... chunk_size_words, sentence_splitter, doc_format, aggregation},
+  "segmentation_version": "rule-v1",
+  "selected": { "doc_format": "evidence", "aggregation": "min|mean", "tau": 0.0xx,
+                "tuned": ["aggregation", "tau"],
+                "rule": "flag as hallucinated iff response support &lt; tau" },
+  "selection_rule": "aggregation by highest tuning AUROC; tau maximises tuning balanced accuracy",
+  "grid": [ {aggregation: "min", auroc, tau, ...}, {aggregation: "mean", ...} ],
+  "tuning": { n_responses, n_hallucinated, prevalence, exclude_dev_sources,
+              claims_per_response_mean, auroc, auroc_95ci, at_tau, at_0.5,
+              tau_bootstrap_p5_p50_p95 },
+  "score_files": { "evidence": {path, sha256} }
+}</code></pre>
+
+<h3>6.5 <code>Minicheck/evaluate.py</code> <span class="tag chg">changed</span></h3>
+<table>
+  <tr><th>Part</th><th>Change</th></tr>
+  <tr><td><code>support_of</code></td><td>Uses the frozen aggregation over all claim probabilities. The <code>pats</code> argument is removed from every call site.</td></tr>
+  <tr><td><code>load_scores</code></td><td>New file name with the segmentation suffix; the version field is checked.</td></tr>
+  <tr><td><code>policy_condition_analysis</code></td><td>The control comes from config (<code>irrelevant_random</code>). The separate hard-coded <code>"irrelevant_random"</code> extra column is removed, since it is now the control itself. Removed fields: <code>target_is_refusal_sentence</code>, <code>target_ignored_by_frozen_setup</code>.</td></tr>
+  <tr><td><code>checks</code></td><td><span class="tag add">add</span> "claims == detector_inputs.split_sentences(answer)" (dev and tune). <span class="tag add">add</span> "dev sentence total = 1,578 per condition". <span class="tag rm">remove</span> "refusal sentences (informational)". Kept: every response scored, claims identical across conditions, one chunk, offsets valid, frozen not partial.</td></tr>
+  <tr><td>chunk sensitivity</td><td>Iterates the 3 configured conditions; reads <code>__c500__rule-v1</code> files.</td></tr>
+  <tr><td>grid-on-dev appendix</td><td><span class="tag chg">shrink</span> Two rows (min, mean), descriptive only.</td></tr>
+  <tr><td><code>render</code></td><td>"Setup" lists the fixed choices with one-line reasons. The "Tuning grid" table shrinks to two rows (min, mean). The "contradictory not in the repo yet" note and refusal wording are removed. The text says the control is <code>irrelevant_random</code>.</td></tr>
+  <tr><td><code>write_csv</code></td><td>Same columns, three conditions.</td></tr>
+</table>
+
+<h3>6.6 Other files</h3>
+<table>
+  <tr><th>File</th><th>Change</th></tr>
+  <tr><td><code>Minicheck/run_all_scoring.sh</code></td><td>Three calls instead of six: dev c1000 → tune c1000 → dev c500 (no doc-format loop).</td></tr>
+  <tr><td><code>Minicheck/README.md</code></td><td>Rewrite of "Input/Output", design decisions 2 and 3, the pipeline timing, and "Adding the contradictory condition" (now done).</td></tr>
+  <tr><td><code>Minicheck/report.md</code>, <code>outputs/*.json|csv</code></td><td>Regenerated by evaluate.py.</td></tr>
+  <tr><td><code>Minicheck/outputs/scores/</code></td><td>Old <code>*__c1000.jsonl</code> / <code>*__c500.jsonl</code> moved to <code>legacy_nltk/</code> (D4).</td></tr>
+  <tr><td><code>src/detector_inputs.py</code></td><td><b>Not modified.</b> It is shared. MiniCheck only imports it.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="roadmap">7. Roadmap</h2>
+
+<p>Hands-on work is about 2 h. Machine time is about 4.5 h and does not need supervision. Phases 0–2 can be done and smoke-tested in one sitting. Phase 3 runs unattended, overnight if you like.</p>
+
+<div class="phase">
+<h3>Phase 0 — Checkpoint and archive <span class="when">(≈10 min)</span></h3>
+<ol>
+  <li>Commit your current uncommitted contradictory work on <code>b/minicheck-detector</code> as-is ("MiniCheck: contradictory analysis, pre-v2 checkpoint") (D7).</li>
+  <li>Move the nltk score files to <code>Minicheck/outputs/scores/legacy_nltk/</code> (D4).</li>
+</ol>
+<p><b>Exit:</b> clean working tree; <code>outputs/scores/</code> holds only <code>legacy_nltk/</code>.</p>
+</div>
+
+<div class="phase">
+<h3>Phase 1 — Code changes <span class="when">(≈1.5 h)</span></h3>
+<ol>
+  <li><code>config.yaml</code> (§6.1).</li>
+  <li><code>mc_common.py</code>: <code>claims_of</code>, simplified <code>build_document</code> / <code>response_support</code>, refusal code removed (§6.2).</li>
+  <li><code>score.py</code>: splitter, <code>ensure_nltk</code> call, file naming, version field, asserts (§6.3).</li>
+  <li><code>tune.py</code>: aggregation + τ (§6.4).</li>
+  <li><code>evaluate.py</code>: control, checks, report, removals (§6.5).</li>
+  <li><code>run_all_scoring.sh</code>.</li>
+  <li><code>grep -n "topical\|refusal\|question_evidence\|split_claims\|search\]" Minicheck/*.py Minicheck/config.yaml</code> must return nothing except deliberate mentions in comments.</li>
+</ol>
+<p><b>Exit:</b> the files import cleanly; <code>score.py --readme-check</code> still prints <code>OK</code>.</p>
+</div>
+
+<div class="phase">
+<h3>Phase 2 — Smoke test, no full run <span class="when">(≈15 min)</span></h3>
+<ol>
+  <li>Offline splitter check, no model: for all 200 dev answers, <code>claims_of(a) == split_sentences(a)</code> and the total is 1,578 per condition.</li>
+  <li><code>score.py --set dev --limit 5 --tag _smoke</code> and <code>score.py --set tune --limit 20 --tag _smoke</code>: files are written with <code>segmentation: rule-v1</code> and every document is one chunk.</li>
+  <li>Batched vs library equivalence on the smoke rows (<code>--engine library</code>, ~20 pairs): max |Δprob| &lt; 1e-4 and no label change. This re-confirms the earlier 1.7e-6 result now that claims are different strings.</li>
+  <li><code>tune.py --allow-partial</code> and <code>evaluate.py</code> run end to end on the smoke files. The report renders with 3 conditions and is marked PARTIAL.</li>
+  <li>Delete the <code>_smoke</code> files.</li>
+</ol>
+<p><b>Exit:</b> the whole pipeline runs; no topical or refusal output appears.</p>
+</div>
+
+<div class="phase">
+<h3>Phase 3 — Full re-scoring <span class="when">(≈4.5 h machine time, resumable)</span></h3>
+<table>
+  <tr><th>Step</th><th>Command</th><th class="num">≈ pairs</th><th class="num">≈ time*</th></tr>
+  <tr><td>3a dev, 3 conditions, c1000</td><td><code>score.py --set dev</code></td><td class="num">4,734</td><td class="num">35 min</td></tr>
+  <tr><td>3b tuning set, c1000</td><td><code>score.py --set tune</code></td><td class="num">≈28,000</td><td class="num">3.4 h</td></tr>
+  <tr><td>3c dev, c500 sensitivity</td><td><code>score.py --set dev --chunk-size 500</code></td><td class="num">≈4,000–6,000</td><td class="num">40 min</td></tr>
+</table>
+<p style="font-size:13px;color:var(--muted)">* At the 2.0–2.4 pairs/s logged in <code>outputs/scoring*.log</code> (M5, MPS, fp32). Tuning pairs are estimated from the dev ratio of shared to nltk sentences (1,578 / 2,067 × 36,666 old tuning claims). Dev goes first so the main result is ready early.</p>
+<p>Run it all with <code>./Minicheck/run_all_scoring.sh</code> in the background with a log at <code>outputs/scoring_v2.log</code>. If it is interrupted, rerun the same command and it resumes.</p>
+<p><b>Exit:</b> 7 score files present: 1 tune, 3 dev c1000, 3 dev c500. Row counts are 3,776 and 200 × 6.</p>
+</div>
+
+<div class="phase">
+<h3>Phase 4 — Tune τ and evaluate <span class="when">(≈5 min)</span></h3>
+<ol>
+  <li><code>tune.py</code> → <code>frozen.json</code>. Sanity: tuning AUROC for the selected aggregation is near 0.81–0.83 and τ lies inside its own bootstrap 5–95% band.</li>
+  <li><code>evaluate.py</code> → <code>dev_results.json</code>, <code>dev_scores.csv</code>, <code>report.md</code>.</li>
+  <li>Every row of the report's "Checks" table is <code>yes</code>.</li>
+</ol>
+</div>
+
+<div class="phase">
+<h3>Phase 5 — Review, docs and commit <span class="when">(≈20 min)</span></h3>
+<ol>
+  <li>Compare old and new: dev original AUROC, H1 ΔAUROC, and G-set Δflip. Write two or three sentences on what moved and why in the report's setup notes.</li>
+  <li>README rewrite (§6.6).</li>
+  <li>Commit code and outputs on <code>b/minicheck-detector</code>; leave merging to you.</li>
+  <li>Optional, for the team: mark open item 3 ("Sentence splitting") in <code>docs/analysis_plan.md</code> §7 as resolved. That is a shared doc, so only on your say-so.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="verify">8. Verification plan</h2>
+<table>
+  <tr><th>What</th><th>How</th><th>Pass</th></tr>
+  <tr><td>Shared boundaries</td><td>Recompute <code>split_sentences</code> for every scored row (tune + dev)</td><td>0 mismatches</td></tr>
+  <tr><td>Answer held fixed across conditions</td><td>Existing check: claim lists are identical in original / irrelevant_random / contradictory</td><td>yes</td></tr>
+  <tr><td>No truncation or splitting at c1000</td><td>Existing single-chunk guard in score.py, plus the report check</td><td>0 multi-chunk records</td></tr>
+  <tr><td>Batched path = library</td><td><code>--engine library</code> on a small sample</td><td>|Δp| &lt; 1e-4, 0 label flips</td></tr>
+  <tr><td>Model fidelity</td><td><code>--readme-check</code></td><td>0.9806 / 0.0071</td></tr>
+  <tr><td>No stale data</td><td>Version field check in tune/evaluate; grep for <code>topical</code> in outputs</td><td>no hits</td></tr>
+  <tr><td>Tuning set unchanged</td><td>The new tune file has the same 3,776 <code>answer_id</code>s as the archived one</td><td>identical set</td></tr>
+  <tr><td>Threshold transfers</td><td>Existing check: dev original BAcc − tuning BAcc</td><td>|gap| &lt; 0.05</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="effects">9. Expected effect on the numbers</h2>
+<ul>
+  <li><b>τ will move.</b> Removing list-marker fragments changes what the weakest sentence is in many answers. The old τ was 0.060 (question_evidence/min/drop), and the closest old setting to v2 (evidence/min/keep) had τ = 0.047. The new value cannot be predicted without the re-run.</li>
+  <li><b>Absolute AUROC should rise slightly.</b> The team note measured about +0.015 on dev original when marker-only claims were dropped, but that was within nltk. Fixing doc format and keeping refusals costs up to about 0.005 against the old selected setting.</li>
+  <li><b>H1 should barely move.</b> The fragments are the same in every condition, so they cancel in the condition-to-condition comparison (measured ΔAUROC +0.0107 → +0.0083).</li>
+  <li><b>H2 for MiniCheck:</b> the contradictory analysis was previously run against topical. Moving the control to <code>irrelevant_random</code> changes the reference column. Since both controls are non-conflicting insertions, expect a similar Δflip, but this is the number to read most carefully.</li>
+  <li><b>Disclosure:</b> dev results for the old setup have already been seen. v2's fixed choices follow team-wide rules (shared splitter, shared aggregation, no question, no filtering), not dev numbers. The report should say so in one line.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="risks">10. Risks and mitigations</h2>
+<table>
+  <tr><th>Risk</th><th>Mitigation</th></tr>
+  <tr><td>nltk punkt no longer gets downloaded once <code>split_claims</code> is gone, and library chunking crashes on a fresh machine</td><td><code>ensure_nltk()</code> is called explicitly at score.py start-up (§6.2); the smoke test runs it.</td></tr>
+  <tr><td>Resuming appends new-splitter rows to an old file</td><td>New file names plus the version field check (R2); old files archived first (Phase 0).</td></tr>
+  <tr><td>Someone later edits <code>detector_inputs.py</code> and silently changes MiniCheck's claims</td><td>The version is stored in score rows and in <code>frozen.json</code>, and evaluate.py recomputes and compares the splits (R1).</td></tr>
+  <tr><td>A long list item gives one long "sentence", which is harder for MiniCheck to support</td><td>This is accepted: it is the shared definition used by all three detectors. The report's sentence-level check shows the effect.</td></tr>
+  <tr><td>A 3.4 h tuning run is interrupted (laptop sleep)</td><td>The run is resumable. Use <code>caffeinate -i</code> or the app's keep-awake setting.</td></tr>
+  <tr><td>The uncommitted contradictory work gets lost in the refactor</td><td>Checkpoint commit in Phase 0.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="after">11. Out of scope and follow-ups</h2>
+<ul>
+  <li>Test-split scoring: only after the analysis plan is signed off (pre-registration).</li>
+  <li>Source-level bootstrap (analysis plan §4) instead of answer-level: a separate change, shared with the other detectors.</li>
+  <li>Per-passage chunking (S1) for MiniCheck, if the team wants all three detectors in S1 as well: a separate run with <code>detector_inputs.evidence_chunks</code>.</li>
+</ul>
+
+</main>
+</body>
+</html>
