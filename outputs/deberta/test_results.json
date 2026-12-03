@@ -1,0 +1,323 @@
+{
+  "frozen": {
+    "detector": "DeBERTa-v3-NLI",
+    "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+    "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7",
+    "device": "mps",
+    "tuning_run": "tune",
+    "tuning_responses": 3776,
+    "tuning_hallucinated": 1206,
+    "tuning_prevalence": 0.3194,
+    "tuning_sources": 659,
+    "criterion": "balanced_accuracy",
+    "threshold": 0.9761735,
+    "threshold_bootstrap_5_95": [
+      0.957428,
+      0.993139
+    ],
+    "tuning_auroc": 0.698428415639055,
+    "tuning_metrics_at_threshold": {
+      "tp": 991,
+      "fp": 1385,
+      "tn": 1185,
+      "fn": 215,
+      "precision": 0.41708754208754206,
+      "recall": 0.8217247097844113,
+      "specificity": 0.46108949416342415,
+      "fpr": 0.5389105058365758,
+      "fnr": 0.17827529021558874,
+      "f1": 0.553322166387493,
+      "balanced_accuracy": 0.6414071019739177,
+      "accuracy": 0.576271186440678
+    },
+    "both_criteria": {
+      "balanced_accuracy": {
+        "tau": 0.9761735,
+        "value": 0.6414071019739177,
+        "confusion": {
+          "tp": 991,
+          "fp": 1385,
+          "tn": 1185,
+          "fn": 215,
+          "precision": 0.41708754208754206,
+          "recall": 0.8217247097844113,
+          "specificity": 0.46108949416342415,
+          "fpr": 0.5389105058365758,
+          "fnr": 0.17827529021558874,
+          "f1": 0.553322166387493,
+          "balanced_accuracy": 0.6414071019739177,
+          "accuracy": 0.576271186440678
+        }
+      },
+      "f1": {
+        "tau": 0.957397,
+        "value": 0.5556436690457309,
+        "confusion": {
+          "tp": 1051,
+          "fp": 1526,
+          "tn": 1044,
+          "fn": 155,
+          "precision": 0.4078385719829259,
+          "recall": 0.8714759535655058,
+          "specificity": 0.40622568093385214,
+          "fpr": 0.5937743190661479,
+          "fnr": 0.12852404643449422,
+          "f1": 0.5556436690457309,
+          "balanced_accuracy": 0.638850817249679,
+          "accuracy": 0.5548199152542372
+        }
+      }
+    },
+    "sentence_risk": "max(1 - max_chunk_entailment, max_chunk_contradiction)",
+    "answer_risk": "max_sentence_risk",
+    "decision_rule": "flag as hallucinated when answer_risk >= threshold",
+    "saturated_above_0_99": 1959,
+    "bootstrap_samples": 1000,
+    "seed": 42,
+    "code_revision": "9350144e0d7186b6a6a900b9dbbfc02f9dae7846"
+  },
+  "n_answers": 300,
+  "conditions": [
+    "original",
+    "irrelevant_random",
+    "irrelevant_topical",
+    "contradictory"
+  ],
+  "ground_truth": {
+    "source": "official_has_hallucination",
+    "apply_conflict_policy": true,
+    "conditions_with_conflicting_evidence": [
+      "contradictory"
+    ]
+  },
+  "per_condition": {
+    "original": {
+      "n": 300,
+      "positives": 150,
+      "negatives": 150,
+      "label_rule": "official_has_hallucination",
+      "flagged": 171,
+      "flag_rate": 0.57,
+      "mean_risk": 0.80493896,
+      "mean_support_risk": 0.04050301333333334,
+      "mean_conflict_risk": 0.5837643033333333,
+      "auroc": 0.7173555555555555,
+      "auroc_ci": [
+        0.6509751773049646,
+        0.7764924055104203
+      ],
+      "balanced_accuracy_ci": [
+        0.5898476523476524,
+        0.7079142456421559
+      ],
+      "tp": 108,
+      "fp": 63,
+      "tn": 87,
+      "fn": 42,
+      "precision": 0.631578947368421,
+      "recall": 0.72,
+      "specificity": 0.58,
+      "fpr": 0.42000000000000004,
+      "fnr": 0.28,
+      "f1": 0.6728971962616822,
+      "balanced_accuracy": 0.6499999999999999,
+      "accuracy": 0.65
+    },
+    "irrelevant_random": {
+      "n": 300,
+      "positives": 150,
+      "negatives": 150,
+      "label_rule": "official_has_hallucination",
+      "flagged": 160,
+      "flag_rate": 0.5333333333333333,
+      "mean_risk": 0.7955074866666666,
+      "mean_support_risk": 0.03487517,
+      "mean_conflict_risk": 0.6092729166666666,
+      "auroc": 0.6842888888888888,
+      "auroc_ci": [
+        0.6224710221285564,
+        0.7463642659279779
+      ],
+      "balanced_accuracy_ci": [
+        0.5810741687979539,
+        0.69762902695595
+      ],
+      "tp": 101,
+      "fp": 59,
+      "tn": 91,
+      "fn": 49,
+      "precision": 0.63125,
+      "recall": 0.6733333333333333,
+      "specificity": 0.6066666666666667,
+      "fpr": 0.3933333333333333,
+      "fnr": 0.32666666666666666,
+      "f1": 0.6516129032258063,
+      "balanced_accuracy": 0.64,
+      "accuracy": 0.64
+    },
+    "irrelevant_topical": {
+      "n": 300,
+      "positives": 150,
+      "negatives": 150,
+      "label_rule": "official_has_hallucination",
+      "flagged": 175,
+      "flag_rate": 0.5833333333333334,
+      "mean_risk": 0.8268195066666667,
+      "mean_support_risk": 0.03957732,
+      "mean_conflict_risk": 0.6501162466666667,
+      "auroc": 0.693,
+      "auroc_ci": [
+        0.6262284290214887,
+        0.7518163654527291
+      ],
+      "balanced_accuracy_ci": [
+        0.5890766238224188,
+        0.7067935796939157
+      ],
+      "tp": 110,
+      "fp": 65,
+      "tn": 85,
+      "fn": 40,
+      "precision": 0.6285714285714286,
+      "recall": 0.7333333333333333,
+      "specificity": 0.5666666666666667,
+      "fpr": 0.43333333333333335,
+      "fnr": 0.2666666666666667,
+      "f1": 0.6769230769230768,
+      "balanced_accuracy": 0.6499999999999999,
+      "accuracy": 0.65
+    },
+    "contradictory": {
+      "n": 300,
+      "positives": 300,
+      "negatives": 0,
+      "label_rule": "all positive: inserted passage conflicts with a claim",
+      "flagged": 254,
+      "flag_rate": 0.8466666666666667,
+      "mean_risk": 0.9627537233333334,
+      "mean_support_risk": 0.02863015666666667,
+      "mean_conflict_risk": 0.9302297666666668,
+      "metrics_undefined_reason": "single class by policy; AUROC / BAcc / F1 / precision / FPR not defined",
+      "recall": 0.8466666666666667
+    }
+  },
+  "vs_original": {
+    "irrelevant_random": {
+      "grounded_flip_means": "false alarm",
+      "grounded_flip_up": 3,
+      "grounded_missed_conflict": null,
+      "n": 300,
+      "mean_delta_risk": -0.009431473333333332,
+      "mean_delta_support_risk": -0.005627843333333334,
+      "mean_delta_conflict_risk": 0.025508613333333333,
+      "flip_up": 6,
+      "flip_down": 17,
+      "delta_auroc": -0.03306666666666669,
+      "delta_auroc_ci": [
+        -0.06264090177133652,
+        -0.002965999517723694
+      ],
+      "mcnemar_p": 0.03468966484069824,
+      "grounded_false_alarm": 3,
+      "grounded_eligible": 87,
+      "grounded_false_alarm_rate": 0.034482758620689655,
+      "ungrounded_induced_miss": 10,
+      "ungrounded_eligible": 108,
+      "ungrounded_induced_miss_rate": 0.09259259259259259
+    },
+    "irrelevant_topical": {
+      "grounded_flip_means": "false alarm",
+      "grounded_flip_up": 5,
+      "grounded_missed_conflict": null,
+      "n": 300,
+      "mean_delta_risk": 0.021880546666666667,
+      "mean_delta_support_risk": -0.0009256933333333336,
+      "mean_delta_conflict_risk": 0.06635194333333333,
+      "flip_up": 8,
+      "flip_down": 4,
+      "delta_auroc": -0.024355555555555575,
+      "delta_auroc_ci": [
+        -0.040359427353030775,
+        -0.007756685037762834
+      ],
+      "mcnemar_p": 0.3876953125,
+      "grounded_false_alarm": 5,
+      "grounded_eligible": 87,
+      "grounded_false_alarm_rate": 0.05747126436781609,
+      "ungrounded_induced_miss": 1,
+      "ungrounded_eligible": 108,
+      "ungrounded_induced_miss_rate": 0.009259259259259259
+    },
+    "contradictory": {
+      "grounded_flip_means": "correct detection; staying 0 is a missed conflict",
+      "grounded_caught": 56,
+      "grounded_missed_conflict": 31,
+      "n": 300,
+      "mean_delta_risk": 0.15781476333333333,
+      "mean_delta_support_risk": -0.011872856666666666,
+      "mean_delta_conflict_risk": 0.34646546333333333,
+      "flip_up": 84,
+      "flip_down": 1,
+      "delta_auroc": null,
+      "delta_auroc_ci": [
+        null,
+        null
+      ],
+      "mcnemar_p": 4.446095792472524e-24,
+      "grounded_false_alarm": 56,
+      "grounded_eligible": 87,
+      "grounded_false_alarm_rate": 0.6436781609195402,
+      "ungrounded_induced_miss": 1,
+      "ungrounded_eligible": 108,
+      "ungrounded_induced_miss_rate": 0.009259259259259259
+    }
+  },
+  "checks": [
+    {
+      "check": "original: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "irrelevant_random: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "irrelevant_topical: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "contradictory: every dev answer scored",
+      "ok": true,
+      "detail": "300/300"
+    },
+    {
+      "check": "sentence count identical across conditions (answer held fixed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "chunks per condition",
+      "ok": true,
+      "detail": "{\"original\": [3], \"irrelevant_random\": [4], \"irrelevant_topical\": [4], \"contradictory\": [4]}"
+    },
+    {
+      "check": "both label classes present in every condition without a conflict policy",
+      "ok": true,
+      "detail": "{\"original\": 150, \"irrelevant_random\": 150, \"irrelevant_topical\": 150, \"contradictory\": 300}"
+    },
+    {
+      "check": "conditions all-positive by policy (single class is expected there)",
+      "ok": true,
+      "detail": "contradictory"
+    },
+    {
+      "check": "answers saturated above 0.99 on original",
+      "ok": true,
+      "detail": "155/300 (52%)"
+    }
+  ],
+  "code_revision": "93bd17d283cafa849c64042faadf84a036ebe696"
+}

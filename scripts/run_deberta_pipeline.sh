@@ -39,6 +39,21 @@ if [ "$SPLIT" = "test" ] && [ -e "outputs/deberta/test" ]; then
   echo "sure the previous run did not complete."
 fi
 
+if [ "$SPLIT" != "dev" ]; then
+  # A confirmatory run must not touch the threshold. Steps 1 and 2 are skipped entirely
+  # rather than relying on them being idempotent: re-running them would rewrite
+  # frozen.json, and if the config or code had changed in between, the threshold could
+  # move during the very run it is supposed to be fixed for.
+  if [ ! -f outputs/deberta/frozen.json ]; then
+    echo "ERROR: outputs/deberta/frozen.json not found."
+    echo "Freeze the threshold on dev first; a test run never tunes."
+    exit 1
+  fi
+  echo "=== 1/4  tuning set: SKIPPED (threshold already frozen) ==="
+  echo "=== 2/4  threshold: SKIPPED, reusing outputs/deberta/frozen.json ==="
+  echo "        tau = $($PY -c "import json;print(json.load(open('outputs/deberta/frozen.json'))['threshold'])")"
+else
+
 echo "=== 1/4  scoring the tuning set ==="
 $PY -u src/run_deberta.py --run tune --set tune $FRESH
 
@@ -56,6 +71,7 @@ echo "    tuning complete: $have pairs"
 echo
 echo "=== 2/4  freezing the threshold (dev is not consulted) ==="
 $PY src/tune_deberta.py --run tune
+fi
 
 echo
 echo "=== 3/4  scoring $SPLIT, all four conditions ==="
