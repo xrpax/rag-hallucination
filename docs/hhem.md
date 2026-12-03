@@ -73,7 +73,7 @@ original evidence, every dev source excluded, the same set DeBERTa and MiniCheck
 S2's threshold range is wide because balanced accuracy is flat over it: 0.627 and the
 F1-optimal 0.793 give the same tuning BAcc (0.758).
 
-Dev, 200 answers per condition. Labels follow `hhem.ground_truth` in
+Dev, 200 answers per condition (all four in-scope conditions). Labels follow `hhem.ground_truth` in
 `configs/detectors.yaml` (same convention as DeBERTa, 2026-12-02): official labels, and
 `contradictory` is all-positive by the proposal's rule, so only its flag rate is defined.
 
@@ -81,9 +81,11 @@ Dev, 200 answers per condition. Labels follow `hhem.ground_truth` in
 |---|---|---|---|---|---|
 | S1 | original | 0.856 | 0.790 | 0.788 | 98 |
 | S1 | irrelevant_random | 0.856 | 0.790 | 0.788 | 98 |
+| S1 | irrelevant_topical | 0.859 | 0.795 | 0.792 | 97 |
 | S1 | contradictory | — | — | — | 90 (flag rate 0.45) |
 | S2 | original | 0.885 | 0.795 | 0.806 | 111 |
 | S2 | irrelevant_random | 0.878 | 0.795 | 0.802 | 107 |
+| S2 | irrelevant_topical | 0.881 | 0.805 | 0.810 | 105 |
 | S2 | contradictory | — | — | — | 106 (flag rate 0.53) |
 
 Paired change from original (G = officially clean and passed on original; U = officially
@@ -93,8 +95,10 @@ and a **caught conflict** under `contradictory`, where staying 0 is a missed con
 | Setting | Condition | Risk ↑ | Risk ↓ | G 0→1 | U 1→0 |
 |---|---|---|---|---|---|
 | S1 | irrelevant_random | 0 | 4 | 0/80 | 0/78 |
+| S1 | irrelevant_topical | 0 | 13 | 0/80 | 0/78 |
 | S1 | contradictory | 0 | 37 | caught 0/80 | 3/78 |
 | S2 | irrelevant_random | 81 | 119 | 0/74 | 3/85 |
+| S2 | irrelevant_topical | 83 | 117 | 1/74 | 4/85 |
 | S2 | contradictory | 67 | 133 | caught 1/74 | 4/85 |
 
 Pre-specified contrasts on dev (information only; the decision is made on test; 2,000
@@ -118,4 +122,11 @@ Reading:
   wording and reads as support for other sentences). Worth a few examples in the report.
 
 Speed on an Apple M3 Pro CPU: S1 ~18 pairs/s, S2 ~5 pairs/s. Tuning set: 85,368 S1 pairs
-(78 min), 28,456 S2 pairs (95 min). Test (300 answers × 3 conditions) ≈ 25 + 30 min.
+(78 min), 28,456 S2 pairs (95 min). Test (300 answers × 4 conditions): 33,000 S1 pairs
+(≈ 30 min) and 8,800 S2 pairs (≈ 30–33 min), about 65–70 min with evaluation.
+
+`irrelevant_topical` is back in scope (analysis plan §2) but still missing from
+`configs/detectors.yaml -> conditions`, so `evaluate_hhem.py` takes `--conditions`, and
+`scripts/run_hhem_pipeline.sh` passes all four. The official H1 verdicts for both
+irrelevant levels come from `src/hypothesis_tests.py`; dev, HHEM: refuted for both levels
+in S1 and S2. The H1 line printed by `evaluate_hhem.py` covers `irrelevant_random` only.
