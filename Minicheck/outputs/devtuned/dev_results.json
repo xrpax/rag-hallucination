@@ -499,6 +499,36 @@
       }
     }
   },
+  "contrasts": {
+    "H1_delta_f1": {
+      "condition": "irrelevant_random",
+      "value": 0.00187793427230043,
+      "ci95": [
+        -0.0250580580557541,
+        0.029880619133458457
+      ]
+    },
+    "H1_delta_f1_irrelevant_topical": {
+      "condition": "irrelevant_topical",
+      "value": -0.005851534326733354,
+      "ci95": [
+        -0.037192325808624103,
+        0.02549037898741588
+      ]
+    },
+    "H2_delta_flip": {
+      "condition": "contradictory",
+      "control": "irrelevant_random",
+      "value": 0.06944444444444445,
+      "ci95": [
+        -0.013888888888888895,
+        0.15312499999999812
+      ],
+      "eligible": 72,
+      "flagged_contradictory": 9,
+      "flagged_irrelevant_random": 4
+    }
+  },
   "chunk_check": {
     "original": {
       "multi_chunk": 0,

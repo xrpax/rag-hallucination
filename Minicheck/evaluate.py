@@ -669,6 +669,22 @@ def main() -> int:
             res["policy_conditions"][c] = policy_condition_analysis(
                 c, control, ids, base, recs, rows_by_cond, sel, tau, boot, seed)
 
+    # The two pre-specified contrasts under the key names src/evaluate_hhem.py uses, so the
+    # three detectors' dev_results.json read alike. Copies of values computed above; the
+    # full analyses stay in "paired" and "policy_conditions".
+    res["contrasts"] = {}
+    for c, p in res["paired"].items():
+        key = "H1_delta_f1" if c == control else f"H1_delta_f1_{c}"
+        res["contrasts"][key] = {"condition": c, "value": p["f1_change"],
+                                 "ci95": p["f1_change_95ci"]}
+    for c, pa in res["policy_conditions"].items():
+        g = pa["G_clean_passed_on_original"]
+        res["contrasts"]["H2_delta_flip"] = {
+            "condition": c, "control": control,
+            "value": g["delta_flip_vs_control"], "ci95": g["delta_flip_vs_control_95ci"],
+            "eligible": g["n"], f"flagged_{c}": g[c]["flagged"],
+            f"flagged_{control}": g[control]["flagged"]}
+
     # Chunking sensitivity: library default chunk size vs frozen, evidence document.
     # For all-positive conditions AUROC is undefined; the flag rate on G is compared instead.
     cc = {}
