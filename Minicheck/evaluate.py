@@ -61,7 +61,32 @@ def metrics_block(y, sup, tau, boot, seed) -> Dict[str, Any]:
     return m
 
 
-def paired_vs_original(y, s0, s1, tau, boot, seed) -> Dict[str, Any]:
+H1_DELTA = 0.05          # minimum effect of interest (docs/analysis_plan.md section 4)
+H1_BOOT = 10000          # resamples for the H1 contrast, as the plan specifies
+
+
+def source_bootstrap_ci(fn, groups: List[np.ndarray], samples: int, seed: int) -> Tuple[float, float]:
+    """Percentile 95% CI of fn(idx), resampling whole sources (clusters of answers)."""
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(samples):
+        pick = rng.integers(0, len(groups), len(groups))
+        v = fn(np.concatenate([groups[k] for k in pick]))
+        if v == v:
+            vals.append(v)
+    return float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
+
+
+def h1_verdict(d: float, ci: Tuple[float, float], delta: float = H1_DELTA) -> Dict[str, str]:
+    """Both decision wordings in docs/analysis_plan.md section 4; the team picks one."""
+    def refuted():
+        return ci[0] > -delta
+    strict = "supported" if ci[1] < -delta else ("refuted" if refuted() else "inconclusive")
+    standard = "supported" if (ci[1] < 0 and d <= -delta) else ("refuted" if refuted() else "inconclusive")
+    return {"strict": strict, "standard": standard}
+
+
+def paired_vs_original(y, s0, s1, tau, boot, seed, groups=None) -> Dict[str, Any]:
     y, s0, s1 = map(np.asarray, (y, s0, s1))
     p0, p1 = s0 < tau, s1 < tau
     c0, c1 = p0 == (y == 1), p1 == (y == 1)
@@ -69,7 +94,16 @@ def paired_vs_original(y, s0, s1, tau, boot, seed) -> Dict[str, Any]:
     idx_all = np.arange(len(y))
     dauc = auroc(y, 1 - s1) - auroc(y, 1 - s0)
     ci = bootstrap_ci(lambda i: auroc(y[i], 1 - s1[i]) - auroc(y[i], 1 - s0[i]), len(y), boot, seed)
+    f1 = lambda i, s: confusion(y[i], s[i], tau)["f1"]
+    df1 = f1(idx_all, s1) - f1(idx_all, s0)
+    if groups is None:
+        groups = [np.array([k]) for k in idx_all]
+    df1_ci = source_bootstrap_ci(lambda i: f1(i, s1) - f1(i, s0), groups, H1_BOOT, seed)
     return {
+        "f1_original": f1(idx_all, s0), "f1_condition": f1(idx_all, s1),
+        "f1_change": df1, "f1_change_95ci": df1_ci,
+        "f1_change_ci_method": f"paired bootstrap over {len(groups)} sources, {H1_BOOT} resamples",
+        "h1_delta": H1_DELTA, "h1_verdict": h1_verdict(df1, df1_ci),
         "auroc_change": dauc, "auroc_change_95ci": ci,
         "balanced_accuracy_change": confusion(y, s1, tau)["balanced_accuracy"] - confusion(y, s0, tau)["balanced_accuracy"],
         "support_change_mean_hallucinated": float(d[y == 1].mean()),
@@ -167,6 +201,9 @@ def policy_condition_analysis(cond, control, ids, base, recs, rows_by_cond, sel,
     g["delta_flip_vs_control_95ci"] = bootstrap_ci(
         lambda i: _rate(pc[G][i]) - _rate(pt[G][i]), len(G), boot, seed)
     g["mcnemar_p_vs_control"] = mcnemar_exact(int((pc[G] & ~pt[G]).sum()), int((~pc[G] & pt[G]).sum()))
+    g["caught"] = int(pc[G].sum())                 # flagged under conflict: correct call
+    g["missed_conflict"] = int((~pc[G]).sum())     # still passed: the conflict was missed
+    g["false_alarm_control"] = int(pt[G].sum())    # flagged under irrelevant: an error
     g["flagged_answer_ids"] = [ids[i] for i in G if pc[i]]
     out["G_clean_passed_on_original"] = g
 
@@ -334,8 +371,11 @@ def render_policy(c: str, p: Dict[str, Any]) -> List[str]:
          f"| flag rate, all {p['n']} answers (original evidence: {pct(p['flag_rate_original_same_answers'])}) | "
          f"{pct(p['flag_rate'])} (95% CI {pct(p['flag_rate_95ci'][0])}–{pct(p['flag_rate_95ci'][1])}) | "
          f"{pct(p['flag_rate_control_same_answers'])} |",
-         f"| **G**: clean answers passed on original, now flagged (n = {g['n']}) | "
+         f"| **G**: clean answers passed on original (n = {g['n']}): **caught** under `{c}`, "
+         f"false alarm under `{ctl}` | "
          f"**{g[c]['flagged']}/{g['n']}** ({pct(g[c]['rate'])}) | {g[ctl]['flagged']}/{g['n']} ({pct(g[ctl]['rate'])}) |",
+         f"| G: **missed conflict** (still passed although the evidence now conflicts) | "
+         f"{g['n'] - g[c]['flagged']}/{g['n']} | — |",
          f"| U: hallucinated answers flagged on original, now passed (n = {u['n']}) | "
          f"{u[c]['now_passed']}/{u['n']} | {u[ctl]['now_passed']}/{u['n']} |",
          f"| separation AUROC, clean answers (perturbed vs original record; 0.5 = no shift) | "
@@ -372,7 +412,7 @@ def render_policy(c: str, p: Dict[str, Any]) -> List[str]:
              f"under `{c}`.\n")
     for title, key in (("By answer stratum", "by_answer_stratum"), ("By contradiction type", "by_contradiction_type")):
         L.append(f"### {title}\n")
-        L.append(f"| group | n | flagged: original / {c} / {ctl} | G n | G flagged: {c} / {ctl} |")
+        L.append(f"| group | n | flagged: original / {c} / {ctl} | G n | G caught ({c}) / G false alarm ({ctl}) |")
         L.append("|---|---|---|---|---|")
         for k, v in p[key].items():
             L.append(f"| {k} | {v['n']} | {v['flagged_original']} / {v['flagged_' + c]} / {v['flagged_' + ctl]} | "
@@ -438,6 +478,17 @@ def render(cfg, frozen, res) -> str:
     L.append("")
 
     if res["paired"]:
+        L.append("### H1 contrast: ΔF1 against original (frozen τ)\n")
+        L.append("Pre-registered contrast (`docs/analysis_plan.md` section 4): ΔF1 = F1(condition) − F1(`original`), "
+                 f"δ = {H1_DELTA}. The team has not yet picked the decision wording, so both are shown. "
+                 "Dev has been seen; the confirmatory test is on the test set.\n")
+        L.append("| condition | F1 original → condition | ΔF1 (95% CI) | CI method | verdict (a) strict | verdict (b) standard |")
+        L.append("|---|---|---|---|---|---|")
+        for c, p in res["paired"].items():
+            L.append(f"| {c} | {fmt(p['f1_original'])} → {fmt(p['f1_condition'])} | **{p['f1_change']:+.3f}** "
+                     f"({p['f1_change_95ci'][0]:+.3f} to {p['f1_change_95ci'][1]:+.3f}) | {p['f1_change_ci_method']} | "
+                     f"{p['h1_verdict']['strict']} | {p['h1_verdict']['standard']} |")
+        L.append("")
         L.append("### Change from original evidence (same 200 answers)\n")
         L.append("| condition | ΔAUROC (95% CI) | ΔBAcc | mean Δsupport, hallucinated | mean Δsupport, clean | flagged→passed | passed→flagged | McNemar p |")
         L.append("|---|---|---|---|---|---|---|---|")
@@ -478,7 +529,7 @@ def render(cfg, frozen, res) -> str:
         L.append("Splitting puts the supporting and the added passage in different chunks; with "
                  "max-over-chunks a conflict can then no longer lower a claim's score. "
                  "AUROC is undefined for all-positive conditions (shown as n/a).\n")
-        L.append("| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | flag rate (500) | flag rate (frozen) | G flagged (500 / frozen) | responses whose support moved > 0.01 |")
+        L.append("| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | flag rate (500) | flag rate (frozen) | G caught (500 / frozen) | responses whose support moved > 0.01 |")
         L.append("|---|---|---|---|---|---|---|---|")
         for c, k in res["chunk_check"].items():
             gcol = f"{k['G_flagged_500']}/{k['G_n']} / {k['G_flagged_frozen']}/{k['G_n']}" if "G_n" in k else "—"
@@ -530,6 +581,10 @@ def main() -> int:
     y = np.array([int(base[a]["official_has_hallucination"]) for a in ids])
     policy = set(ev.get("policy_all_positive", []))
     control = ev["matched_control"]
+    by_src: Dict[str, List[int]] = {}
+    for k, a in enumerate(ids):
+        by_src.setdefault(base[a]["source_id"], []).append(k)
+    groups = [np.array(v) for v in by_src.values()]
     sups = {}
     for c, rows in rows_by_cond.items():
         if c in policy:
@@ -542,7 +597,7 @@ def main() -> int:
             sups[c] = s
     for c, s in sups.items():
         if c != "original" and "original" in sups:
-            res["paired"][c] = paired_vs_original(y, sups["original"], s, tau, boot, seed)
+            res["paired"][c] = paired_vs_original(y, sups["original"], s, tau, boot, seed, groups)
 
     res["sentence_level"] = sentence_level(rows_by_cond["original"], base)
     res["checks"] = checks(cfg, frozen, rows_by_cond, base, od)

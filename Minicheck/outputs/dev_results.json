@@ -107,6 +107,19 @@
   },
   "paired": {
     "irrelevant_random": {
+      "f1_original": 0.7849462365591398,
+      "f1_condition": 0.7999999999999999,
+      "f1_change": 0.01505376344086018,
+      "f1_change_95ci": [
+        -0.008925882645580488,
+        0.04212222669611013
+      ],
+      "f1_change_ci_method": "paired bootstrap over 180 sources, 10000 resamples",
+      "h1_delta": 0.05,
+      "h1_verdict": {
+        "strict": "refuted",
+        "standard": "refuted"
+      },
       "auroc_change": 0.0044999999999999485,
       "auroc_change_95ci": [
         -0.008945251624951328,
@@ -216,6 +229,9 @@
           0.16091954022988506
         ],
         "mcnemar_p_vs_control": 0.0078125,
+        "caught": 8,
+        "missed_conflict": 79,
+        "false_alarm_control": 0,
         "flagged_answer_ids": [
           "ragtruth-qa-11967",
           "ragtruth-qa-14136",

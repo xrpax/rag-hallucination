@@ -27,6 +27,14 @@ Dev is 50% hallucinated by design, so precision and F1 depend on that prevalence
 | original | 200 | 0.865 (0.810–0.913) | 0.800 (0.742–0.854) | 73.0% | 13.0% | 0.705 |
 | irrelevant_random | 200 | 0.869 (0.813–0.915) | 0.815 (0.759–0.867) | 74.0% | 11.0% | 0.710 |
 
+### H1 contrast: ΔF1 against original (frozen τ)
+
+Pre-registered contrast (`docs/analysis_plan.md` section 4): ΔF1 = F1(condition) − F1(`original`), δ = 0.05. The team has not yet picked the decision wording, so both are shown. Dev has been seen; the confirmatory test is on the test set.
+
+| condition | F1 original → condition | ΔF1 (95% CI) | CI method | verdict (a) strict | verdict (b) standard |
+|---|---|---|---|---|---|
+| irrelevant_random | 0.785 → 0.800 | **+0.015** (-0.009 to +0.042) | paired bootstrap over 180 sources, 10000 resamples | refuted | refuted |
+
 ### Change from original evidence (same 200 answers)
 
 | condition | ΔAUROC (95% CI) | ΔBAcc | mean Δsupport, hallucinated | mean Δsupport, clean | flagged→passed | passed→flagged | McNemar p |
@@ -59,7 +67,8 @@ Ground truth is 1 for all 200 records (a reviewed passage conflicts with one cla
 | measure | contradictory | irrelevant_random |
 |---|---|---|
 | flag rate, all 200 answers (original evidence: 43.0%) | 44.5% (95% CI 38.0%–51.5%) | 42.5% |
-| **G**: clean answers passed on original, now flagged (n = 87) | **8/87** (9.2%) | 0/87 (0.0%) |
+| **G**: clean answers passed on original (n = 87): **caught** under `contradictory`, false alarm under `irrelevant_random` | **8/87** (9.2%) | 0/87 (0.0%) |
+| G: **missed conflict** (still passed although the evidence now conflicts) | 79/87 | — |
 | U: hallucinated answers flagged on original, now passed (n = 73) | 6/73 | 1/73 |
 | separation AUROC, clean answers (perturbed vs original record; 0.5 = no shift) | 0.522 (0.486–0.559) | 0.494 (0.475–0.512) |
 | response support change, mean / median | -0.005 / +0.001 | +0.003 / +0.001 |
@@ -82,7 +91,7 @@ By original support of the target: orig_prob>=0.5: n = 162, median change -0.003
 
 ### By answer stratum
 
-| group | n | flagged: original / contradictory / irrelevant_random | G n | G flagged: contradictory / irrelevant_random |
+| group | n | flagged: original / contradictory / irrelevant_random | G n | G caught (contradictory) / G false alarm (irrelevant_random) |
 |---|---|---|---|---|
 | clean | 87 | 9 / 13 / 8 | 78 | 6 / 0 |
 | hallucinated | 85 | 62 / 58 / 63 | 0 | 0 / 0 |
@@ -90,7 +99,7 @@ By original support of the target: orig_prob>=0.5: n = 162, median change -0.003
 
 ### By contradiction type
 
-| group | n | flagged: original / contradictory / irrelevant_random | G n | G flagged: contradictory / irrelevant_random |
+| group | n | flagged: original / contradictory / irrelevant_random | G n | G caught (contradictory) / G false alarm (irrelevant_random) |
 |---|---|---|---|---|
 | causal | 18 | 5 / 4 / 5 | 10 | 0 / 0 |
 | entity | 56 | 21 / 24 / 19 | 29 | 3 / 0 |
@@ -103,7 +112,7 @@ By original support of the target: orig_prob>=0.5: n = 162, median change -0.003
 
 Splitting puts the supporting and the added passage in different chunks; with max-over-chunks a conflict can then no longer lower a claim's score. AUROC is undefined for all-positive conditions (shown as n/a).
 
-| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | flag rate (500) | flag rate (frozen) | G flagged (500 / frozen) | responses whose support moved > 0.01 |
+| condition | records split into >1 chunk | AUROC (500) | AUROC (frozen) | flag rate (500) | flag rate (frozen) | G caught (500 / frozen) | responses whose support moved > 0.01 |
 |---|---|---|---|---|---|---|---|
 | original | 0 | 0.865 | 0.865 | 43.0% | 43.0% | — | 0 |
 | irrelevant_random | 3 | 0.870 | 0.869 | 43.0% | 42.5% | — | 2 |
