@@ -1,13 +1,20 @@
 """Score answers with HHEM-2.1-Open, sentence by chunk (member C's detector).
 
   ./.venv/bin/python src/run_hhem.py --run smoke --splits dev --limit 10
-  ./.venv/bin/python src/run_hhem.py --run dev_original --splits dev --conditions original
+  ./.venv/bin/python src/run_hhem.py --run dev_s1 --splits dev --premise chunk
+  ./.venv/bin/python src/run_hhem.py --run tune_s1 --set tune --premise chunk
+
+--set tune scores the threshold-tuning set instead of our dev/test files: RAGTruth QA
+official-train responses with original evidence, every dev source excluded. It is built by
+run_deberta.tuning_records, so it is the same 3,776 responses DeBERTa and MiniCheck tuned on
+(cross-checked against MiniCheck's score file at run time).
 
 For every (answer sentence, evidence chunk) pair, HHEM gives P(consistent) with the chunk as
 premise and the sentence as hypothesis. Following the proposal:
   sentence risk = 1 - max over chunks of P(consistent)
   answer risk   = max over sentences of sentence risk
-No threshold is applied here: thresholds are chosen later on dev and frozen. Inputs come
+No threshold is applied here: thresholds are chosen later on the tuning set
+(src/tune_hhem.py) and frozen. Inputs come
 from src/detector_inputs.py (shared by all detectors); settings from configs/detectors.yaml.
 
 Outputs, in outputs/hhem/<run>/:
@@ -31,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import git_revision, load_config, natural_sort_key, resolve  # noqa: E402
 from detector_inputs import (CHUNKING_VERSION, SEGMENTATION_VERSION,  # noqa: E402
-                             iter_inputs, load_records)
+                             evidence_chunks, iter_inputs, load_records, split_sentences)
 
 
 def pick_smoke_ids(cfg: Dict[str, Any], split: str, n: int, seed: int) -> set:
@@ -61,6 +68,9 @@ def main() -> int:
     ap.add_argument("--config", default="configs/detectors.yaml")
     ap.add_argument("--conditions", nargs="+", help="default: all four")
     ap.add_argument("--splits", nargs="+", default=["dev"])
+    ap.add_argument("--set", dest="which", choices=["dev", "tune"], default="dev",
+                    help="dev: our condition files (--conditions/--splits); "
+                         "tune: the threshold-tuning set (original evidence only)")
     ap.add_argument("--limit", type=int, help="seeded sample of N answers per split (smoke test)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--premise", choices=["chunk", "full"], default="chunk",
@@ -83,7 +93,21 @@ def main() -> int:
         for split in args.splits:
             ids |= pick_smoke_ids(cfg, split, args.limit, args.seed)
 
-    items = list(iter_inputs(cfg, conditions, args.splits, ids))
+    if args.which == "tune":
+        if args.limit:
+            print("ERROR: --limit is for dev smoke tests; the tuning set is always scored whole")
+            return 2
+        from run_deberta import tuning_records, verify_tuning_set
+        recs, info = tuning_records(cfg)
+        print(f"[tune] {json.dumps(info)}")
+        print(f"[tune] cross-check: {verify_tuning_set(recs)}")
+        conditions, args.splits = ["original"], ["tune"]
+        items = [{"answer_id": r["answer_id"], "condition": "original", "split": "tune",
+                  "source_id": r["source_id"], "record": r,
+                  "sentences": split_sentences(r["answer"]),
+                  "chunks": evidence_chunks(r)} for r in recs]
+    else:
+        items = list(iter_inputs(cfg, conditions, args.splits, ids))
     pairs, owners = [], []
     for k, it in enumerate(items):
         premises = it["chunks"] if args.premise == "chunk" else \
@@ -157,7 +181,7 @@ def main() -> int:
         "chunking": CHUNKING_VERSION if args.premise == "chunk" else "full-evidence (ablation)",
         "premise_mode": args.premise,
         "sentence_risk": "1 - max_chunk p_consistent", "answer_risk": "max sentence risk",
-        "conditions": conditions, "splits": args.splits, "limit": args.limit, "seed": args.seed,
+        "set": args.which, "conditions": conditions, "splits": args.splits, "limit": args.limit, "seed": args.seed,
         "n_records": len(items), "n_pairs": len(pairs),
         "seconds": {"load": round(load_s, 1), "score": round(score_s, 1)},
         "pairs_per_second": round(len(pairs) / max(score_s, 1e-9), 2),
