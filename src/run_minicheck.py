@@ -77,9 +77,14 @@ def record_sets(cfg: Dict[str, Any], which: str) -> Iterator[Tuple[str, List[Dic
         recs, info = tuning_records(cfg)
         print(f"[tune] {json.dumps(info)}")
         yield "tune", recs
-    elif which == "dev":
+    elif which in ("dev", "test"):
+        # The config lists the dev condition files. The test files sit beside them under
+        # the shared naming scheme, so the split is swapped rather than configured twice
+        # and the two splits cannot drift apart.
         for cond, path in cfg["evaluate"]["conditions"].items():
-            yield f"dev_{cond}", read_jsonl(rpath(path))
+            if which == "test":
+                path = path.replace("_dev.jsonl", "_test.jsonl")
+            yield f"{which}_{cond}", read_jsonl(rpath(path))
     else:
         raise SystemExit(f"unknown --set {which}")
 
@@ -250,7 +255,7 @@ def score_file(scorer, recs: List[Dict[str, Any]], out_path: str,
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config")
-    ap.add_argument("--set", choices=["tune", "dev"])
+    ap.add_argument("--set", choices=["tune", "dev", "test"])
     ap.add_argument("--chunk-size", type=int, default=None,
                     help="override chunk size in words (default: config fixed.chunk_size_words)")
     ap.add_argument("--limit", type=int, default=None, help="score at most N responses per file")

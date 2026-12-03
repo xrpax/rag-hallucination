@@ -45,16 +45,19 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/detectors.yaml")
     ap.add_argument("--setting", choices=["s1", "s2"], required=True)
+    ap.add_argument("--split", default="dev", choices=["dev", "test"],
+                    help="which split to evaluate; the frozen threshold is unchanged")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     cfg = load_config(resolve(args.config))
     s = args.setting
+    sp = args.split
     frozen_path = resolve(f"outputs/hhem/frozen_{s}.json")
-    ans_path = resolve(f"outputs/hhem/dev_{s}/answers.jsonl")
+    ans_path = resolve(f"outputs/hhem/{sp}_{s}/answers.jsonl")
     for p, fix in ((frozen_path, f"src/tune_hhem.py --setting {s}"),
-                   (ans_path, f"src/run_hhem.py --run dev_{s} --splits dev")):
+                   (ans_path, f"src/run_hhem.py --run {sp}_{s} --splits {sp}")):
         if not os.path.exists(p):
             print(f"ERROR: {os.path.relpath(p, PROJECT_ROOT)} not found. Run {fix}")
             return 1
@@ -80,7 +83,7 @@ def main() -> int:
     pred = {c: [int(x >= tau) for x in risk[c]] for c in conditions}
 
     print("=" * 76)
-    print(f"HHEM {s.upper()} on dev, frozen threshold {tau:.4f} ({frozen['criterion']}, "
+    print(f"HHEM {s.upper()} on {sp}, frozen threshold {tau:.4f} ({frozen['criterion']}, "
           f"chosen on {frozen['tuning_responses']} tuning responses)")
     print("=" * 76)
     res: Dict[str, Any] = {"setting": s.upper(), "frozen": frozen, "n_answers": len(ids),
@@ -204,10 +207,10 @@ def main() -> int:
     chk(True, "answers saturated above 0.99 on original", f"{sat}/{len(ids)}")
 
     res["code_revision"] = git_revision()
-    out_json = resolve(f"outputs/hhem/dev_{s}_results.json")
+    out_json = resolve(f"outputs/hhem/{sp}_{s}_results.json")
     with open(out_json, "w") as fh:
         json.dump(res, fh, indent=2)
-    out_csv = resolve(f"outputs/hhem/dev_{s}_scores.csv")
+    out_csv = resolve(f"outputs/hhem/{sp}_{s}_scores.csv")
     with open(out_csv, "w", newline="", encoding="utf-8") as fh:
         cols = ["answer_id", "source_id", "official_has_hallucination"] + \
                [f"{c}_{k}" for c in conditions for k in ("risk", "pred")]

@@ -33,8 +33,8 @@ from minicheck_common import (REPORTS_DIR, SEGMENTATION, auroc, best_threshold, 
                        rpath, score_path, write_json)
 
 
-def load_scores(od: str, cond: str, chunk: int) -> Dict[str, Dict[str, Any]]:
-    p = score_path(od, f"dev_{cond}", chunk)
+def load_scores(od: str, cond: str, chunk: int, split: str = "dev") -> Dict[str, Dict[str, Any]]:
+    p = score_path(od, f"{split}_{cond}", chunk)
     if not os.path.exists(p):
         return {}
     rows = read_jsonl(p)
@@ -593,6 +593,8 @@ def render(cfg, frozen, res) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config")
+    ap.add_argument("--split", default="dev", choices=["dev", "test"],
+                    help="which split to evaluate; the frozen threshold is unchanged")
     ap.add_argument("--threshold", choices=["frozen", "dev-maxf1"], default="frozen",
                     help="frozen = tuning-set threshold from frozen.json (the held-out result); "
                          "dev-maxf1 = threshold maximising F1 on dev original (comparison only)")
@@ -609,18 +611,27 @@ def main() -> int:
                          f"not {SEGMENTATION}; rerun src/tune_minicheck.py")
     chunk = frozen["fixed"]["chunk_size_words"]
     ev = cfg["evaluate"]
-    res_dir, report_path = od, os.path.join(REPORTS_DIR, "minicheck_dev.md")
+    split = args.split
+    res_dir = od
+    report_path = os.path.join(REPORTS_DIR, f"minicheck_{split}.md")
     threshold_source = {"mode": "frozen", "tau": tau}
     boot, seed = ev["bootstrap_samples"], ev["seed"]
 
-    base = {r["answer_id"]: r for r in read_jsonl(rpath(ev["conditions"]["original"]))}
+    # The config lists dev paths; the test files sit beside them under the shared naming
+    # scheme, so the split is swapped rather than configured twice.
+    def cond_path(c):
+        p = ev["conditions"][c]
+        return p.replace("_dev.jsonl", f"_{split}.jsonl") if split != "dev" else p
+
+    base = {r["answer_id"]: r for r in read_jsonl(rpath(cond_path("original")))}
     rows_by_cond = {}
     for c in ev["conditions"]:
-        rows = load_scores(od, c, chunk)
+        rows = load_scores(od, c, chunk, split)
         if rows:
             rows_by_cond[c] = rows
     if "original" not in rows_by_cond:
-        raise SystemExit("original dev not scored yet; run src/run_minicheck.py --set dev")
+        raise SystemExit(f"original {split} not scored yet; "
+                         f"run src/run_minicheck.py --set {split}")
 
     ids = sorted(base)
     y = np.array([int(base[a]["official_has_hallucination"]) for a in ids])
@@ -690,8 +701,8 @@ def main() -> int:
     cc = {}
     G_ev = None
     for c in ev["conditions"]:
-        r5 = load_scores(od, c, cfg["fixed"]["default_chunk_size_words"])
-        rf = load_scores(od, c, chunk)
+        r5 = load_scores(od, c, cfg["fixed"]["default_chunk_size_words"], split)
+        rf = load_scores(od, c, chunk, split)
         if len(r5) == len(ids) and len(rf) == len(ids):
             s5 = np.array([support_of(r5[a], sel) for a in ids])
             sf = np.array([support_of(rf[a], sel) for a in ids])
@@ -724,8 +735,8 @@ def main() -> int:
             gd.append({"aggregation": agg, "auroc": au})
     res["grid_on_dev"] = gd
 
-    write_json(os.path.join(res_dir, "dev_results.json"), res)
-    write_csv(os.path.join(res_dir, "dev_scores.csv"), rows_by_cond, base, sel, tau, policy)
+    write_json(os.path.join(res_dir, f"{split}_results.json"), res)
+    write_csv(os.path.join(res_dir, f"{split}_scores.csv"), rows_by_cond, base, sel, tau, policy)
     report = render(cfg, frozen, res)
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(report + "\n")
