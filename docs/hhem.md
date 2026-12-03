@@ -1,7 +1,8 @@
 # HHEM-2.1-Open detector (member C)
 
-Status 2026-11-28: runs end to end on CPU; full dev scored in both settings. Test split
-**not** run (waits for the pre-registration in `docs/analysis_plan.md`).
+Status 2026-12-02: dev scored in both settings, thresholds tuned on the shared tuning set
+and frozen, dev evaluated. Test split **not** run (waits for the pre-registration in
+`docs/analysis_plan.md`).
 
 ## Run it
 
@@ -10,8 +11,17 @@ Status 2026-11-28: runs end to end on CPU; full dev scored in both settings. Tes
 ./.venv/bin/python src/run_hhem.py --run smoke --splits dev --limit 10       # ~1 min
 ./.venv/bin/python src/run_hhem.py --run dev_s1 --splits dev --premise chunk # S1, ~22 min
 ./.venv/bin/python src/run_hhem.py --run dev_s2 --splits dev --premise full  # S2, ~23 min
-./.venv/bin/python scripts/hhem_dev_summary.py                               # provisional table
+./.venv/bin/python src/run_hhem.py --run tune_s1 --set tune --premise chunk # ~78 min
+./.venv/bin/python src/run_hhem.py --run tune_s2 --set tune --premise full  # ~95 min
+./.venv/bin/python src/tune_hhem.py --setting s1      # -> outputs/hhem/frozen_s1.json
+./.venv/bin/python src/tune_hhem.py --setting s2      # -> outputs/hhem/frozen_s2.json
+./.venv/bin/python src/evaluate_hhem.py --setting s1  # -> outputs/hhem/dev_s1_results.json, _scores.csv
+./.venv/bin/python src/evaluate_hhem.py --setting s2
 ```
+
+The tuning set needs the raw RAGTruth files: `bash scripts/download_ragtruth.sh`.
+`scripts/hhem_dev_summary.py` is the earlier in-sample summary (threshold chosen on dev);
+superseded by `evaluate_hhem.py`, kept only to reproduce the 2026-11-28 numbers.
 
 Outputs go to `outputs/hhem/<run>/` (git-ignored): `pairs.jsonl` (one raw score per
 sentence × premise), `answers.jsonl` (sentence risks, answer risk), `meta.json` (model
@@ -45,42 +55,67 @@ Set in `configs/detectors.yaml`, implemented in the shared `src/detector_inputs.
 | Sentence split | `rule-v1`, nothing filtered (preambles such as "Sure!" are scored) | filter non-claim sentences |
 | Chunking / premise | S1: one premise per passage; S2: all passages in one premise | S1 only, S2 only, both (proposed) |
 | Aggregation | sentence risk = 1 − max over premises; answer risk = max over sentences | conflict-aware variant (optional, offline) |
-| Threshold | not applied; chosen on dev `original`, frozen | criterion F1 (proposal) or balanced accuracy |
-| Labels | official RAGTruth label used provisionally | annotation per the proposal |
+| Threshold | chosen on the shared tuning set (RAGTruth train, dev sources excluded), one per setting, frozen | decided 2026-12-01 |
+| Criterion | balanced accuracy (as DeBERTa and MiniCheck); F1 reported alongside | decided 2026-12-01 |
+| Labels | RAGTruth official labels | decided 2026-12-01 |
 
-## Provisional dev results (200 answers × 4 conditions)
+## Dev results with frozen thresholds (2026-12-02)
 
-Official labels, in-sample max-F1 threshold, no CIs; `contradictory` is all label 1, so its
-F1 is not a robustness measure. G = officially clean answers predicted 0 on `original`;
-U = hallucinated answers predicted 1 on `original`.
+Thresholds were chosen on the tuning set only: 3,776 RAGTruth QA official-train responses,
+original evidence, every dev source excluded, the same set DeBERTa and MiniCheck used
+(cross-checked against MiniCheck's score file at run time). Criterion balanced accuracy.
 
-**S1 (per passage)**: AUROC on original 0.856, threshold 0.802, F1 0.798.
-
-| Condition | Risk ↑ | Risk ↓ | Same | G 0→1 | U 1→0 |
-|---|---|---|---|---|---|
-| irrelevant_random | 0 | 4 | 196 | 0/78 | 0/81 |
-| irrelevant_topical | 0 | 13 | 187 | 0/78 | 0/81 |
-| contradictory | 0 | 37 | 163 | 0/78 | 2/81 |
-
-**S2 (joint evidence)**: AUROC on original 0.885, threshold 0.725, F1 0.826.
-
-| Condition | Risk ↑ | Risk ↓ | G 0→1 | U 1→0 |
+| | Tuning AUROC | Frozen threshold | Bootstrap 5–95% | Tuning BAcc |
 |---|---|---|---|---|
-| irrelevant_random | 81 | 119 | 3/82 | 4/83 |
-| irrelevant_topical | 83 | 117 | 4/82 | 8/83 |
-| contradictory | 67 | 133 | 1/82 | 9/83 |
+| S1 per passage | 0.834 | 0.830 | 0.750–0.899 | 0.751 |
+| S2 joint evidence | 0.850 | 0.627 | 0.605–0.901 | 0.758 |
+
+S2's threshold range is wide because balanced accuracy is flat over it: 0.627 and the
+F1-optimal 0.793 give the same tuning BAcc (0.758).
+
+Dev, 200 answers per condition. Labels follow `hhem.ground_truth` in
+`configs/detectors.yaml` (same convention as DeBERTa, 2026-12-02): official labels, and
+`contradictory` is all-positive by the proposal's rule, so only its flag rate is defined.
+
+| Setting | Condition | AUROC | BAcc | F1 | Flagged |
+|---|---|---|---|---|---|
+| S1 | original | 0.856 | 0.790 | 0.788 | 98 |
+| S1 | irrelevant_random | 0.856 | 0.790 | 0.788 | 98 |
+| S1 | contradictory | — | — | — | 90 (flag rate 0.45) |
+| S2 | original | 0.885 | 0.795 | 0.806 | 111 |
+| S2 | irrelevant_random | 0.878 | 0.795 | 0.802 | 107 |
+| S2 | contradictory | — | — | — | 106 (flag rate 0.53) |
+
+Paired change from original (G = officially clean and passed on original; U = officially
+hallucinated and flagged on original). G 0→1 is a false alarm under `irrelevant_random`
+and a **caught conflict** under `contradictory`, where staying 0 is a missed conflict:
+
+| Setting | Condition | Risk ↑ | Risk ↓ | G 0→1 | U 1→0 |
+|---|---|---|---|---|---|
+| S1 | irrelevant_random | 0 | 4 | 0/80 | 0/78 |
+| S1 | contradictory | 0 | 37 | caught 0/80 | 3/78 |
+| S2 | irrelevant_random | 81 | 119 | 0/74 | 3/85 |
+| S2 | contradictory | 67 | 133 | caught 1/74 | 4/85 |
+
+Pre-specified contrasts on dev (information only; the decision is made on test; 2,000
+source-level bootstrap resamples):
+
+| Setting | H1 ΔF1 (irrelevant_random − original) | H2 Δflip (contradictory − irrelevant_random) |
+|---|---|---|
+| S1 | +0.000 (identical predictions) | 0/80 vs 0/80 → 0.000 |
+| S2 | −0.004, CI [−0.030, +0.021] | 1/74 vs 0/74 → +0.014, CI [0.000, +0.048] |
 
 Reading:
-- S1: risk never rose in any of the 600 perturbed records, as the max-support aggregation
-  implies. No conflict was caught (0/78).
-- S2: with all passages in view, HHEM's scores move, but mostly down. It catches fewer
-  conflicts than topical irrelevant passages trigger false alarms (1/82 vs 4/82, so Δflip
-  is about −0.04), and the largest sentence-risk increase per contradictory answer has
-  median 0.016. So the flat response is a detector limitation, not only an aggregation
-  one.
-- Open question: 37 contradictory records got *lower* risk in S1. The inserted passage
-  probably reuses answer wording and is read as support for other sentences; worth
-  inspecting examples.
+- S1: answer risk never rose in any of the 400 perturbed in-scope records, as the
+  max-support aggregation implies. HHEM's S1 predictions are identical under
+  `irrelevant_random` (so H1 cannot hold) and no added conflict is flagged (Δflip = 0).
+- S2: with all passages in one premise HHEM's scores do move, mostly down. It flags 1 of
+  74 contradicted clean answers; the CI of Δflip lies inside (−0.05, 0.05), which is the
+  plan's "indistinguishable" region. So HHEM's flat response is a property of the model,
+  not only of the aggregation. Compare DeBERTa on dev: 42/55 vs 0/55.
+- Adding evidence lowers risk more often than it raises it, in both settings; in S1, 37
+  contradictory records got *lower* risk (the inserted passage probably reuses answer
+  wording and reads as support for other sentences). Worth a few examples in the report.
 
-Speed on an Apple M3 Pro CPU: S1 18 pairs/s (23,670 pairs), S2 4.5 pairs/s (6,312 pairs).
-Test (300 answers) should take about 1.5× the dev time.
+Speed on an Apple M3 Pro CPU: S1 ~18 pairs/s, S2 ~5 pairs/s. Tuning set: 85,368 S1 pairs
+(78 min), 28,456 S2 pairs (95 min). Test (300 answers × 3 conditions) ≈ 25 + 30 min.

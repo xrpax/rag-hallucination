@@ -1,0 +1,36 @@
+{
+  "detector": "HHEM-2.1-Open",
+  "model": "vectara/hallucination_evaluation_model",
+  "revision": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8",
+  "device": "cpu",
+  "batch_size": 16,
+  "truncation": null,
+  "premise": "evidence chunk",
+  "hypothesis": "answer sentence",
+  "segmentation": "rule-v1",
+  "chunking": "full-evidence (ablation)",
+  "premise_mode": "full",
+  "sentence_risk": "1 - max_chunk p_consistent",
+  "answer_risk": "max sentence risk",
+  "set": "tune",
+  "conditions": [
+    "original"
+  ],
+  "splits": [
+    "tune"
+  ],
+  "limit": null,
+  "seed": 42,
+  "n_records": 3776,
+  "n_pairs": 28456,
+  "seconds": {
+    "load": 3.8,
+    "score": 5708.2
+  },
+  "pairs_per_second": 4.99,
+  "torch": "2.15.0",
+  "transformers": "5.24.1",
+  "python": "3.14.8",
+  "platform": "macOS-14.3-arm64-arm-64bit-Mach-O",
+  "code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98"
+}

@@ -49,6 +49,22 @@ hhem:
   device: cpu        # MPS crashes on macOS 14.3 with torch 2.15 (MPSNDArray selector missing)
   batch_size: 16
   max_length: null   # HHEM-2.1-Open has no length cap; no truncation is applied
+  # Threshold, decided 2026-12-01 for all detectors: chosen on the tuning set (RAGTruth QA
+  # official train, original evidence, dev sources excluded; the same 3,776 responses as
+  # DeBERTa and MiniCheck, cross-checked at run time), then frozen. One threshold per
+  # setting (S1 per passage, S2 joint evidence). src/tune_hhem.py, src/evaluate_hhem.py.
+  tuning_set:
+    source: ragtruth_official_train
+    evidence: original
+    exclude_dev_sources: true
+  threshold_criterion: balanced_accuracy   # as A and B; F1 reported alongside
+  # Same convention as deberta.ground_truth (see the explanation there): official labels,
+  # and the proposal's rule makes the contradictory condition all-positive, so two-class
+  # metrics are not reported for it.
+  ground_truth:
+    source: official_has_hallucination
+    apply_conflict_policy: true
+    conditions_with_conflicting_evidence: [contradictory]
 
 deberta:
   # DeBERTa-v3 NLI (member A). The proposal's bibliography cites the large
@@ -109,10 +125,26 @@ deberta:
     exclude_dev_sources: true
     must_match_minicheck: true   # verified against Minicheck/outputs/scores/tune__*.jsonl
 
-  # Ground truth for evaluation, decided 2026-12-01: RAGTruth official labels, as MiniCheck
-  # used, so every detector is judged the same way. Limitation to state in the report: the
-  # official labels describe the ORIGINAL evidence, so they are strictly valid only for the
-  # original condition.
-  ground_truth: official_has_hallucination
+  # Ground truth for evaluation. TWO separate things, which were wrongly conflated once and
+  # are now stated apart so neither becomes a silent default again:
+  #
+  #   (a) WHERE the label comes from. Decided 2026-12-01: RAGTruth official annotations, as
+  #       MiniCheck used, so every detector is judged the same way. (The alternative was our
+  #       own human grounding annotation, which was never done.)
+  #
+  #   (b) WHETHER the proposal's grounding rule applies to perturbed conditions. The
+  #       proposal defines it as: "Only entirely supported answers WITHOUT CONFLICTING
+  #       EVIDENCE are fully grounded (0); all others are not fully grounded (1)." Under
+  #       that rule a condition whose inserted passage conflicts with a claim is
+  #       all-positive by definition. Adding an irrelevant passage neither supports nor
+  #       contradicts, so it leaves groundedness unchanged.
+  ground_truth:
+    source: official_has_hallucination
+    apply_conflict_policy: true
+    conditions_with_conflicting_evidence: [contradictory]
+    # Consequence: in those conditions only one class exists, so AUROC, balanced accuracy,
+    # F1, precision and FPR are undefined there and must NOT be reported. The condition is
+    # judged by flag rate and by paired transitions against the same detector's prediction
+    # on original evidence, neither of which needs a negative class.
 
   settings_status: provisional   # no threshold value is set here; it is chosen by tuning

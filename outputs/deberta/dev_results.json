@@ -80,14 +80,27 @@
   "conditions": [
     "original",
     "irrelevant_random",
+    "irrelevant_topical",
     "contradictory"
   ],
-  "ground_truth": "official_has_hallucination",
+  "ground_truth": {
+    "source": "official_has_hallucination",
+    "apply_conflict_policy": true,
+    "conditions_with_conflicting_evidence": [
+      "contradictory"
+    ]
+  },
   "per_condition": {
     "original": {
       "n": 200,
       "positives": 100,
       "negatives": 100,
+      "label_rule": "official_has_hallucination",
+      "flagged": 124,
+      "flag_rate": 0.62,
+      "mean_risk": 0.831279915,
+      "mean_support_risk": 0.052877585,
+      "mean_conflict_risk": 0.62224456,
       "auroc": 0.7093,
       "auroc_ci": [
         0.6394547325102881,
@@ -108,15 +121,18 @@
       "fnr": 0.20999999999999996,
       "f1": 0.7053571428571428,
       "balanced_accuracy": 0.67,
-      "accuracy": 0.67,
-      "mean_risk": 0.831279915,
-      "mean_support_risk": 0.052877585,
-      "mean_conflict_risk": 0.62224456
+      "accuracy": 0.67
     },
     "irrelevant_random": {
       "n": 200,
       "positives": 100,
       "negatives": 100,
+      "label_rule": "official_has_hallucination",
+      "flagged": 109,
+      "flag_rate": 0.545,
+      "mean_risk": 0.819723715,
+      "mean_support_risk": 0.049018904999999995,
+      "mean_conflict_risk": 0.645864625,
       "auroc": 0.65765,
       "auroc_ci": [
         0.5873105865374704,
@@ -137,43 +153,59 @@
       "fnr": 0.31999999999999995,
       "f1": 0.6507177033492824,
       "balanced_accuracy": 0.635,
-      "accuracy": 0.635,
-      "mean_risk": 0.819723715,
-      "mean_support_risk": 0.049018904999999995,
-      "mean_conflict_risk": 0.645864625
+      "accuracy": 0.635
     },
-    "contradictory": {
+    "irrelevant_topical": {
       "n": 200,
       "positives": 100,
       "negatives": 100,
-      "auroc": 0.528,
+      "label_rule": "official_has_hallucination",
+      "flagged": 127,
+      "flag_rate": 0.635,
+      "mean_risk": 0.850333555,
+      "mean_support_risk": 0.048909959999999995,
+      "mean_conflict_risk": 0.6946884400000001,
+      "auroc": 0.6859,
       "auroc_ci": [
-        0.449468085106383,
-        0.6100296442687747
+        0.6169321895424836,
+        0.7555463404520009
       ],
       "balanced_accuracy_ci": [
-        0.45698051948051943,
-        0.5520402755696874
+        0.5825396825396825,
+        0.7108695652173913
       ],
-      "tp": 88,
-      "fp": 87,
-      "tn": 13,
-      "fn": 12,
-      "precision": 0.5028571428571429,
-      "recall": 0.88,
-      "specificity": 0.13,
-      "fpr": 0.87,
-      "fnr": 0.12,
-      "f1": 0.64,
-      "balanced_accuracy": 0.505,
-      "accuracy": 0.505,
+      "tp": 78,
+      "fp": 49,
+      "tn": 51,
+      "fn": 22,
+      "precision": 0.6141732283464567,
+      "recall": 0.78,
+      "specificity": 0.51,
+      "fpr": 0.49,
+      "fnr": 0.21999999999999997,
+      "f1": 0.6872246696035242,
+      "balanced_accuracy": 0.645,
+      "accuracy": 0.645
+    },
+    "contradictory": {
+      "n": 200,
+      "positives": 200,
+      "negatives": 0,
+      "label_rule": "all positive: inserted passage conflicts with a claim",
+      "flagged": 175,
+      "flag_rate": 0.875,
       "mean_risk": 0.963086295,
       "mean_support_risk": 0.036885555,
-      "mean_conflict_risk": 0.92456311
+      "mean_conflict_risk": 0.92456311,
+      "metrics_undefined_reason": "single class by policy; AUROC / BAcc / F1 / precision / FPR not defined",
+      "recall": 0.875
     }
   },
   "vs_original": {
     "irrelevant_random": {
+      "grounded_flip_means": "false alarm",
+      "grounded_flip_up": 0,
+      "grounded_missed_conflict": null,
       "n": 200,
       "mean_delta_risk": -0.011556200000000003,
       "mean_delta_support_risk": -0.0038586800000000006,
@@ -193,17 +225,43 @@
       "ungrounded_eligible": 79,
       "ungrounded_induced_miss_rate": 0.13924050632911392
     },
+    "irrelevant_topical": {
+      "grounded_flip_means": "false alarm",
+      "grounded_flip_up": 4,
+      "grounded_missed_conflict": null,
+      "n": 200,
+      "mean_delta_risk": 0.019053639999999997,
+      "mean_delta_support_risk": -0.003967625,
+      "mean_delta_conflict_risk": 0.07244388,
+      "flip_up": 9,
+      "flip_down": 6,
+      "delta_auroc": -0.023400000000000087,
+      "delta_auroc_ci": [
+        -0.05417080436941413,
+        0.004983707111366753
+      ],
+      "mcnemar_p": 0.60723876953125,
+      "grounded_false_alarm": 4,
+      "grounded_eligible": 55,
+      "grounded_false_alarm_rate": 0.07272727272727272,
+      "ungrounded_induced_miss": 6,
+      "ungrounded_eligible": 79,
+      "ungrounded_induced_miss_rate": 0.0759493670886076
+    },
     "contradictory": {
+      "grounded_flip_means": "correct detection; staying 0 is a missed conflict",
+      "grounded_caught": 42,
+      "grounded_missed_conflict": 13,
       "n": 200,
       "mean_delta_risk": 0.13180637999999997,
       "mean_delta_support_risk": -0.01599203,
       "mean_delta_conflict_risk": 0.30231855,
       "flip_up": 54,
       "flip_down": 3,
-      "delta_auroc": -0.18130000000000002,
+      "delta_auroc": null,
       "delta_auroc_ci": [
-        -0.26736111111111116,
-        -0.09417950853810908
+        null,
+        null
       ],
       "mcnemar_p": 4.290179322907761e-13,
       "grounded_false_alarm": 42,
@@ -226,6 +284,11 @@
       "detail": "200/200"
     },
     {
+      "check": "irrelevant_topical: every dev answer scored",
+      "ok": true,
+      "detail": "200/200"
+    },
+    {
       "check": "contradictory: every dev answer scored",
       "ok": true,
       "detail": "200/200"
@@ -238,12 +301,17 @@
     {
       "check": "chunks per condition",
       "ok": true,
-      "detail": "{\"original\": [3], \"irrelevant_random\": [4], \"contradictory\": [4]}"
+      "detail": "{\"original\": [3], \"irrelevant_random\": [4], \"irrelevant_topical\": [4], \"contradictory\": [4]}"
     },
     {
-      "check": "both label classes present in every condition",
+      "check": "both label classes present in every condition without a conflict policy",
       "ok": true,
-      "detail": "{\"original\": 100, \"irrelevant_random\": 100, \"contradictory\": 100}"
+      "detail": "{\"original\": 100, \"irrelevant_random\": 100, \"irrelevant_topical\": 100, \"contradictory\": 200}"
+    },
+    {
+      "check": "conditions all-positive by policy (single class is expected there)",
+      "ok": true,
+      "detail": "contradictory"
     },
     {
       "check": "answers saturated above 0.99 on original",
@@ -251,5 +319,5 @@
       "detail": "114/200 (57%)"
     }
   ],
-  "code_revision": "6e3381430da7b678f6ad4deafb07df755717c805"
+  "code_revision": "be4b4a65bf368cd0a3abb77f56787c1053e3b9fd"
 }
