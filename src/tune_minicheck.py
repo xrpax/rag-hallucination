@@ -1,14 +1,14 @@
 """Choose MiniCheck's aggregation and threshold on the tuning set, then freeze them.
 
-Reads outputs/scores/tune__evidence__c<chunk>__<segmentation>.jsonl (from score.py --set
-tune). For each aggregation in config.yaml -> search.aggregation (min, mean) computes the
+Reads outputs/minicheck/scores/tune__evidence__c<chunk>__<segmentation>.jsonl (from run_minicheck.py --set
+tune). For each aggregation in configs/detectors.yaml -> minicheck.search.aggregation (min, mean) computes the
 response support score, its AUROC and the balanced-accuracy-optimal threshold. The
 aggregation with the highest AUROC wins (ties -> earlier in the list); its threshold is
 frozen. Nothing else is tuned: the document (evidence only), the sentence splitter and
-the chunk size are fixed in config.yaml. Writes outputs/frozen.json, which evaluate.py
+the chunk size are fixed in configs/detectors.yaml -> minicheck. Writes outputs/minicheck/frozen.json, which evaluate_minicheck.py
 applies unchanged to every dev condition.
 
-    ./.venv/bin/python Minicheck/tune.py
+    ./.venv/bin/python src/tune_minicheck.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import sys
 
 import numpy as np
 
-from mc_common import (SEGMENTATION, auroc, best_threshold, bootstrap_ci, check_segmentation,
+from minicheck_common import (PROJECT_ROOT, SEGMENTATION, auroc, best_threshold, bootstrap_ci, check_segmentation,
                        confusion, fmt, load_config, out_dir, read_jsonl, response_support,
                        score_path, write_json)
 
@@ -52,17 +52,17 @@ def main() -> int:
 
     path = score_path(od, "tune", chunk)
     if not os.path.exists(path):
-        raise SystemExit(f"missing {path}; run score.py --set tune first")
+        raise SystemExit(f"missing {path}; run src/run_minicheck.py --set tune first")
     rows = sorted(read_jsonl(path), key=lambda r: r["answer_id"])
     check_segmentation(rows, path)
-    # The file must cover exactly the tuning set score.py builds (resumable runs stop early).
-    from score import tuning_records
+    # The file must cover exactly the tuning set run_minicheck.py builds (resumable runs stop early).
+    from run_minicheck import tuning_records
     expected = {r["answer_id"] for r in tuning_records(cfg)[0]}
     got = {r["answer_id"] for r in rows}
     if got != expected:
         msg = f"{path}: {len(got & expected)}/{len(expected)} tuning responses scored, {len(got - expected)} unexpected"
         if not args.allow_partial:
-            raise SystemExit(msg + "; finish score.py --set tune (or pass --allow-partial to test)")
+            raise SystemExit(msg + "; finish src/run_minicheck.py --set tune (or pass --allow-partial to test)")
         print("WARNING " + msg)
     y = np.array([int(r["official_has_hallucination"]) for r in rows])
 
@@ -116,7 +116,7 @@ def main() -> int:
             "tau_bootstrap_p5_p50_p95": [float(np.percentile(taus, q)) for q in (5, 50, 95)],
         },
         "grid": grid,
-        "score_file": {"path": os.path.relpath(path, os.path.dirname(od)), "sha256": file_sha256(path)},
+        "score_file": {"path": os.path.relpath(path, PROJECT_ROOT), "sha256": file_sha256(path)},
     }
     write_json(os.path.join(od, "frozen.json"), frozen)
 

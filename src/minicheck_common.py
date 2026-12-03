@@ -1,5 +1,5 @@
 """Shared helpers for the MiniCheck detector: config, claims (shared splitter), documents,
-aggregation and metrics. No model code here (see score.py)."""
+aggregation and metrics. No model code here (see run_minicheck.py)."""
 
 from __future__ import annotations
 
@@ -12,18 +12,22 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 import yaml
 
-MC_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(MC_DIR)
-sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SRC_DIR)
+REPORTS_DIR = os.path.join(PROJECT_ROOT, "reports")
+DEFAULT_CONFIG = os.path.join(PROJECT_ROOT, "configs", "detectors.yaml")
+sys.path.insert(0, SRC_DIR)
 
 from detector_inputs import SEGMENTATION_VERSION as SEGMENTATION, split_sentences  # noqa: E402
 
-NLTK_DIR = os.path.join(MC_DIR, "nltk_data")
+NLTK_DIR = os.path.join(PROJECT_ROOT, "models", "nltk_data")  # gitignored
 
 
 def load_config(path: Optional[str] = None) -> Dict[str, Any]:
-    with open(path or os.path.join(MC_DIR, "config.yaml"), encoding="utf-8") as f:
-        return yaml.safe_load(f)
+    """MiniCheck settings: the `minicheck` section of configs/detectors.yaml (or of --config)."""
+    with open(path or DEFAULT_CONFIG, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    return cfg["minicheck"] if "minicheck" in cfg else cfg
 
 
 def rpath(p: str) -> str:
@@ -76,7 +80,7 @@ def build_document(evidence: Sequence[Dict[str, Any]]) -> str:
 
 
 def score_path(od: str, name: str, chunk: int, tag: str = "") -> str:
-    """outputs/scores/<name>__evidence__c<chunk>__<segmentation><tag>.jsonl"""
+    """outputs/minicheck/scores/<name>__evidence__c<chunk>__<segmentation><tag>.jsonl"""
     return os.path.join(od, "scores", f"{name}__evidence__c{chunk}__{SEGMENTATION}{tag}.jsonl")
 
 

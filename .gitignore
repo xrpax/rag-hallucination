@@ -38,8 +38,8 @@ data/contradictory/draft/
 
 # ---- Detector outputs ----
 # Team decision 2026-12-01 (Pax): detector results ARE committed, so every number in the
-# report can be checked without re-running a model. B's Minicheck/outputs/ was already
-# tracked; outputs/deberta/ now matches. C: please commit outputs/hhem/ the same way so all
+# report can be checked without re-running a model. B's MiniCheck outputs (moved from
+# Minicheck/outputs/ to outputs/minicheck/ on 2026-12-02) and outputs/deberta/ match. C: please commit outputs/hhem/ the same way so all
 # three detectors are stored alike.
 # Smoke and scratch runs stay out.
 outputs/*
@@ -47,3 +47,9 @@ outputs/*
 outputs/deberta/smoke_*/
 !outputs/hhem/
 outputs/hhem/smoke_*/
+!outputs/minicheck/
+outputs/minicheck/scoring.log
+
+# ---- Model weights and tokenizer data (downloaded, not tracked) ----
+# MiniCheck weights (configs/detectors.yaml -> minicheck.model.cache_dir) and nltk punkt.
+models/
