@@ -6,11 +6,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=./.venv/bin/python
 # 1. dev conditions (original, irrelevant_random, irrelevant_topical, contradictory), frozen chunk size
-$PY Minicheck/score.py --set dev
+$PY src/run_minicheck.py --set dev
 echo "DEV DONE"
 # 2. tuning set (RAGTruth QA official train, dev sources excluded)
-$PY Minicheck/score.py --set tune
+$PY src/run_minicheck.py --set tune
 echo "TUNE DONE"
 # 3. chunking sensitivity (library default 500 words), dev only
-$PY Minicheck/score.py --set dev --chunk-size 500
+$PY src/run_minicheck.py --set dev --chunk-size 500
 echo "ALL SCORING DONE"

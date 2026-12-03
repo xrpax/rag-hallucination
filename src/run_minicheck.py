@@ -2,17 +2,17 @@
 
 Writes one JSON line per response: its claims (answer sentences with offsets) and the
 MiniCheck support probability of each. Settings that do not need the model (aggregation,
-threshold) are applied later by tune.py / evaluate.py, so this is the
+threshold) are applied later by tune_minicheck.py / evaluate_minicheck.py, so this is the
 only slow step. Output files are resumable: rerunning skips responses already scored.
 
     # fidelity check against the README example
-    ./.venv/bin/python Minicheck/score.py --readme-check
+    ./.venv/bin/python src/run_minicheck.py --readme-check
     # tuning set (RAGTruth QA official train, original evidence)
-    ./.venv/bin/python Minicheck/score.py --set tune
-    # dev condition files (config.yaml -> evaluate.conditions)
-    ./.venv/bin/python Minicheck/score.py --set dev
+    ./.venv/bin/python src/run_minicheck.py --set tune
+    # dev condition files (configs/detectors.yaml -> minicheck.evaluate.conditions)
+    ./.venv/bin/python src/run_minicheck.py --set dev
     # chunking sensitivity (library default chunk size), dev only
-    ./.venv/bin/python Minicheck/score.py --set dev --chunk-size 500
+    ./.venv/bin/python src/run_minicheck.py --set dev --chunk-size 500
 
 The document is always the evidence passages; claims are the answer's sentences from the
 shared splitter (src/detector_inputs.split_sentences).
@@ -30,7 +30,7 @@ from typing import Any, Dict, Iterator, List, Tuple
 os.environ.setdefault("TQDM_DISABLE", "1")          # the library prints a bar per pair
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from mc_common import (PROJECT_ROOT, SEGMENTATION, build_document, claims_of, ensure_nltk,
+from minicheck_common import (PROJECT_ROOT, SEGMENTATION, build_document, claims_of, ensure_nltk,
                        load_config, out_dir, read_jsonl, rpath, score_path)
 
 
@@ -226,7 +226,7 @@ def score_file(scorer, recs: List[Dict[str, Any]], out_path: str,
             for (r, chunks, claims), probs in zip(items, per_item):
                 if require_single_chunk and len(chunks) > 1:
                     raise SystemExit(f"{r['answer_id']}: document split into {len(chunks)} "
-                                     f"chunks at chunk_size={chunk_size}; raise it in config.yaml")
+                                     f"chunks at chunk_size={chunk_size}; raise it in configs/detectors.yaml -> minicheck.fixed")
                 out = {
                     "answer_id": r["answer_id"],
                     "pair_sha256": r["pair_sha256"],

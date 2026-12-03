@@ -14,7 +14,7 @@ pre-registration timestamp.
 | detector | owner | dev results |
 |---|---|---|
 | TF-IDF | unassigned | **not built** |
-| MiniCheck | B | [Minicheck/report.md](Minicheck/report.md); all four conditions, threshold frozen on the tuning set |
+| MiniCheck | B | [reports/minicheck_dev.md](reports/minicheck_dev.md) ([docs/minicheck.md](docs/minicheck.md)); all four conditions, threshold frozen on the tuning set |
 | DeBERTa-v3 NLI | A | [reports/deberta_dev.md](reports/deberta_dev.md) |
 | HHEM-2.1 | C | [docs/hhem.md](docs/hhem.md); S1 and S2 thresholds frozen on the tuning set (`outputs/hhem/frozen_s*.json`), dev results `outputs/hhem/dev_s*_results.json` |
 

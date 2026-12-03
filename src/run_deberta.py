@@ -90,7 +90,7 @@ def tuning_records(cfg: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str,
 
 def verify_tuning_set(recs: List[Dict[str, Any]]) -> str:
     """Compare our tuning set against the one MiniCheck actually scored."""
-    ref = resolve("Minicheck/outputs/scores/tune__evidence__c1000.jsonl")
+    ref = resolve("outputs/minicheck/scores/tune__evidence__c1000__rule-v1.jsonl")
     if not os.path.exists(ref):
         return "MiniCheck tuning scores not present; could not cross-check"
     theirs = {json.loads(l)["answer_id"] for l in open(ref, encoding="utf-8") if l.strip()}
