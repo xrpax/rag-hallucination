@@ -9,10 +9,13 @@ transition definitions) so the detectors' dev results read alike. Conditions com
 configs/detectors.yaml, so `irrelevant_topical`, which is out of scope, is skipped even
 though the dev runs contain it.
 
-  * Per condition, against the RAGTruth official labels. These labels describe the
-    ORIGINAL evidence; in `contradictory` they are not performance numbers
-    (docs/analysis_plan.md section 3).
-  * Paired transitions against HHEM's own prediction on original evidence.
+  * Per condition, against the ground truth in configs/detectors.yaml -> hhem.ground_truth
+    (same convention as DeBERTa): RAGTruth official labels, except that a condition with
+    conflicting evidence is all-positive by the proposal's rule. There AUROC, balanced
+    accuracy, F1 and FPR are undefined and are not reported; only the flag rate is.
+  * Paired transitions against HHEM's own prediction on original evidence. Under
+    irrelevant evidence a clean answer flipping to flagged is a false alarm; under
+    contradictory evidence it is a caught conflict, and staying unflagged is a miss.
   * The two pre-specified contrasts, computed on dev for information only (the decision
     is made on test): H1 dF1 = F1(irrelevant_random) - F1(original); H2 dflip =
     P(flag | contradictory) - P(flag | irrelevant_random) on officially clean answers
@@ -70,6 +73,9 @@ def main() -> int:
     groups: Dict[str, List[int]] = {}
     for k, i in enumerate(ids):
         groups.setdefault(base[i]["source_id"], []).append(k)
+    gt = cfg["hhem"]["ground_truth"]
+    conflict = set(gt.get("conditions_with_conflicting_evidence") or []) \
+        if gt.get("apply_conflict_policy") else set()
     risk = {c: [by[c][i]["answer_risk"] for i in ids] for c in conditions}
     pred = {c: [int(x >= tau) for x in risk[c]] for c in conditions}
 
@@ -79,16 +85,25 @@ def main() -> int:
     print("=" * 76)
     res: Dict[str, Any] = {"setting": s.upper(), "frozen": frozen, "n_answers": len(ids),
                            "conditions": conditions,
-                           "ground_truth": "official_has_hallucination",
+                           "ground_truth": gt,
                            "per_condition": {}, "vs_original": {}, "contrasts": {},
                            "checks": []}
 
-    print("\n[per condition, against RAGTruth official labels; "
-          "contradictory row is NOT a performance number]")
+    print("\n[per condition; conditions with conflicting evidence are all-positive, "
+          "so only the flag rate is defined there]")
     print(f"  {'condition':20s} {'AUROC':>7s} {'BAcc':>7s} {'F1':>6s} {'recall':>7s} "
           f"{'FPR':>6s} {'flagged':>8s}")
     for c in conditions:
         sc = risk[c]
+        if c in conflict:
+            res["per_condition"][c] = {"n": len(ids), "positives": len(ids), "negatives": 0,
+                                       "single_class": True, "flagged": sum(pred[c]),
+                                       "flag_rate": sum(pred[c]) / len(ids),
+                                       "mean_risk": sum(sc) / len(sc)}
+            print(f"  {c:20s} {'—':>7s} {'—':>7s} {'—':>6s} "
+                  f"{fmt(sum(pred[c]) / len(ids)):>7s} {'—':>6s} {sum(pred[c]):5d}/{len(ids)}"
+                  f"   (single class: recall = flag rate)")
+            continue
         cm = confusion(y, sc, tau)
         a_ci = boot_ci(lambda idx: auroc([y[i] for i in idx], [sc[i] for i in idx]),
                        groups, args.bootstrap, args.seed)
@@ -98,12 +113,16 @@ def main() -> int:
         res["per_condition"][c] = {"n": len(ids), "positives": sum(y),
                                    "auroc": auroc(y, sc), "auroc_ci": a_ci,
                                    "balanced_accuracy_ci": b_ci, **cm,
-                                   "flagged": sum(pred[c]), "mean_risk": sum(sc) / len(sc)}
+                                   "flagged": sum(pred[c]),
+                                   "flag_rate": sum(pred[c]) / len(ids),
+                                   "mean_risk": sum(sc) / len(sc)}
         print(f"  {c:20s} {fmt(auroc(y, sc)):>7s} {fmt(cm['balanced_accuracy']):>7s} "
               f"{fmt(cm['f1']):>6s} {fmt(cm['recall']):>7s} {fmt(cm['fpr']):>6s} "
               f"{sum(pred[c]):5d}/{len(ids)}")
 
-    print("\n[paired change from original evidence]  flipUp = passed on original, flagged here")
+    print("\n[paired change from original evidence]  flipUp = passed on original, flagged here;"
+          "\n  G 0->1 is a false alarm under irrelevant evidence, a caught conflict under "
+          "contradictory")
     print(f"  {'condition':20s} {'dRisk':>8s} {'risk↑':>6s} {'risk↓':>6s} {'flipUp':>7s} "
           f"{'flipDn':>7s} {'G 0->1':>9s} {'U 1->0':>9s} {'McNemar':>8s}")
     p0, s0 = pred["original"], risk["original"]
@@ -120,15 +139,23 @@ def main() -> int:
         fa = sum(p1[k] for k in G)
         im = sum(1 - p1[k] for k in U)
         d_risk = sum(b - a for a, b in zip(s0, s1)) / len(s0)
+        cc = c in conflict
         res["vs_original"][c] = {
             "n": len(ids), "mean_delta_risk": d_risk,
             "risk_increased": r_up, "risk_decreased": r_dn,
             "flip_up": up, "flip_down": dn, "mcnemar_p": mcnemar_exact(up, dn),
-            "grounded_false_alarm": fa, "grounded_eligible": len(G),
+            "grounded_eligible": len(G),
+            "grounded_flip_means": ("correct detection; staying 0 is a missed conflict"
+                                    if cc else "false alarm"),
+            ("grounded_caught" if cc else "grounded_false_alarm"): fa,
+            "grounded_missed_conflict": (len(G) - fa) if cc else None,
             "ungrounded_induced_miss": im, "ungrounded_eligible": len(U),
         }
         print(f"  {c:20s} {d_risk:+8.4f} {r_up:6d} {r_dn:6d} {up:7d} {dn:7d} "
               f"{fa:4d}/{len(G):<4d} {im:4d}/{len(U):<4d} {mcnemar_exact(up, dn):8.3f}")
+        if cc:
+            print(f"  {'':20s} clean answers: caught {fa}/{len(G)}, "
+                  f"missed conflict {len(G) - fa}/{len(G)}")
 
     print("\n[pre-specified contrasts, dev only — information, not the decision]")
     if "irrelevant_random" in conditions:

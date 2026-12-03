@@ -58,7 +58,13 @@ hhem:
     evidence: original
     exclude_dev_sources: true
   threshold_criterion: balanced_accuracy   # as A and B; F1 reported alongside
-  ground_truth: official_has_hallucination
+  # Same convention as deberta.ground_truth (see the explanation there): official labels,
+  # and the proposal's rule makes the contradictory condition all-positive, so two-class
+  # metrics are not reported for it.
+  ground_truth:
+    source: official_has_hallucination
+    apply_conflict_policy: true
+    conditions_with_conflicting_evidence: [contradictory]
 
 deberta:
   # DeBERTa-v3 NLI (member A). The proposal's bibliography cites the large

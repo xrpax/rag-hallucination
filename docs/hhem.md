@@ -73,27 +73,29 @@ original evidence, every dev source excluded, the same set DeBERTa and MiniCheck
 S2's threshold range is wide because balanced accuracy is flat over it: 0.627 and the
 F1-optimal 0.793 give the same tuning BAcc (0.758).
 
-Dev, 200 answers per condition, official labels. The `contradictory` row is not a
-performance number (labels describe the original evidence; analysis plan §3).
+Dev, 200 answers per condition. Labels follow `hhem.ground_truth` in
+`configs/detectors.yaml` (same convention as DeBERTa, 2026-12-02): official labels, and
+`contradictory` is all-positive by the proposal's rule, so only its flag rate is defined.
 
 | Setting | Condition | AUROC | BAcc | F1 | Flagged |
 |---|---|---|---|---|---|
 | S1 | original | 0.856 | 0.790 | 0.788 | 98 |
 | S1 | irrelevant_random | 0.856 | 0.790 | 0.788 | 98 |
-| S1 | contradictory | (0.870) | | | 90 |
+| S1 | contradictory | — | — | — | 90 (flag rate 0.45) |
 | S2 | original | 0.885 | 0.795 | 0.806 | 111 |
 | S2 | irrelevant_random | 0.878 | 0.795 | 0.802 | 107 |
-| S2 | contradictory | (0.895) | | | 106 |
+| S2 | contradictory | — | — | — | 106 (flag rate 0.53) |
 
 Paired change from original (G = officially clean and passed on original; U = officially
-hallucinated and flagged on original):
+hallucinated and flagged on original). G 0→1 is a false alarm under `irrelevant_random`
+and a **caught conflict** under `contradictory`, where staying 0 is a missed conflict:
 
 | Setting | Condition | Risk ↑ | Risk ↓ | G 0→1 | U 1→0 |
 |---|---|---|---|---|---|
 | S1 | irrelevant_random | 0 | 4 | 0/80 | 0/78 |
-| S1 | contradictory | 0 | 37 | 0/80 | 3/78 |
+| S1 | contradictory | 0 | 37 | caught 0/80 | 3/78 |
 | S2 | irrelevant_random | 81 | 119 | 0/74 | 3/85 |
-| S2 | contradictory | 67 | 133 | 1/74 | 4/85 |
+| S2 | contradictory | 67 | 133 | caught 1/74 | 4/85 |
 
 Pre-specified contrasts on dev (information only; the decision is made on test; 2,000
 source-level bootstrap resamples):
