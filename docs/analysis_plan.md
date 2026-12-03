@@ -26,15 +26,26 @@ contradictory result interpretable.
 
 | | |
 |---|---|
-| **Conditions (3)** | `original`, `irrelevant_random`, `contradictory` |
+| **Conditions (4)** | `original`, `irrelevant_random`, `irrelevant_topical`, `contradictory` |
 | **Detectors (3)** | MiniCheck (B), DeBERTa-v3 NLI (A), HHEM-2.1-Open (C) |
 | **Dev** | 200 answers, 100 hallucinated / 100 clean |
 | **Test** | 300 answers, 150 / 150 — **not yet touched** |
 | **Inputs** | `src/detector_inputs.py` for sentences and passages; see §7 on MiniCheck |
 | **Thresholds** | one per detector, chosen on the held-out tuning set, then frozen for every condition and split |
 
-`irrelevant_topical` was built by B and is kept in the repo, but is out of scope and is not
-reported.
+**`irrelevant_topical` is back in scope (2026-12-02), and the reason matters.** It was
+dropped on 2026-12-01, then scored for all three detectors. On DeBERTa dev the two
+irrelevant levels behave *differently*: random gives ΔF1 −0.055 (CI −0.099 to −0.016,
+McNemar p = 0.0001), topical gives ΔF1 −0.018 (CI −0.056 to +0.021, p = 0.607). The harder,
+more realistic distractor hurts **less**.
+
+It is included **because that result has now been seen**, not in spite of it. Dropping a
+condition after observing it is a null would be discarding an inconvenient finding — the
+exact failure mode TA feedback point 3 warns about, just pointed the other way. Both levels
+are reported whatever the test set shows.
+
+Because H1 is now tested twice, **the two tests are Holm-corrected**; two independent
+chances at δ would otherwise inflate the error rate.
 
 **TF-IDF is removed from the study** (decided 2026-12-01). The proposal named it as a cheap
 lexical baseline alongside three pretrained checkers; it was never built, and we are not
@@ -92,8 +103,9 @@ assumes. Item 5 in §7 would put an error bar on that.
 
 ## 4. H1 — does irrelevant evidence hurt?
 
-**Contrast:** ΔF1 = F1(`irrelevant_random`) − F1(`original`) on the test set, at the frozen
-threshold.
+**Contrast:** ΔF1 = F1(irrelevant level) − F1(`original`) on the test set, at the frozen
+threshold, computed **separately for `irrelevant_random` and `irrelevant_topical`**, with
+the two tests **Holm-corrected**.
 
 **Minimum effect of interest:** δ = 0.05.
 
@@ -129,7 +141,10 @@ evidence,
 > Δflip = P(flag | `contradictory`) − P(flag | `irrelevant_random`)
 
 `irrelevant_random` is the matched control: **same insertion slots, same length band, same
-number of passages** — verified, B and C used identical insert positions. The only
+number of passages** — verified, B and C used identical insert positions. `irrelevant_topical`
+is reported alongside as a second reference point, but `irrelevant_random` is the
+pre-registered control for H2 because its insert positions are the ones verified identical
+to `contradictory`'s. The only
 difference is what the added passage says, so a difference here is a response to content,
 not to perturbation as such.
 
@@ -194,7 +209,7 @@ Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
 | v1 said | reality |
 |---|---|
 | `contradictory` is all-positive by policy | **v1 was right and v2 initially dropped this** — see the note below |
-| 4 conditions including `irrelevant_topical` | 3 conditions; topical dropped 2026-12-01 |
+| 4 conditions including `irrelevant_topical` | dropped 2026-12-01, **restored 2026-12-02** after it was scored and found to behave differently from random — see §2 |
 | 4 detectors including TF-IDF | **3 detectors; TF-IDF removed from the study on 2026-12-01** — see the note in §2 |
 | thresholds chosen on **dev `original`** | chosen on a **held-out tuning set** (RAGTruth train, every dev source excluded) — what B and A both did, and what keeps dev a real held-out check |
 | H2 control is `irrelevant_topical` | `irrelevant_random` — v1's H2 named a condition we deleted, so as written it could not be run |

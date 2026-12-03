@@ -78,6 +78,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--frozen", default="outputs/deberta/frozen.json")
     ap.add_argument("--out-prefix", default="outputs/deberta/dev")
+    ap.add_argument("--conditions", nargs="+", default=None,
+                    help="override the config list, e.g. to include a condition that is "
+                         "scored but outside the frozen scope")
     args = ap.parse_args()
 
     cfg = load_config(resolve(args.config))
@@ -118,8 +121,8 @@ def main() -> int:
             return [1] * len(records)
         return [int(bool(r["official_has_hallucination"])) for r in records]
 
-    conditions = [c for c in cfg["conditions"]
-                  if any(r["condition"] == c for r in rows)]
+    wanted = args.conditions or cfg["conditions"]
+    conditions = [c for c in wanted if any(r["condition"] == c for r in rows)]
     by_cond: Dict[str, Dict[str, Dict]] = {c: {} for c in conditions}
     for r in rows:
         if r["condition"] in by_cond:

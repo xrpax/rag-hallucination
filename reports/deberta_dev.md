@@ -42,6 +42,7 @@ responses share each question.
 |---|---|---|---|---|---|---|---|
 | original | 200 | 100 | 0.709 (0.639–0.777) | 0.670 (0.605–0.735) | 0.705 | 0.790 | 0.450 |
 | irrelevant_random | 200 | 100 | 0.658 (0.587–0.731) | 0.635 (0.565–0.699) | 0.651 | 0.680 | 0.410 |
+| irrelevant_topical | 200 | 100 | 0.686 | 0.645 | 0.687 | 0.780 | 0.490 |
 | contradictory | 200 | **200** | — | — | — | **0.875** | — |
 
 `contradictory` is **all-positive by the proposal's grounding rule** ("only entirely
@@ -63,9 +64,30 @@ Risk decomposed into the two halves of `max(1 − E, C)`:
 
 The pre-registered contrast is ΔF1 against original, with δ = 0.05.
 
-| condition | F1 | ΔF1 | 95% CI | verdict |
-|---|---|---|---|---|
-| irrelevant_random | 0.705 → 0.651 | **−0.055** | (−0.099, −0.016) | **supported** under the plan's *standard* wording |
+| condition | F1 | ΔF1 | 95% CI | McNemar | verdict |
+|---|---|---|---|---|---|
+| irrelevant_random | 0.705 → 0.651 | **−0.055** | (−0.099, −0.016) | 0.0001 | **supported** under the plan's *standard* wording |
+| irrelevant_topical | 0.705 → 0.687 | −0.018 | (−0.056, +0.021) | 0.607 | **inconclusive** |
+
+### The two irrelevant levels diverge, and the harder one hurts less
+
+This is the most unexpected result on dev. `irrelevant_topical` inserts a passage on the
+same topic that does not answer the question — the more realistic retrieval failure — and
+it moves the detector **less** than a random off-topic passage.
+
+| | flips up | flips down | mean Δrisk |
+|---|---|---|---|
+| irrelevant_random | **0** | **15** | −0.012 |
+| irrelevant_topical | 9 | 6 | +0.019 |
+
+The mechanism is visible in the direction. A random passage has nothing to contradict, so
+it can only raise max-entailment: risk drifts down for everyone, uniformly, and answers
+slip back under the threshold. A topical passage raises entailment for some sentences and
+contradiction for others, so the two effects partly cancel and the net movement is noise.
+
+Random is therefore not the "easy" condition — it is the one whose effect is
+**one-directional**, which is why it reaches significance while topical does not. A single
+undifferentiated "irrelevant" condition would have hidden this entirely.
 
 Under the *strict* wording (the whole CI below −δ) it is **inconclusive**, because the CI's
 upper end is −0.016. `docs/analysis_plan.md` §3 leaves that choice open. **It must now be
