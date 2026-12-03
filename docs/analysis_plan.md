@@ -1,8 +1,9 @@
 # Analysis plan
 
-**Status: DRAFT v2, rewritten by A on 2026-12-01 from C's v1 of 2026-11-28.**
-Needs sign-off from A, B and C. **The commit that marks this agreed is our
-pre-registration timestamp, and no detector may be run on the test split before it.**
+**Status: v2, rewritten by A on 2026-12-01 from C's v1 of 2026-11-28; all open decisions
+closed on 2026-12-02.** Awaiting explicit sign-off from A, B and C. **The commit that marks
+this agreed is our pre-registration timestamp, and no detector may be run on the test split
+before it.**
 
 v1 was written before several things changed, and four of its statements no longer matched
 what we do — one of them made its own H2 test impossible to run. This version states what
@@ -30,7 +31,7 @@ contradictory result interpretable.
 | **Detectors (3)** | MiniCheck (B), DeBERTa-v3 NLI (A), HHEM-2.1-Open (C) |
 | **Dev** | 200 answers, 100 hallucinated / 100 clean |
 | **Test** | 300 answers, 150 / 150 — **not yet touched** |
-| **Inputs** | `src/detector_inputs.py` for sentences and passages; see §7 on MiniCheck |
+| **Inputs** | `src/detector_inputs.py` for sentences and passages, shared by all three detectors (§6) |
 | **Thresholds** | one per detector, chosen on the held-out tuning set, then frozen for every condition and split |
 
 **`irrelevant_topical` is back in scope (2026-12-02), and the reason matters.** It was
@@ -97,7 +98,7 @@ staying at 0 there is a **missed conflict**. Same arithmetic, opposite meaning.
 
 **The limitation that remains:** the original labels come from RAGTruth's annotation of the
 original evidence, and we have not hand-checked that our perturbations behave as the policy
-assumes. Item 5 in §7 would put an error bar on that.
+assumes. The last item in §8 would put an error bar on that.
 
 ---
 
@@ -113,20 +114,28 @@ the two tests **Holm-corrected**.
 Resampling whole sources, not individual answers, because six model responses share each
 question and are not independent.
 
-**Decision rule — the team must pick (a) or (b) before the test run:**
+**Uncertainty, stated precisely.** The bootstrap yields, per level, a 95% percentile CI
+for ΔF1 and a two-sided bootstrap p-value against ΔF1 = 0. Because H1 is tested at two
+levels, the two p-values are **Holm-corrected**.
 
-> **(a) strict** — supported only if the *entire* CI lies below −δ.
-> **(b) standard** — supported if the CI lies below 0 **and** the point estimate is ≤ −δ.
->
-> Under both: refuted if the CI lies entirely above −δ; otherwise inconclusive.
+**Decision, per level — AGREED 2026-12-02:**
 
-**This choice is currently open and it matters.** On DeBERTa's dev results the two wordings
-disagree (ΔF1 −0.055, CI −0.099 to −0.016: supported under (b), inconclusive under (a)).
-**Dev has therefore already been seen**, which must be disclosed in the report whichever
-rule is chosen. A's view: **(b)**, because it is the ordinary convention — "the effect is
-real, and it is at least δ" — whereas (a) demands confidence that the effect is at least δ,
-a higher bar most published work does not use. Choose on that reasoning, not on which
-answer it produces.
+> - **Supported** — Holm-adjusted p < 0.05 **and** point estimate ΔF1 ≤ −δ.
+> - **Refuted** — the 95% CI lies entirely above −δ.
+> - **Inconclusive** — otherwise.
+
+**Sensitivity, reported alongside and never in place of the above:** the *strict* reading,
+under which a level counts as supported only if its entire Holm-adjusted CI lies below −δ.
+**Both verdicts appear in the results table for every level**, so the choice of primary
+rule cannot change which results are visible.
+
+**Disclosure.** This rule was fixed on 2026-12-02, **after** dev results had been seen. It
+was chosen because the two-part form — the effect is real, and it is at least δ — is the
+ordinary convention, whereas the strict form requires confidence that the effect is at
+least δ and would return "inconclusive" at almost any effect size this sample can resolve.
+On dev the two readings already disagree for DeBERTa (ΔF1 −0.055, CI −0.099 to −0.016:
+supported under the primary rule, inconclusive under the strict one) and agree for
+MiniCheck (both refuted). Reporting both is what makes the choice inert.
 
 **Reported alongside, descriptively:** false-alarm rate on originally grounded answers and
 induced-miss rate on originally ungrounded ones.
@@ -170,10 +179,26 @@ aggregation's limits from the model's:
 
 | | premise | what it shows | detectors |
 |---|---|---|---|
-| **S1** support-only (the proposal's rule) | each passage separately | the proposal's pipeline, which cannot register conflict by construction | all |
-| **S2** joint evidence | all passages in one premise | whether the model itself notices conflict when it can see both | HHEM; MiniCheck if feasible (§7). **Not DeBERTa** |
+| **S1** support-only (the proposal's rule) | each passage separately | the proposal's pipeline, which cannot register conflict by construction | DeBERTa, HHEM |
+| **S2** joint evidence | all passages in one premise | whether the model itself notices conflict when it can see both | MiniCheck, HHEM |
 
-With TF-IDF removed, every detector in S1 is a neural model; see the note in §2.
+**Which setting each detector runs in is a property of the detector, not a choice
+(AGREED 2026-12-02):**
+
+| detector | setting | why |
+|---|---|---|
+| DeBERTa | **S1 only** | the whole evidence exceeds its 512-token limit on 27–38% of pairs, unevenly by condition |
+| MiniCheck | **S2 only** | it joins all passages into one document by design (`n_chunks` is 1 on every record); scoring passages separately is not how the model is meant to be used |
+| HHEM | **both** | it can do either, and does |
+
+**This is what makes the cross-detector comparison defensible.** DeBERTa is compared in S1
+and MiniCheck in S2, which would normally be apples to oranges — except that HHEM runs
+*both* and its conflict sensitivity is near zero in each. The setting therefore does not
+explain the differences we observe; the presence or absence of an explicit contradiction
+output does. HHEM's S1-versus-S2 pair is reported as the control for exactly this
+objection.
+
+With TF-IDF removed, every detector is a neural model; see the note in §2.
 
 DeBERTa is excluded from S2 on measured grounds: the whole evidence string exceeds its
 512-token limit on 27–38% of pairs, and unevenly across conditions (a 31-point spread),
@@ -190,21 +215,56 @@ outcomes, fixed before the test run. No other contrast decides either hypothesis
 
 ---
 
-## 7. Still open — the whole list
+## 7. Running the test split
+
+**AGREED 2026-12-02.** Each detector's owner runs their own detector **once** on the test
+split, using the threshold already frozen in their `frozen.json`. No re-tuning, no second
+run, and no inspection of any test result before all three detectors' results are
+committed. If a run fails technically it may be repeated, and the failure is recorded in
+the run log.
+
+This is the one rule the pre-registration actually protects: it prevents a result being
+looked at and then adjusted. Nothing else in this document matters as much.
+
+Order of operations:
+
+1. This plan is agreed by A, B and C and committed. **That commit is the timestamp.**
+2. Each owner runs their detector on test and commits scores, frozen threshold unchanged.
+3. Only then are results read and the H1 / H2 verdicts computed.
+
+## 8. Every decision and its status
 
 | # | question | who | note |
 |---|---|---|---|
-| 1 | **H1 wording: (a) or (b)** | all three | §4. The only one that changes a headline result. |
-| 2 | **S2 for MiniCheck** | B | Does its context fit four passages in one document? If not, S2 is HHEM only. |
-| 3 | **Sentence splitting** | B | MiniCheck uses nltk; DeBERTa and HHEM use the shared module. 48% of answers split differently, and 23% of MiniCheck's claims are contentless fragments like `"3."`. Measured impact ≈ 0.015 AUROC, no effect on H1. See `docs/team_update_2026-12-01.md`. |
-| 4 | Conflict-aware aggregation for support-only detectors | optional | Raw per-pair scores are saved, so it can be added offline with no re-run. |
-| 5 | Hand-check a sample of perturbed-condition labels | optional | Would put an error bar on the §3 limitation. |
+| 1 | H1 wording | all three | **AGREED 2026-12-02** — see §4. |
+| 2 | S2 for MiniCheck | B | **RESOLVED**: MiniCheck is S2 by construction (`n_chunks` = 1 on every record). No S1 variant will be built. |
+| 3 | Per-detector settings | all three | **AGREED 2026-12-02** — see the table in §6. |
+| 4 | Sentence splitting | — | **RESOLVED 2026-12-02**: all three detectors use `src/detector_inputs.split_sentences` (`rule-v1`). B re-scored and re-tuned MiniCheck on it and verified claim-by-claim agreement. |
 
-Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
+**Closed by decision on 2026-12-02, recorded here so they are not silently reopened:**
+
+- **Conflict-aware aggregation for support-only detectors — not included.** It needs a
+  lexical-relevance threshold, which would itself have to be tuned, and that is new scope
+  this close to the deadline. HHEM's S2 already answers the question it was meant to answer
+  (giving a support-trained model the whole evidence does not make it see conflict). Raw
+  per-pair scores are committed for all three detectors, so it can be computed offline at
+  any time with no re-run. **Reported as future work.**
+- **Hand-checking a sample of perturbed-condition labels — not done.** The §3 limitation is
+  stated instead. If time appears, 30 `contradictory` records checked against the policy
+  would put an error bar on it, but it does not block the test run.
+- **An LLM judge (Qwen) for the contradictory condition — not included.** The labels there
+  are fixed by the proposal's own rule rather than estimated, and C already human-reviewed
+  all 500 contradictory passages over four rounds, so there is nothing for a judge to
+  adjudicate. As a fourth detector it could not be compared fairly: the other three produce
+  a continuous risk score with a threshold frozen on the tuning set, and a judge returns a
+  verdict with no threshold to freeze. **Reported as future work.**
+
+Item 1 is agreed (§4). Items 2–4 are resolved. Nothing now blocks the test run except
+sign-off.
 
 ---
 
-## 8. What changed from v1
+## 9. What changed from v1
 
 | v1 said | reality |
 |---|---|
