@@ -1,0 +1,81 @@
+{
+  "detector": "HHEM-2.1-Open",
+  "setting": "S1",
+  "premise": "each evidence chunk separately (passage-v1)",
+  "model": "vectara/hallucination_evaluation_model",
+  "revision": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8",
+  "device": "cpu",
+  "tuning_run": "tune_s1",
+  "tuning_set": "RAGTruth QA official train, original evidence, dev sources excluded (same as DeBERTa, MiniCheck)",
+  "tuning_responses": 3776,
+  "tuning_hallucinated": 1206,
+  "tuning_prevalence": 0.3194,
+  "tuning_sources": 659,
+  "criterion": "balanced_accuracy",
+  "threshold": 0.8300704999999999,
+  "threshold_bootstrap_5_95": [
+    0.7499005,
+    0.8991830000000001
+  ],
+  "tuning_auroc": 0.8335215943628163,
+  "tuning_metrics_at_threshold": {
+    "tp": 921,
+    "fp": 670,
+    "tn": 1900,
+    "fn": 285,
+    "precision": 0.5788812067881836,
+    "recall": 0.763681592039801,
+    "specificity": 0.7392996108949417,
+    "fpr": 0.2607003891050583,
+    "fnr": 0.23631840796019898,
+    "f1": 0.6585627457990705,
+    "balanced_accuracy": 0.7514906014673713,
+    "accuracy": 0.7470868644067796
+  },
+  "both_criteria": {
+    "balanced_accuracy": {
+      "tau": 0.8300704999999999,
+      "value": 0.7514906014673713,
+      "confusion": {
+        "tp": 921,
+        "fp": 670,
+        "tn": 1900,
+        "fn": 285,
+        "precision": 0.5788812067881836,
+        "recall": 0.763681592039801,
+        "specificity": 0.7392996108949417,
+        "fpr": 0.2607003891050583,
+        "fnr": 0.23631840796019898,
+        "f1": 0.6585627457990705,
+        "balanced_accuracy": 0.7514906014673713,
+        "accuracy": 0.7470868644067796
+      }
+    },
+    "f1": {
+      "tau": 0.8300704999999999,
+      "value": 0.6585627457990705,
+      "confusion": {
+        "tp": 921,
+        "fp": 670,
+        "tn": 1900,
+        "fn": 285,
+        "precision": 0.5788812067881836,
+        "recall": 0.763681592039801,
+        "specificity": 0.7392996108949417,
+        "fpr": 0.2607003891050583,
+        "fnr": 0.23631840796019898,
+        "f1": 0.6585627457990705,
+        "balanced_accuracy": 0.7514906014673713,
+        "accuracy": 0.7470868644067796
+      }
+    }
+  },
+  "sentence_risk": "1 - max over premises of P(consistent)",
+  "answer_risk": "max_sentence_risk",
+  "decision_rule": "flag as hallucinated when answer_risk >= threshold",
+  "saturated_above_0_99": 209,
+  "bootstrap_samples": 1000,
+  "seed": 42,
+  "scoring_code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98",
+  "code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98"
+}
