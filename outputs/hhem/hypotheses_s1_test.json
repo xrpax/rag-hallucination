@@ -1,0 +1,68 @@
+{
+  "detector": "hhem-s1",
+  "h1": {
+    "delta": 0.05,
+    "bootstrap": 10000,
+    "seed": 42,
+    "f1_original": 0.7744107744107744,
+    "levels": {
+      "irrelevant_random": {
+        "f1_condition": 0.7744107744107744,
+        "delta_f1": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_raw": 1.0,
+        "p_holm": 1.0,
+        "verdict": "refuted",
+        "strict": {
+          "adjusted_ci_level": 0.975,
+          "adjusted_ci": [
+            0.0,
+            0.0
+          ],
+          "verdict": "refuted"
+        }
+      },
+      "irrelevant_topical": {
+        "f1_condition": 0.7744107744107744,
+        "delta_f1": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_raw": 1.0,
+        "p_holm": 1.0,
+        "verdict": "refuted",
+        "strict": {
+          "adjusted_ci_level": 0.975,
+          "adjusted_ci": [
+            0.0,
+            0.0
+          ],
+          "verdict": "refuted"
+        }
+      }
+    }
+  },
+  "h2": {
+    "delta": 0.05,
+    "bootstrap": 10000,
+    "seed": 42,
+    "conflict_condition": "contradictory",
+    "control_condition": "irrelevant_random",
+    "eligible_n": 118,
+    "caught_conflict": 0,
+    "flagged_control": 0,
+    "rate_conflict": 0.0,
+    "rate_control": 0.0,
+    "delta_flip": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "p_raw": 1.0,
+    "verdict": "refuted"
+  }
+}
