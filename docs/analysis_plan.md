@@ -1,9 +1,17 @@
 # Analysis plan
 
-**Status: v2, rewritten by A on 2026-12-01 from C's v1 of 2026-11-28; all open decisions
-closed on 2026-12-02.** Awaiting explicit sign-off from A, B and C. **The commit that marks
-this agreed is our pre-registration timestamp, and no detector may be run on the test split
-before it.**
+**Status: AGREED AND SIGNED OFF 2026-12-03.** v2, rewritten by A on 2026-12-01 from C's v1
+of 2026-11-28; all open decisions closed 2026-12-02.
+
+**This commit is the pre-registration timestamp.** No test-split result existed anywhere in
+the repository before it — verifiable with `git log` and by the absence of any
+`outputs/*/test*` path in earlier commits. From here the test split may be run, once per
+detector, under the protocol in §7.
+
+Signed by A (Pax Pan) as coordinator. B and C had already implemented every decision in
+this plan in their own commits before it was signed: the contradictory label policy
+(`c4b23f4`), the shared sentence splitter (`32f80bd`), and thresholds frozen on the shared
+tuning set (`f5f3b88`, `0026f84`).
 
 v1 was written before several things changed, and four of its statements no longer matched
 what we do — one of them made its own H2 test impossible to run. This version states what
