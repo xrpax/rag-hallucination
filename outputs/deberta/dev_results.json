@@ -74,7 +74,7 @@
     "saturated_above_0_99": 1959,
     "bootstrap_samples": 1000,
     "seed": 42,
-    "code_revision": "6e3381430da7b678f6ad4deafb07df755717c805"
+    "code_revision": "9350144e0d7186b6a6a900b9dbbfc02f9dae7846"
   },
   "n_answers": 200,
   "conditions": [
@@ -319,5 +319,5 @@
       "detail": "114/200 (57%)"
     }
   ],
-  "code_revision": "64818ee50b8d923fbc78ab5ec918fc605c4ac19c"
+  "code_revision": "9350144e0d7186b6a6a900b9dbbfc02f9dae7846"
 }

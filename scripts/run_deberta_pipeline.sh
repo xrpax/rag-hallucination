@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Full DeBERTa pipeline: score the tuning set, freeze a threshold, score dev, evaluate.
+# Full DeBERTa pipeline: score the tuning set, freeze a threshold, score a split,
+# evaluate it, and apply the frozen H1 / H2 decision rules.
 #
-#   bash scripts/run_deberta_pipeline.sh            # resume whatever is unfinished
-#   bash scripts/run_deberta_pipeline.sh --fresh    # discard tuning scores and restart
+#   bash scripts/run_deberta_pipeline.sh                  # dev, resuming what is unfinished
+#   bash scripts/run_deberta_pipeline.sh --fresh          # discard tuning scores, restart
+#   bash scripts/run_deberta_pipeline.sh --split test     # the confirmatory run
+#
+# --split test reuses the threshold already frozen from the tuning set. It never re-tunes:
+# the plan allows exactly one test run per detector, with the threshold fixed beforehand.
 #
 # Safe to interrupt at any point. Scoring resumes from what is already on disk, and the
 # guard below means a PARTIAL tuning run can never produce a frozen threshold: the
@@ -15,7 +20,24 @@ PY=./.venv/bin/python
 
 EXPECTED_TUNE_PAIRS=85368          # 3,776 tuning responses, sentence x passage
 FRESH=""
-[ "${1:-}" = "--fresh" ] && FRESH="--no-resume"
+SPLIT="dev"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --fresh) FRESH="--no-resume" ;;
+    --split) shift; SPLIT="$1" ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+CONDITIONS="original irrelevant_random irrelevant_topical contradictory"
+
+if [ "$SPLIT" = "test" ] && [ -e "outputs/deberta/test" ]; then
+  echo "outputs/deberta/test already exists."
+  echo "The plan allows ONE test run per detector. Resuming an interrupted run is fine;"
+  echo "re-running a completed one is not. Delete the directory deliberately if you are"
+  echo "sure the previous run did not complete."
+fi
 
 echo "=== 1/4  scoring the tuning set ==="
 $PY -u src/run_deberta.py --run tune --set tune $FRESH
@@ -36,12 +58,22 @@ echo "=== 2/4  freezing the threshold (dev is not consulted) ==="
 $PY src/tune_deberta.py --run tune
 
 echo
-echo "=== 3/4  scoring dev, all conditions ==="
-$PY -u src/run_deberta.py --run dev --splits dev
+echo "=== 3/4  scoring $SPLIT, all four conditions ==="
+$PY -u src/run_deberta.py --run "$SPLIT" --splits "$SPLIT" --conditions $CONDITIONS
 
 echo
 echo "=== 4/4  evaluating against the frozen threshold ==="
-$PY src/evaluate_deberta.py --run dev
+$PY src/evaluate_deberta.py --run "$SPLIT" --conditions $CONDITIONS \
+   --out-prefix "outputs/deberta/$SPLIT"
 
 echo
-echo "Done. Results: outputs/deberta/dev_results.json, outputs/deberta/dev_scores.csv"
+echo "=== 5/5  frozen hypothesis tests (shared by all three detectors) ==="
+$PY src/make_predictions.py --detector deberta --split "$SPLIT"
+$PY src/hypothesis_tests.py --label deberta \
+   --predictions "outputs/deberta/predictions_${SPLIT}.jsonl" \
+   --json "outputs/deberta/hypotheses_${SPLIT}.json"
+
+echo
+echo
+echo "Done. Results: outputs/deberta/${SPLIT}_results.json, outputs/deberta/${SPLIT}_scores.csv"
+echo "          Verdicts: outputs/deberta/hypotheses_${SPLIT}.json"
