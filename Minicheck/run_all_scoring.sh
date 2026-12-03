@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=./.venv/bin/python
-# 1. dev conditions (original, irrelevant_random, contradictory), frozen chunk size
+# 1. dev conditions (original, irrelevant_random, irrelevant_topical, contradictory), frozen chunk size
 $PY Minicheck/score.py --set dev
 echo "DEV DONE"
 # 2. tuning set (RAGTruth QA official train, dev sources excluded)

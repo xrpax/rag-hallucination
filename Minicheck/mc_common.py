@@ -158,6 +158,21 @@ def best_threshold(y: Sequence[int], support: Sequence[float]) -> Tuple[float, f
     return best[1], best[0]
 
 
+def best_threshold_f1(y: Sequence[int], support: Sequence[float]) -> Tuple[float, float]:
+    """tau maximising F1 (flag iff support < tau). Same candidates as best_threshold.
+    Ties -> the larger tau (flags more), as HHEM's first dev summary did
+    (scripts/hhem_dev_summary.py: ties -> the lower risk threshold)."""
+    s = np.unique(np.asarray(support, dtype=float))
+    cands = np.concatenate([[s[0] - 1e-9], (s[:-1] + s[1:]) / 2, [s[-1] + 1e-9]])
+    y = np.asarray(y, dtype=int)
+    best = (-1.0, 0.0)
+    for t in cands:
+        f1 = confusion(y, support, t)["f1"]
+        if f1 > best[0] + 1e-12 or (abs(f1 - best[0]) <= 1e-12 and t > best[1]):
+            best = (float(f1), float(t))
+    return best[1], best[0]
+
+
 def bootstrap_ci(fn, n: int, samples: int, seed: int) -> Tuple[float, float]:
     """Percentile 95% CI of fn(idx) over resampled index arrays of length n."""
     rng = np.random.default_rng(seed)

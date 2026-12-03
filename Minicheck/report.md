@@ -26,20 +26,24 @@ Dev is 50% hallucinated by design, so precision and F1 depend on that prevalence
 |---|---|---|---|---|---|---|
 | original | 200 | 0.865 (0.810–0.913) | 0.800 (0.742–0.854) | 73.0% | 13.0% | 0.705 |
 | irrelevant_random | 200 | 0.869 (0.813–0.915) | 0.815 (0.759–0.867) | 74.0% | 11.0% | 0.710 |
+| irrelevant_topical | 200 | 0.861 (0.805–0.909) | 0.805 (0.749–0.859) | 72.0% | 11.0% | 0.715 |
 
 ### H1 contrast: ΔF1 against original (frozen τ)
 
 Pre-registered contrast (`docs/analysis_plan.md` section 4): ΔF1 = F1(condition) − F1(`original`), δ = 0.05. The team has not yet picked the decision wording, so both are shown. Dev has been seen; the confirmatory test is on the test set.
+H1 is tested once per irrelevant level (2 tests); the plan Holm-corrects them for the test-set decision. The CIs below are unadjusted.
 
 | condition | F1 original → condition | ΔF1 (95% CI) | CI method | verdict (a) strict | verdict (b) standard |
 |---|---|---|---|---|---|
 | irrelevant_random | 0.785 → 0.800 | **+0.015** (-0.009 to +0.042) | paired bootstrap over 180 sources, 10000 resamples | refuted | refuted |
+| irrelevant_topical | 0.785 → 0.787 | **+0.002** (-0.027 to +0.030) | paired bootstrap over 180 sources, 10000 resamples | refuted | refuted |
 
 ### Change from original evidence (same 200 answers)
 
 | condition | ΔAUROC (95% CI) | ΔBAcc | mean Δsupport, hallucinated | mean Δsupport, clean | flagged→passed | passed→flagged | McNemar p |
 |---|---|---|---|---|---|---|---|
 | irrelevant_random | +0.004 (-0.009 to +0.018) | +0.015 | +0.002 | +0.004 | 3 (1 now missed) | 2 (0 new false alarms) | 0.375 |
+| irrelevant_topical | -0.004 (-0.019 to +0.011) | +0.005 | +0.015 | +0.030 | 5 (2 now missed) | 2 (1 new false alarms) | 1.000 |
 
 ## Is anything wrong? Checks
 
@@ -47,12 +51,13 @@ Pre-registered contrast (`docs/analysis_plan.md` section 4): ΔF1 = F1(condition
 |---|---|---|
 | original: every dev response scored | yes | 200/200 |
 | irrelevant_random: every dev response scored | yes | 200/200 |
+| irrelevant_topical: every dev response scored | yes | 200/200 |
 | contradictory: every dev response scored | yes | 200/200 |
 | claims identical across conditions (answer held fixed) | yes | same sentence split for every response in every condition |
-| every document scored as one chunk | yes | {"original": 0, "irrelevant_random": 0, "contradictory": 0} |
-| no response without claims | yes | {"original": 0, "irrelevant_random": 0, "contradictory": 0} |
-| claims == detector_inputs.split_sentences (rule-v1) | yes | responses whose claims differ: {"original": 0, "irrelevant_random": 0, "contradictory": 0} |
-| sentences per condition (informational) | yes | {"original": 1578, "irrelevant_random": 1578, "contradictory": 1578} |
+| every document scored as one chunk | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0, "contradictory": 0} |
+| no response without claims | yes | {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0, "contradictory": 0} |
+| claims == detector_inputs.split_sentences (rule-v1) | yes | responses whose claims differ: {"original": 0, "irrelevant_random": 0, "irrelevant_topical": 0, "contradictory": 0} |
+| sentences per condition (informational) | yes | {"original": 1578, "irrelevant_random": 1578, "irrelevant_topical": 1578, "contradictory": 1578} |
 | claim offsets point at the answer text | yes | 0 bad offsets |
 | frozen setup uses the same splitter | yes | rule-v1 |
 | frozen setup built from the full tuning set | yes | 3776 tuning responses |
@@ -61,6 +66,8 @@ Pre-registered contrast (`docs/analysis_plan.md` section 4): ΔF1 = F1(condition
 | sentence level, original dev | — | AUROC 0.833 over 1578 sentences (225 overlap an official span) |
 
 ## `contradictory` condition (every record labelled 1 by team policy)
+
+> **This is the H2 result for MiniCheck** (`evaluate.h2_threshold: frozen` in `Minicheck/config.yaml`).
 
 Ground truth is 1 for all 200 records (a reviewed passage conflicts with one claim of the answer), so AUROC and false alarms are undefined; this condition is kept out of the tables above. MiniCheck sees all passages in one chunk (joint evidence, setting S2 in `docs/analysis_plan.md`), so a conflict *can* in principle lower a claim's support. Matched control: `irrelevant_random` (same insert slot, length band and number of passages; the added passage is unrelated, so it cannot conflict).
 
@@ -116,12 +123,13 @@ Splitting puts the supporting and the added passage in different chunks; with ma
 |---|---|---|---|---|---|---|---|
 | original | 0 | 0.865 | 0.865 | 43.0% | 43.0% | — | 0 |
 | irrelevant_random | 3 | 0.870 | 0.869 | 43.0% | 42.5% | — | 2 |
+| irrelevant_topical | 6 | 0.867 | 0.861 | 41.5% | 41.5% | — | 4 |
 | contradictory | 3 | n/a | n/a | 44.5% | 44.5% | 8/87 / 8/87 | 3 |
 
 ### Appendix: both response scores on dev (descriptive only, not used for selection)
 
-| response score | AUROC original | AUROC irrelevant_random |
-|---|---|---|
-| min | 0.865 | 0.869 |
-| mean | 0.781 | 0.781 |
+| response score | AUROC original | AUROC irrelevant_random | AUROC irrelevant_topical |
+|---|---|---|---|
+| min | 0.865 | 0.869 | 0.861 |
+| mean | 0.781 | 0.781 | 0.777 |
 

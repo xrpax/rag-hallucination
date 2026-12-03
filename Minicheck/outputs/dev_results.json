@@ -13,6 +13,10 @@
     "created": "2026-12-02T19:54:50",
     "partial": false
   },
+  "threshold_source": {
+    "mode": "frozen",
+    "tau": 0.06243006885051727
+  },
   "conditions": {
     "original": {
       "n": 200,
@@ -103,6 +107,51 @@
         "tau": 0.07228301838040352,
         "balanced_accuracy": 0.8300000000000001
       }
+    },
+    "irrelevant_topical": {
+      "n": 200,
+      "n_hallucinated": 100,
+      "auroc": 0.8606,
+      "auroc_95ci": [
+        0.8048047745413955,
+        0.9085779378679915
+      ],
+      "at_frozen_tau": {
+        "tp": 72,
+        "fn": 28,
+        "tn": 89,
+        "fp": 11,
+        "recall_hallucinated": 0.72,
+        "specificity_clean": 0.89,
+        "false_alarm_rate": 0.10999999999999999,
+        "balanced_accuracy": 0.8049999999999999,
+        "precision": 0.8674698795180723,
+        "f1": 0.7868852459016394,
+        "flag_rate": 0.415,
+        "balanced_accuracy_95ci": [
+          0.748757986542952,
+          0.8589447973087267
+        ]
+      },
+      "at_0.5": {
+        "tp": 91,
+        "fn": 9,
+        "tn": 52,
+        "fp": 48,
+        "recall_hallucinated": 0.91,
+        "specificity_clean": 0.52,
+        "false_alarm_rate": 0.48,
+        "balanced_accuracy": 0.7150000000000001,
+        "precision": 0.6546762589928058,
+        "f1": 0.7615062761506276,
+        "flag_rate": 0.695
+      },
+      "support_median_hallucinated": 0.030508439987897873,
+      "support_median_clean": 0.5754273235797882,
+      "oracle_tau_diagnostic": {
+        "tau": 0.06525932997465134,
+        "balanced_accuracy": 0.8200000000000001
+      }
     }
   },
   "paired": {
@@ -138,6 +187,39 @@
       "correct_to_wrong": 1,
       "wrong_to_correct": 4,
       "mcnemar_p": 0.375
+    },
+    "irrelevant_topical": {
+      "f1_original": 0.7849462365591398,
+      "f1_condition": 0.7868852459016394,
+      "f1_change": 0.0019390093424996868,
+      "f1_change_95ci": [
+        -0.02738088328667479,
+        0.030159231591547868
+      ],
+      "f1_change_ci_method": "paired bootstrap over 180 sources, 10000 resamples",
+      "h1_delta": 0.05,
+      "h1_verdict": {
+        "strict": "refuted",
+        "standard": "refuted"
+      },
+      "auroc_change": -0.0040000000000000036,
+      "auroc_change_95ci": [
+        -0.019200192076830727,
+        0.010527645195342179
+      ],
+      "balanced_accuracy_change": 0.004999999999999893,
+      "support_change_mean_hallucinated": 0.014537898381240666,
+      "support_change_mean_clean": 0.02970211015548557,
+      "support_change_median_abs": 0.00798391830176115,
+      "responses_support_down_gt_0.1": 3,
+      "responses_support_up_gt_0.1": 15,
+      "flips_flagged_to_passed": 5,
+      "flips_passed_to_flagged": 2,
+      "flips_among_hallucinated_now_missed": 2,
+      "flips_among_clean_now_false_alarm": 1,
+      "correct_to_wrong": 3,
+      "wrong_to_correct": 4,
+      "mcnemar_p": 1.0
     }
   },
   "sentence_level": {
@@ -157,6 +239,11 @@
       "detail": "200/200"
     },
     {
+      "check": "irrelevant_topical: every dev response scored",
+      "ok": true,
+      "detail": "200/200"
+    },
+    {
       "check": "contradictory: every dev response scored",
       "ok": true,
       "detail": "200/200"
@@ -169,22 +256,22 @@
     {
       "check": "every document scored as one chunk",
       "ok": true,
-      "detail": "{\"original\": 0, \"irrelevant_random\": 0, \"contradictory\": 0}"
+      "detail": "{\"original\": 0, \"irrelevant_random\": 0, \"irrelevant_topical\": 0, \"contradictory\": 0}"
     },
     {
       "check": "no response without claims",
       "ok": true,
-      "detail": "{\"original\": 0, \"irrelevant_random\": 0, \"contradictory\": 0}"
+      "detail": "{\"original\": 0, \"irrelevant_random\": 0, \"irrelevant_topical\": 0, \"contradictory\": 0}"
     },
     {
       "check": "claims == detector_inputs.split_sentences (rule-v1)",
       "ok": true,
-      "detail": "responses whose claims differ: {\"original\": 0, \"irrelevant_random\": 0, \"contradictory\": 0}"
+      "detail": "responses whose claims differ: {\"original\": 0, \"irrelevant_random\": 0, \"irrelevant_topical\": 0, \"contradictory\": 0}"
     },
     {
       "check": "sentences per condition (informational)",
       "ok": true,
-      "detail": "{\"original\": 1578, \"irrelevant_random\": 1578, \"contradictory\": 1578}"
+      "detail": "{\"original\": 1578, \"irrelevant_random\": 1578, \"irrelevant_topical\": 1578, \"contradictory\": 1578}"
     },
     {
       "check": "claim offsets point at the answer text",
@@ -425,6 +512,14 @@
       "auroc_500": 0.8703,
       "auroc_frozen": 0.8691
     },
+    "irrelevant_topical": {
+      "multi_chunk": 6,
+      "moved": 4,
+      "flag_rate_500": 0.415,
+      "flag_rate_frozen": 0.415,
+      "auroc_500": 0.8665,
+      "auroc_frozen": 0.8606
+    },
     "contradictory": {
       "multi_chunk": 3,
       "moved": 3,
@@ -442,14 +537,16 @@
       "aggregation": "min",
       "auroc": {
         "original": 0.8646,
-        "irrelevant_random": 0.8691
+        "irrelevant_random": 0.8691,
+        "irrelevant_topical": 0.8606
       }
     },
     {
       "aggregation": "mean",
       "auroc": {
         "original": 0.7813,
-        "irrelevant_random": 0.7811000000000001
+        "irrelevant_random": 0.7811000000000001,
+        "irrelevant_topical": 0.7766
       }
     }
   ]

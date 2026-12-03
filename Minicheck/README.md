@@ -10,10 +10,12 @@ document supports a claim. Here it serves as one hallucination detector for the 
 - **Output:** P(supported) for each sentence. The response support score is the weakest
   sentence (`min`) or the average (`mean`), whichever ranks the tuning set better. A
   response is flagged as hallucinated when its score is below a threshold τ.
-- **Dev conditions:** `original`, `irrelevant_random`, `contradictory` (the study's frozen
-  scope; `irrelevant_topical` is not scored).
+- **Dev conditions:** `original`, `irrelevant_random`, `irrelevant_topical`, `contradictory`
+  (`irrelevant_topical` was dropped on 2026-12-01 and restored on 2026-12-02; see
+  `docs/analysis_plan.md` section 2).
 
-Results so far: [report.md](report.md).
+Results so far: [report.md](report.md) (threshold frozen on the tuning set, the held-out
+result) and [report_devtuned.md](report_devtuned.md) (comparison version, below).
 
 ## Pipeline
 
@@ -24,7 +26,18 @@ Results so far: [report.md](report.md).
 ./Minicheck/run_all_scoring.sh                         # all model scoring, resumable (~4.5 h on an M5, fp32)
 ./.venv/bin/python Minicheck/tune.py                   # pick min/mean + τ on the tuning set -> outputs/frozen.json
 ./.venv/bin/python Minicheck/evaluate.py               # apply frozen setup to dev -> report.md
+./.venv/bin/python Minicheck/evaluate.py --threshold dev-maxf1   # comparison version -> report_devtuned.md
 ```
+
+## Two threshold versions
+
+| version | threshold | chosen on | outputs | use |
+|---|---|---|---|---|
+| frozen (main) | support < 0.062 | tuning set, max balanced accuracy | `report.md`, `outputs/dev_results.json`, `outputs/dev_scores.csv` | **the reported result for every condition (H1 and H2)**, as DeBERTa and HHEM do with their frozen thresholds |
+| dev-tuned | support < 0.120 | dev `original` itself, max F1 (in-sample) | `report_devtuned.md`, `outputs/devtuned/` | comparison only, matching HHEM's first dev summary (`scripts/hhem_dev_summary.py`); never the reported result |
+
+Only the threshold differs: same scores, same `min` aggregation. The dev-tuned threshold has
+seen the dev labels, so its numbers are not held out and must be reported as such.
 
 | file | role |
 |---|---|
@@ -66,4 +79,5 @@ Results so far: [report.md](report.md).
 ## Design document
 
 `docs/prd_minicheck_v2.html` describes the v2 change (shared splitter, min/mean + τ only,
-three conditions) and the roadmap it followed.
+three conditions) and the roadmap it followed. `irrelevant_topical` was added back after
+v2; nothing tuned changed, since the frozen setup never sees a dev condition.

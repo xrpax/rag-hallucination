@@ -62,6 +62,9 @@ evaluate:
   conditions:
     original: data/processed/original_dev.jsonl
     irrelevant_random: data/processed/irrelevant_random_dev.jsonl
+    # Back in scope 2026-12-02 (docs/analysis_plan.md section 2): dropped on 2026-12-01,
+    # restored once all detectors had scored it. H1 is tested on both irrelevant levels.
+    irrelevant_topical: data/processed/irrelevant_topical_dev.jsonl
     contradictory: data/processed/contradictory_dev.jsonl
   # Conditions whose ground truth is 1 for every record by team policy
   # (docs/contradictory.md: a reviewed conflicting passage makes the record "not fully
@@ -69,10 +72,18 @@ evaluate:
   # conditions are left out of the official-label tables and analysed on their own:
   # flag rate, paired flips on originally passed clean answers vs irrelevant_random (the
   # matched control, docs/analysis_plan.md section 5), and the support change of the
-  # contradicted (target) sentence. irrelevant_topical is out of the study's scope
-  # (team decision 2026-12-01) and is not scored.
+  # contradicted (target) sentence.
   policy_all_positive: [contradictory]
+  # The H2 control stays irrelevant_random: its insert positions are the ones verified
+  # identical to contradictory's (docs/analysis_plan.md section 5).
   matched_control: irrelevant_random
+  # Which threshold the H2 (contradictory) result is reported from. frozen = the tuning-set
+  # threshold in outputs/frozen.json, the same one H1 uses; DeBERTa and HHEM report both
+  # hypotheses at their frozen tuning-set thresholds too. The dev-tuned version
+  # (evaluate.py --threshold dev-maxf1, max F1 on dev original, as HHEM's first dev
+  # summary) is a comparison only and never the reported result.
+  # Values: frozen | dev-maxf1
+  h2_threshold: frozen
 
 paths:
   outputs: Minicheck/outputs
