@@ -40,8 +40,14 @@ else
   echo "=== 2/4  tuning set: skipped, the threshold is already frozen ==="
 fi
 
-echo "=== 3/4  chunking sensitivity (library default 500 words) ==="
-$PY src/run_minicheck.py --set "$SPLIT" --chunk-size 500
+if [ "$SPLIT" = "dev" ]; then
+  echo "=== 3/4  chunking sensitivity (library default 500 words) ==="
+  $PY src/run_minicheck.py --set "$SPLIT" --chunk-size 500
+else
+  # A dev-time diagnostic, not part of the pre-registered test analysis. Running it on
+  # test would double the scoring for a number nothing depends on.
+  echo "=== 3/4  chunking sensitivity: skipped on $SPLIT (dev-time diagnostic) ==="
+fi
 
 echo "=== 4/4  evaluating against the frozen threshold ==="
 $PY src/evaluate_minicheck.py --split "$SPLIT"
