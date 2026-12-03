@@ -87,7 +87,13 @@
     "irrelevant_random",
     "contradictory"
   ],
-  "ground_truth": "official_has_hallucination",
+  "ground_truth": {
+    "source": "official_has_hallucination",
+    "apply_conflict_policy": true,
+    "conditions_with_conflicting_evidence": [
+      "contradictory"
+    ]
+  },
   "per_condition": {
     "original": {
       "n": 200,
@@ -114,6 +120,7 @@
       "balanced_accuracy": 0.7949999999999999,
       "accuracy": 0.795,
       "flagged": 111,
+      "flag_rate": 0.555,
       "mean_risk": 0.59650148
     },
     "irrelevant_random": {
@@ -141,33 +148,16 @@
       "balanced_accuracy": 0.7949999999999999,
       "accuracy": 0.795,
       "flagged": 107,
+      "flag_rate": 0.535,
       "mean_risk": 0.58436188
     },
     "contradictory": {
       "n": 200,
-      "positives": 100,
-      "auroc": 0.8954,
-      "auroc_ci": [
-        0.8477790880503144,
-        0.9350961538461539
-      ],
-      "balanced_accuracy_ci": [
-        0.7538888888888888,
-        0.8621012101210122
-      ],
-      "tp": 84,
-      "fp": 22,
-      "tn": 78,
-      "fn": 16,
-      "precision": 0.7924528301886793,
-      "recall": 0.84,
-      "specificity": 0.78,
-      "fpr": 0.21999999999999997,
-      "fnr": 0.16000000000000003,
-      "f1": 0.8155339805825242,
-      "balanced_accuracy": 0.81,
-      "accuracy": 0.81,
+      "positives": 200,
+      "negatives": 0,
+      "single_class": true,
       "flagged": 106,
+      "flag_rate": 0.53,
       "mean_risk": 0.565935415
     }
   },
@@ -180,8 +170,10 @@
       "flip_up": 1,
       "flip_down": 5,
       "mcnemar_p": 0.21875,
-      "grounded_false_alarm": 0,
       "grounded_eligible": 74,
+      "grounded_flip_means": "false alarm",
+      "grounded_false_alarm": 0,
+      "grounded_missed_conflict": null,
       "ungrounded_induced_miss": 3,
       "ungrounded_eligible": 85
     },
@@ -193,8 +185,10 @@
       "flip_up": 4,
       "flip_down": 9,
       "mcnemar_p": 0.266845703125,
-      "grounded_false_alarm": 1,
       "grounded_eligible": 74,
+      "grounded_flip_means": "correct detection; staying 0 is a missed conflict",
+      "grounded_caught": 1,
+      "grounded_missed_conflict": 73,
       "ungrounded_induced_miss": 4,
       "ungrounded_eligible": 85
     }
@@ -245,5 +239,5 @@
       "detail": "15/200"
     }
   ],
-  "code_revision": "72112faa723ce8a00803a885c3491d2bbbc3fb98"
+  "code_revision": "2a2181f8a52194146ac8dd3f175c15baca4c38bc"
 }
