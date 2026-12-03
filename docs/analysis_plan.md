@@ -50,18 +50,43 @@ building it. Two consequences to state in the report rather than pass over:
 
 ## 3. Ground truth, and its limitation
 
-We use **RAGTruth's official hallucination labels**. Human grounding annotation was planned
-but has not been done; `human_label` is null on all 500 records.
+Two separate things, which must not be run together (they were once, and it produced wrong
+numbers — see §8):
 
-**The limitation, to be stated in the report:** those labels describe whether the answer was
-grounded in its **original** evidence. In the perturbed conditions they are no longer
-strictly valid — most sharply in `contradictory`, where an answer that was grounded may no
-longer be. Consequences:
+**(a) Where the label comes from.** **RAGTruth's official hallucination annotations.** Our
+own human grounding annotation was planned but never done; `human_label` is null on all 500
+records.
 
-- AUROC, F1 and FPR **in the contradictory condition are not performance numbers** and must
-  not be reported as if they were.
-- The contradictory condition is judged by **paired transitions** instead (§5), which
-  compare a detector against its own behaviour on original evidence and need no label.
+**(b) Whether the proposal's grounding rule applies after perturbation.** It does. The
+proposal defines grounding as:
+
+> "Only entirely supported answers **without conflicting evidence** are fully grounded (0);
+> all others are not fully grounded (1)."
+
+An inserted passage that conflicts with a claim therefore makes the answer not-fully-grounded
+whatever its original annotation said. An irrelevant passage neither supports nor
+contradicts, so it leaves groundedness untouched.
+
+| condition | grounded (0) | not grounded (1) | rule |
+|---|---|---|---|
+| `original` | 100 dev / 150 test | 100 / 150 | official annotation |
+| `irrelevant_random` | 100 / 150 | 100 / 150 | unchanged from original |
+| `contradictory` | **0** | **200 / 300** | **1 by policy — conflicting evidence** |
+
+**Consequence, and it is not a caveat but a rule:** `contradictory` has only one class, so
+**AUROC, balanced accuracy, F1, precision and FPR are undefined there and must not be
+reported.** That condition is judged by two things that need no negative class:
+
+- **flag rate** — what fraction of answers the detector flags;
+- **paired transitions** (§5) against the detector's own prediction on original evidence.
+
+Note that a grounded answer going 0 → 1 means opposite things in the two conditions: under
+`irrelevant` it is a **false alarm**, under `contradictory` it is the **correct call**, and
+staying at 0 there is a **missed conflict**. Same arithmetic, opposite meaning.
+
+**The limitation that remains:** the original labels come from RAGTruth's annotation of the
+original evidence, and we have not hand-checked that our perturbations behave as the policy
+assumes. Item 5 in §7 would put an error bar on that.
 
 ---
 
@@ -168,6 +193,7 @@ Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
 
 | v1 said | reality |
 |---|---|
+| `contradictory` is all-positive by policy | **v1 was right and v2 initially dropped this** — see the note below |
 | 4 conditions including `irrelevant_topical` | 3 conditions; topical dropped 2026-12-01 |
 | 4 detectors including TF-IDF | **3 detectors; TF-IDF removed from the study on 2026-12-01** — see the note in §2 |
 | thresholds chosen on **dev `original`** | chosen on a **held-out tuning set** (RAGTruth train, every dev source excluded) — what B and A both did, and what keeps dev a real held-out check |
@@ -176,3 +202,18 @@ Items 1 and 2 must be settled before the test run. Items 3–5 can follow.
 Unchanged from v1: the S1/S2 framing, the grounded/ungrounded split, source-level
 bootstrap, δ = 0.05, and the response to all three feedback points. Those were right; they
 had just gone out of sync with the data.
+
+**A correction to v2 itself (2026-12-02).** The first draft of v2 replaced v1's
+all-positive policy for `contradictory` with a flat "use official labels", and did not list
+that in this section — the one place meant to catch exactly this. Two separate decisions had
+been conflated: *where labels come from* (which A had decided: official annotations) and
+*whether the proposal's grounding rule survives perturbation* (which nobody had decided, and
+which the proposal itself answers). v1 was right. §3 now restores it and states the two
+decisions apart.
+
+What it affected: DeBERTa's reported AUROC, F1 and FPR for `contradictory` were computed
+against labels that no longer applied; they are withdrawn and replaced by a flag rate. H1 is
+unaffected — both readings agree on `irrelevant`. H2 is unaffected — paired transitions use
+the *original* label to define the stratum, which both readings share. Re-evaluated under
+the corrected policy, the H2 result is identical: 42 of 55 grounded answers caught under
+`contradictory` against 0 of 55 under the control.

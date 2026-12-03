@@ -42,7 +42,12 @@ responses share each question.
 |---|---|---|---|---|---|---|---|
 | original | 200 | 100 | 0.709 (0.639–0.777) | 0.670 (0.605–0.735) | 0.705 | 0.790 | 0.450 |
 | irrelevant_random | 200 | 100 | 0.658 (0.587–0.731) | 0.635 (0.565–0.699) | 0.651 | 0.680 | 0.410 |
-| contradictory | 200 | 100 | 0.528 (0.449–0.610) | 0.505 (0.457–0.552) | 0.640 | 0.880 | 0.870 |
+| contradictory | 200 | **200** | — | — | — | **0.875** | — |
+
+`contradictory` is **all-positive by the proposal's grounding rule** ("only entirely
+supported answers *without conflicting evidence* are fully grounded"), so it has a single
+class and AUROC, balanced accuracy, F1, precision and FPR are **undefined** there. Its
+number is the **flag rate: 175 of 200 answers, 0.875.** See the correction note in §5.
 
 Risk decomposed into the two halves of `max(1 − E, C)`:
 
@@ -94,8 +99,13 @@ the passage says).
 
 | condition | 0 → 1 flip rate on grounded answers |
 |---|---|
-| **contradictory** | **42 / 55 = 0.764** |
+| **contradictory** | **42 / 55 = 0.764** (13 missed conflicts) |
 | irrelevant_random (control) | 0 / 55 = 0.000 |
+
+A grounded answer flipping to "flagged" means opposite things in the two conditions: under
+`irrelevant` the answer is still grounded, so a flip is a **false alarm**; under
+`contradictory` it is no longer grounded, so a flip is the **correct call** and staying
+unflagged is a **missed conflict**.
 
 **Δflip = +0.764** against δ = 0.05. Overall 54 flips up against 3 down, McNemar
 p < 0.0001.
@@ -116,11 +126,19 @@ produce this, because adding a passage can never lower a maximum over support sc
 
 ## 5. Three things that must be said plainly
 
-**Contradictory AUROC is not a performance number.** At 0.528 with FPR 0.87, the detector
-flags most originally-grounded answers in that condition. Against labels that describe the
-*original* evidence those count as false alarms — but the evidence now contradicts the
-answer, so flagging it may well be correct. This is exactly TA feedback point 2. Judge the
-contradictory condition by paired flips, not by AUROC or F1 against stale labels.
+**Correction (2026-12-02): the contradictory condition was first reported under the wrong
+labels.** An earlier version of this report gave AUROC 0.528, F1 0.640 and FPR 0.870 for
+`contradictory`, computed by carrying each answer's original annotation over unchanged.
+That was wrong. Under the proposal's own rule an answer whose evidence now contradicts it is
+not fully grounded, so the condition is all-positive and those three numbers are undefined
+rather than merely hard to interpret. **They are withdrawn.** The condition's number is the
+flag rate, 0.875.
+
+What the error did and did not touch: **H1 is unaffected** (both readings agree on
+`irrelevant`), and **H2 is unaffected** — paired transitions are defined by the *original*
+label, which both readings share. Re-evaluated under the correct policy, H2 is numerically
+identical. This is TA feedback point 2 in practice: a condition with one class cannot be
+judged by metrics that need two.
 
 **DeBERTa is the weaker detector in absolute terms.** AUROC 0.709 on original against
 MiniCheck's 0.831, on the same 200 answers with the same labels. Its contribution to this
