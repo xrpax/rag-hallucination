@@ -1,0 +1,4 @@
+# Cross-detector summary and figures (scripts/summarize_test.py, scripts/hhem_control_analysis.py).
+# Install on top of requirements.txt:
+#   ./.venv/bin/python -m pip install -r requirements-analysis.txt
+matplotlib==3.11.2
