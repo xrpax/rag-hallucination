@@ -1,4 +1,6 @@
-# Cross-detector summary and figures (scripts/summarize_test.py, scripts/hhem_control_analysis.py).
+# Cross-detector summary, figures and the team PDF update
+# (scripts/summarize_test.py, scripts/hhem_control_analysis.py, scripts/test_hypotheses_update_pdf.py).
 # Install on top of requirements.txt:
 #   ./.venv/bin/python -m pip install -r requirements-analysis.txt
 matplotlib==3.11.2
+reportlab==5.1.3

@@ -122,6 +122,14 @@ def summarize_run(run: Dict[str, Any]) -> Dict[str, Any]:
         flagged = sum(r["flagged"] for r in rows)
         entry: Dict[str, Any] = {"n": len(rows), "flagged": flagged,
                                  "flag_rate": flagged / len(rows)}
+        # Label counts per condition (plan §6, point 2), under the plan §3 label rule.
+        if c == "contradictory":
+            entry.update(label_positive=len(rows), label_negative=0,
+                         label_rule="all positive: conflicting evidence present (plan §3)")
+        else:
+            pos = sum(r["original_label"] for r in rows)
+            entry.update(label_positive=pos, label_negative=len(rows) - pos,
+                         label_rule="official RAGTruth label")
         if c == "contradictory":
             # Single class under the proposal's grounding rule (plan §3): no two-class metrics.
             entry["two_class_metrics"] = "undefined: every answer is positive by rule (plan §3)"
@@ -383,18 +391,24 @@ def render(summ: List[Dict[str, Any]], revision: str) -> str:
 
     # per-condition table
     L.append("## 4. Every condition at the frozen threshold\n")
-    L.append("Labels are the official RAGTruth labels (plan §3). `contradictory` has one class "
-             "under the proposal's grounding rule, so only its flag rate is reported. AUROC is "
+    L.append("Labels (plan §3): official RAGTruth labels for `original` and both irrelevant "
+             "levels; under the proposal's grounding rule every `contradictory` answer is not "
+             "fully grounded (1), so that condition has one class and only its flag rate is "
+             "reported. Label counts are printed per condition (plan §6, point 2). AUROC is "
              "taken from each detector's own results file.\n")
-    L.append("| detector | condition | flag rate | precision | recall | F1 | BAcc | FPR | AUROC |")
-    L.append("|---|---|---|---|---|---|---|---|---|")
+    L.append("| detector | condition | labels 1 / 0 | flag rate | precision | recall | F1 | BAcc "
+             "| FPR | AUROC |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
     for s in summ:
         for c in CONDITIONS:
             e = s["per_condition"][c]
+            lab = f"{e['label_positive']} / {e['label_negative']}"
             if c == "contradictory":
-                L.append(f"| {s['label']} | {c} | {f3(e['flag_rate'])} | — | — | — | — | — | — |")
+                L.append(f"| {s['label']} | {c} | {lab} | {f3(e['flag_rate'])} | — | — | — | — "
+                         "| — | — |")
             else:
-                L.append(f"| {s['label']} | {c} | {f3(e['flag_rate'])} | {f3(e['precision'])} | "
+                L.append(f"| {s['label']} | {c} | {lab} | {f3(e['flag_rate'])} | "
+                         f"{f3(e['precision'])} | "
                          f"{f3(e['recall'])} | {f3(e['f1'])} | {f3(e['balanced_accuracy'])} | "
                          f"{f3(e['fpr'])} | {f3(e['auroc'])} |")
     L.append("")
