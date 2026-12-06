@@ -303,3 +303,36 @@ unaffected — both readings agree on `irrelevant`. H2 is unaffected — paired 
 the *original* label to define the stratum, which both readings share. Re-evaluated under
 the corrected policy, the H2 result is identical: 42 of 55 grounded answers caught under
 `contradictory` against 0 of 55 under the control.
+
+---
+
+## Erratum, 2026-12-04
+
+Two statements in the signed text are incorrect. They are corrected here rather than edited
+in place, so that the document as signed on 2026-12-03 remains intact and comparable.
+**Neither is a decision rule, and neither changes any reported result.**
+
+**1. §5 — "For MiniCheck and HHEM, Δflip ≈ 0 by construction."**
+
+That argument holds only for the S1 aggregation, where sentence risk is a maximum over
+per-passage scores and an added passage therefore cannot lower it. MiniCheck runs S2: all
+passages are joined into a single document, so there is no maximum over passages and the
+prediction does not apply to it. The measured value on test is **Δflip = +0.034
+(inconclusive)** — small, but not zero by construction.
+
+The claim remains correct for **HHEM S1**, where the measured Δflip is indeed 0 and is a
+structural consequence rather than an empirical finding.
+
+No verdict depended on this prediction: every H1 and H2 verdict is computed by
+`src/hypothesis_tests.py` from the observed predictions.
+
+**2. §8 — "C already human-reviewed all 500 contradictory passages over four rounds."**
+
+This overstates the review. What actually happened: round 1 was labelled by Codex and
+checked by C with the help of Gemini, with C spot-checking a portion; a separate audit
+using no AI tools covered **58 records** and agreed with round 1 throughout. Rejected
+passages were rewritten and re-reviewed across four rounds until all 500 passed.
+
+The accurate description is therefore *AI-assisted review with human adjudication and a
+58-record AI-free audit*, not full manual review of all 500. The final report must use the
+accurate version.

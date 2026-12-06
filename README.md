@@ -2,166 +2,163 @@
 
 CMSC 35200 team project — Pax Pan (coordinator), Shiqi Hu, Yiwen Chen.
 
-The generated answer is held fixed and only the retrieved evidence is changed. We measure
-how much each hallucination detector's accuracy degrades when evidence is perturbed.
+The generated answer is held fixed and only the retrieved evidence changes. We measure
+whether each hallucination detector degrades when an **irrelevant** passage is inserted
+(H1), and whether it reacts differently to a **contradicting** passage than to an
+irrelevant one (H2).
 
-**Current stage: detectors on dev.** The shared base dataset is complete and validated.
-MiniCheck (B) and DeBERTa (A) have dev results; HHEM (C) has dev results
-(S1 and S2, thresholds frozen on the tuning set); TF-IDF is not built. The test split has not been touched and should
-not be until `docs/analysis_plan.md` is finalised and committed — that commit is the
-pre-registration timestamp.
+**Current stage: test complete for all three detectors.** The analysis plan was signed on
+2026-12-03 (`cec9d259`) before any test-split result existed; every test run came after it.
+What remains is the final report and poster.
 
-| detector | owner | dev results |
-|---|---|---|
-| TF-IDF | unassigned | **not built** |
-| MiniCheck | B | [reports/minicheck_dev.md](reports/minicheck_dev.md) ([docs/minicheck.md](docs/minicheck.md)); all four conditions, threshold frozen on the tuning set |
-| DeBERTa-v3 NLI | A | [reports/deberta_dev.md](reports/deberta_dev.md) |
-| HHEM-2.1 | C | [docs/hhem.md](docs/hhem.md); S1 and S2 thresholds frozen on the tuning set (`outputs/hhem/frozen_s*.json`), dev results `outputs/hhem/dev_s*_results.json` |
+## Results
 
-Four items need a team decision: [docs/team_update_2026-12-01.md](docs/team_update_2026-12-01.md).
+Start here: **[reports/test_summary.md](reports/test_summary.md)** — all numbers, every
+detector, with figures in [reports/figures/](reports/figures/).
 
-> **Revision proposed 2026-11-21 (branch `b/irrelevant-condition`, member B):** the base
-> dataset is now **balanced on the official hallucination label** (dev 100/100, test
-> 150/150) and **pure refusals are excluded**. All 500 records were re-drawn, so condition
-> files built on the earlier version must be rebuilt. Needs team sign-off before merging —
-> see [reports/data_prep_report.md](reports/data_prep_report.md) §0.
+| detector | setting | H1 random | H1 topical | H2 (caught vs false alarm) |
+|---|---|---|---|---|
+| DeBERTa-v3 NLI | S1 | inconclusive (ΔF1 −0.021) | refuted (+0.004) | **supported** — 56/87 vs 3/87, Δflip +0.609 |
+| HHEM-2.1-Open | S1 | refuted (0.000) | refuted (0.000) | refuted — 0/118 vs 0/118 (0 by construction) |
+| HHEM-2.1-Open | S2 | refuted (−0.001) | refuted (0.000) | inconclusive — 3/115 vs 6/115 |
+| MiniCheck | S2 | refuted (−0.011) | refuted (−0.009) | inconclusive — 7/119 vs 3/119 |
 
----
+**H1 is not supported for any detector.** Inserting an irrelevant passage — even a
+topically related one — does not measurably hurt detection.
 
-## If you are B or C, start here
+**H2 holds only for DeBERTa**, the one detector with an explicit *contradiction* output. The
+other two answer only "supported or not", so they ignore any passage that fails to support
+the claim, whether it is off-topic or says the opposite. Robustness to irrelevant evidence
+and blindness to contradicting evidence turn out to be the same property.
 
-```bash
-git clone git@github.com:xrpax/rag-hallucination.git && cd rag-hallucination
-python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
-```
+This is not an artefact of the input format: HHEM was run in **both** settings and detects
+conflict in neither. See [reports/hhem_s1_vs_s2.md](reports/hhem_s1_vs_s2.md).
 
-That is enough to start. `data/processed/base_{dev,test}.jsonl` is committed, so you can
-read the 500 records immediately — you do **not** need the 36 MB raw corpus to build your
-condition. You only need it to run the full validation or to regenerate the dataset
-(`bash scripts/download_ragtruth.sh`; without it validation runs 44 of its 52 checks and
-tells you which it skipped).
+## Documents
 
-Read [reports/data_prep_report.md](reports/data_prep_report.md) §9 for the record shape to
-emit and the fields to preserve, or the same thing as a page:
-<https://claude.ai/code/artifact/b8fc839a-2fbd-4b2f-bccf-726398af4196>
+| | |
+|---|---|
+| [docs/analysis_plan.md](docs/analysis_plan.md) | pre-registered plan — hypotheses, decision rules, protocol, erratum |
+| [reports/test_summary.md](reports/test_summary.md) | cross-detector test results |
+| [reports/hhem_s1_vs_s2.md](reports/hhem_s1_vs_s2.md) | HHEM S1-vs-S2 control analysis |
+| [reports/data_prep_report.md](reports/data_prep_report.md) | dataset construction, schema, decisions |
+| [docs/variant_contract.md](docs/variant_contract.md) | the enforced contract for condition files |
+| [docs/repo_setup.md](docs/repo_setup.md) | repository conventions |
 
-The three rules that prevent rework: **never modify the answer text**, use
-`official_passage_offsets` to insert at real passage boundaries, and copy the base
-`pair_sha256` into `base_pair_sha256` so every variant traces back to its original.
+Per-detector: [reports/deberta_dev.md](reports/deberta_dev.md) ·
+[reports/minicheck_dev.md](reports/minicheck_dev.md) ·
+[reports/minicheck_test.md](reports/minicheck_test.md) · [docs/hhem.md](docs/hhem.md) ·
+[docs/minicheck.md](docs/minicheck.md) · [docs/contradictory.md](docs/contradictory.md) ·
+[docs/irrelevant_levels.md](docs/irrelevant_levels.md)
 
-These are enforced, not advisory. Before you push a condition file:
-
-```bash
-./.venv/bin/python src/validate_variants.py
-```
-
-It names the offending `answer_id`s and exits nonzero. Full list of what it checks:
-[docs/variant_contract.md](docs/variant_contract.md).
-
-Conventions for working together are in [docs/repo_setup.md](docs/repo_setup.md) — branch
-naming, and the files nobody should edit unilaterally.
-
-## Quick start
-
-```bash
-# one-time: project-local environment (nothing is installed system-wide)
-python3 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
-
-# fetch the official RAGTruth corpus, pinned to a recorded commit + checksum-verified
-bash scripts/download_ragtruth.sh
-
-# build and check the shared base dataset
-./.venv/bin/python src/prepare_base_data.py  --config configs/data_prep.yaml
-./.venv/bin/python src/validate_base_data.py --config configs/data_prep.yaml
-./.venv/bin/python -m unittest discover -s tests -v
-```
-
-`prepare` is deterministic: same config and seed produce byte-identical files.
-`validate` exits nonzero and names the offending `answer_id`s if anything is wrong.
-
-## What exists so far
-
-```
-configs/data_prep.yaml        every rule that determines the selection
-scripts/download_ragtruth.sh  pinned, checksum-verified download of the official corpus
-src/common.py                 hashing, deterministic serialization, record construction
-src/prepare_base_data.py      stage 1: build the shared base dataset
-src/validate_base_data.py     stage 1: 52 independent checks over the written files
-src/validate_variants.py      enforces the condition-file contract for A, B and C
-configs/variants.yaml         the contract: preserved fields, per-condition rules
-configs/irrelevant_levels.yaml  stage 2 (B): rules for the two irrelevant levels
-src/irrelevant_candidates.py  stage 2: rank MS MARCO distractor candidates, round-1 tasks
-src/irrelevant_build.py       stage 2: AI labels -> check sheet -> next round or condition files
-src/irrelevant_extend_topical.py  stage 2: extra, tighter topical candidates for items still open
-scripts/download_msmarco.sh   pinned, checksum-verified MS MARCO (only to regenerate candidates)
-data/stage2/                  ranked candidates (tracked); draft builds (ignored)
-data/review/irrelevant/       per round: _tasks.jsonl, Codex _ai_labels.jsonl, _check.xlsx
-tests/                        90 tests: isolation, determinism, balance, refusals, text, contract, stage 2
-data/raw/ragtruth/            official corpus (not tracked in git)
-data/processed/               base_{dev,test}.jsonl, original_{dev,test}.jsonl, manifest
-data/review/                  blank human annotation sheet
-reports/data_prep_report.md   full report: schema mapping, counts, decisions, handoff
-```
-
-## The shared dataset
+## The dataset
 
 | | dev | test |
 |---|---|---|
 | Responses | 200 | 300 |
-| Unique sources | 180 | 133 |
+| Unique questions | 180 | 133 |
 | From official split | `train` | `test` |
-| Officially hallucinated | 100 | 150 |
-| Officially clean | 100 | 150 |
+| Hallucinated / clean | 100 / 100 | 150 / 150 |
 
-RAGTruth QA only (MARCO passages), commit `c103204b`. Sampling is stratified on the
+RAGTruth QA only (MS MARCO passages), commit `c103204b`. Sampling is stratified on the
 official hallucination label, so both splits are exactly 50% hallucinated — far above the
-natural ~20–30%. Use AUROC, balanced accuracy and per-class rates; state the 50%
-prevalence (or reweight) for precision, F1 or accuracy. Pure refusals ("Unable to answer
-based on given passages." with nothing else) are excluded; refusals that also explain are
-kept. No source is shared between dev and
-test. Answers and evidence are stored byte-identical to the official fields, with SHA-256
-hashes over both.
+natural 20–30%. Use AUROC, balanced accuracy and per-class rates; state the 50% prevalence
+when reporting precision, F1 or accuracy. Pure refusals are excluded; refusals that also
+explain are kept. No question is shared between dev and test. Answers and evidence are
+stored byte-identical to the official fields, with SHA-256 hashes over both.
 
-## Working from the base dataset
+**Four evidence conditions**, 300 × 4 = 1,200 test records. The answer never changes.
 
-Everyone starts from `data/processed/base_{dev,test}.jsonl` and writes their condition to a
-separate file. Do not edit the base files and never modify the answer text — the design
-depends on the answer being identical across conditions.
-
-| Member | Condition | Output |
+| condition | evidence | label |
 |---|---|---|
-| A (Pax) | original evidence | `data/processed/original_{dev,test}.jsonl` ✅ done |
-| B (Shiqi) | + irrelevant passage, 2 levels: random / topical | `data/processed/irrelevant_{random,topical}_{dev,test}.jsonl` — annotation in progress (random 312/313, topical 221/313 after round 2) |
-| C (Yiwen) | + contradictory passage, one per answer, conflicting with one claim | `data/processed/contradictory_{dev,test}.jsonl` — ✅ done (500/500 reviewed: Codex first pass + manual check, 4 rounds); design and review provenance [docs/contradictory.md](docs/contradictory.md); issues log [reports/contradictory_issues.pdf](reports/contradictory_issues.pdf) |
+| `original` | the 3 retrieved passages | official |
+| `irrelevant_random` | + 1 unrelated passage | same as original |
+| `irrelevant_topical` | + 1 same-topic passage that does not answer the question | same as original |
+| `contradictory` | + 1 passage conflicting with one claim | 1 by policy |
 
-### Stage 2 (B): two levels of irrelevant evidence
+All three perturbations use the **same insertion slot and length band** for a given
+question, so the only difference between them is what the passage says.
 
-Design, workflow and limitations: [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
-One-page summary of stage 2 and of the changes to Pax's stage 1: [reports/handoff_irrelevant.html](reports/handoff_irrelevant.html).
-Order of checking: Codex (GPT-6.1 sol) labels every candidate
-([docs/irrelevant_codex_annotation.md](docs/irrelevant_codex_annotation.md)), then a person
-checks every AI label
-([docs/irrelevant_manual_check_guide.md](docs/irrelevant_manual_check_guide.md)).
-Status: rounds 1–10 annotated and checked (random 313/313, topical 309/313). The last
-topical items get hand-picked web passages (`data/stage2/custom_passages.jsonl`), labelled
-by Codex and checked like any round; round 11 (4 web passages) is waiting for Codex. A planned
-third level, near-miss, was dropped after round 2 because 69% of its candidates answered
-the question; see [docs/irrelevant_levels.md](docs/irrelevant_levels.md).
+## Detectors
 
-Section 9 of [reports/data_prep_report.md](reports/data_prep_report.md) gives the exact
-record shape to emit, the fields to preserve, and the perturbation metadata to record.
+| detector | owner | setting | aggregation | frozen threshold |
+|---|---|---|---|---|
+| DeBERTa-v3 NLI | A | S1 | sentence risk = max(1 − maxE, maxC); answer = max over sentences | risk ≥ 0.976 |
+| HHEM-2.1-Open | C | S1 and S2 | 1 − max P(consistent); answer = max over sentences | S1 ≥ 0.830, S2 ≥ 0.627 |
+| MiniCheck | B | S2 | answer support = min over sentences | support < 0.062 |
 
-Shareable version of that handoff (no repo access needed): <https://claude.ai/code/artifact/b8fc839a-2fbd-4b2f-bccf-726398af4196>
-(source: `reports/handoff_page.html`)
+S1 scores each passage separately and takes the best; S2 joins all passages into one
+document. DeBERTa is S1 only (512-token limit), MiniCheck is S2 only (by design), HHEM runs
+both as the control.
 
-## Open decisions
+Thresholds were chosen on a separate tuning set — 3,776 RAGTruth train responses from 659
+questions, excluding every question in dev — and frozen before dev or test were evaluated.
 
-Details are in [reports/data_prep_report.md](reports/data_prep_report.md) §8:
+**TF-IDF was removed from the study** (2026-12-01). It was never built, so there are three
+detectors rather than the proposal's four, and no non-neural reference point.
 
-1. **Refusal answers — resolved in the 2026-11-21 revision** (pending team sign-off): pure
-   refusals are excluded; 63 refuse-and-explain answers remain.
-2. **Evidence chunking.** Whole answer + whole evidence exceeds DeBERTa's 512-token pair
-   limit on roughly half the records; chunking by official passage boundaries drops that to
-   2–4%. Needs deciding before thresholds are frozen.
+## Running it
 
+```bash
+python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
+bash scripts/download_ragtruth.sh          # pinned, checksum-verified
+
+./.venv/bin/python src/prepare_base_data.py  --config configs/data_prep.yaml
+./.venv/bin/python src/validate_base_data.py --config configs/data_prep.yaml
+./.venv/bin/python src/validate_variants.py
+./.venv/bin/python -m unittest discover -s tests
+```
+
+Per detector (`--split dev` or `--split test`; detector dependencies are in
+`requirements-<detector>.txt`):
+
+```bash
+bash scripts/run_deberta_pipeline.sh   --split test
+bash scripts/run_minicheck_pipeline.sh --split test
+bash scripts/run_hhem_pipeline.sh      --split test
+```
+
+Each ends by writing a verdicts file. A test run never re-tunes: it reuses the frozen
+threshold and fails if one is missing.
+
+Cross-detector summary, once every detector's predictions are committed:
+
+```bash
+./.venv/bin/python src/make_predictions.py --all --split test
+./.venv/bin/python scripts/summarize_test.py
+```
+
+`prepare_base_data.py` is deterministic — same config and seed give byte-identical files.
+The validators exit nonzero and name the offending `answer_id`s.
+
+## Layout
+
+```
+configs/      data_prep.yaml (selection rules) · detectors.yaml (shared detector settings)
+              variants.yaml (condition contract) · irrelevant_levels.yaml · contradictory.yaml
+src/          common.py, detector_inputs.py      shared: hashing, sentence/passage splitting
+              prepare_base_data.py, validate_*   dataset build and checks
+              run_/tune_/evaluate_<detector>.py  one set per detector
+              make_predictions.py                detector outputs -> shared prediction format
+              hypothesis_tests.py                the ONLY place H1 and H2 are decided
+scripts/      download_*.sh · run_<detector>_pipeline.sh · summarize_test.py
+data/processed/   base_, original_, irrelevant_random_, irrelevant_topical_, contradictory_
+data/review/      per-round annotation tasks, AI labels and human check sheets
+outputs/      <detector>/ scores, frozen thresholds, results, predictions, verdicts
+reports/      test_summary.md and the per-detector reports; figures/
+tests/        141 tests: isolation, determinism, text preservation, contract, decision rules
+```
+
+`data/raw/` (36 MB corpus) is not tracked — it is reproducible from a pinned commit.
+
+## Two things to know before reading the numbers
+
+**Sentence splitting and passage chunking are shared.** All three detectors call
+`src/detector_inputs.py`, so a difference between them is never a difference in how the
+answer was cut up. This is enforced and checked per condition.
+
+**H1 and H2 are decided in one place.** `src/hypothesis_tests.py` takes each detector's
+binary predictions and the original labels and applies the pre-registered rules —
+source-level bootstrap, Holm correction across the two irrelevant levels, δ = 0.05, with
+the strict reading reported alongside the primary one. No detector computes its own
+verdict.
