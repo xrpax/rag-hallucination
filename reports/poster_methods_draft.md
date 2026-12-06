@@ -12,30 +12,43 @@ scripts/design_figure.py`).
 
 ## 1. Title options
 
-Ordered by how well each one states the finding rather than the activity.
+The first draft of this section recommended *"Robust to Noise, Blind to Conflict"*. It is
+withdrawn: "robust" asserts more than a refuted H1 supports (§5 of the disclosures —
+*refuted* means the CI excludes a loss of ≥ 0.05, not that there is no effect), "blind to
+conflict" is false of DeBERTa, and "noise" misdescribes a perturbation that inserts one
+fluent, coherent, real passage. A title should not need the poster to correct it.
 
-1. **Robust to Noise, Blind to Conflict**
-   *Hallucination detectors under controlled changes to retrieved evidence*
-   — States the result in four words and the method in the subtitle. The two halves are the
-   actual finding: H1 not supported anywhere, H2 only for the one detector with a
-   contradiction output.
+The finding worth naming is structural, not just empirical: **a detector that scores only
+"is this supported?" cannot react to a passage that says the opposite, because support is a
+maximum over passages and adding a passage can only raise it.** That single sentence explains
+H1 and H2 at the same time.
 
-2. **Support Is Not Grounding**
-   *What hallucination detectors miss when the retrieved evidence disagrees*
-   — Sharper as a claim, and it names the mechanism: a detector that only scores support
-   cannot react to a passage that says the opposite. Slightly more argumentative.
-
-3. **One Answer, Four Versions of Its Evidence**
-   *Isolating evidence effects in RAG hallucination detection*
-   — Leads with the design rather than the result. Matches the flowchart's heading, which is
-   a nice echo if the figure sits directly under the title. Weakest at stating a finding.
-
-4. **Detecting Hallucinations When the Evidence Is Wrong**
+1. **Detectors That Only Score Support Cannot See Contradicting Evidence**
    *A controlled perturbation study of three RAG hallucination detectors*
-   — Safest, most conventional, least memorable.
+   — Names the subject, the mechanism and the scope. Accurate for all three detectors:
+   MiniCheck and HHEM are support-only and did not react; DeBERTa has a contradiction output
+   and did. The claim is structural, so it survives the caveat that our effect sizes are
+   small.
 
-**Recommendation: #1.** It is the only one a passer-by can read in two seconds and leave
-knowing what we found. If the course prefers descriptive titles, #4.
+2. **Only the Detector With a Contradiction Output Noticed the Contradiction**
+   *Holding the answer fixed and changing only the retrieved evidence*
+   — The most concrete option, and the result in one line. Reads a little like a figure
+   caption, which is a real cost for a title that has to work from three metres away.
+
+3. **Support Is Not Grounding**
+   *What three RAG hallucination detectors miss when the retrieved evidence disagrees*
+   — Short enough to set large. Both terms are precise, so it is abstract without being
+   vague — but it states a definition rather than a finding, and a reader could agree with
+   it before seeing any of our data.
+
+4. **What Hallucination Detectors Do When the Evidence Contradicts the Answer**
+   *Three detectors, four evidence conditions, the answer held fixed*
+   — Descriptive, no claim, nothing to over-read. The fallback if the course prefers
+   neutral titles.
+
+**Recommendation: #1.** It is specific, it is the contribution, and it is the only one that
+is still true after reading the limitations. If it is too long to set at poster size, #3 with
+#1 as the subtitle gets most of the way there.
 
 ---
 
