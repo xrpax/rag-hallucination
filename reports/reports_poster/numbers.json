@@ -1,0 +1,271 @@
+{
+ "h1": {
+  "deberta_s1/irrelevant_random": {
+   "delta_f1": -0.021284293035875868,
+   "ci95": [
+    -0.05519474031294325,
+    0.007798083219239138
+   ],
+   "verdict": "inconclusive"
+  },
+  "deberta_s1/irrelevant_topical": {
+   "delta_f1": 0.004025880661394643,
+   "ci95": [
+    -0.01743740419008677,
+    0.0284698352494962
+   ],
+   "verdict": "refuted"
+  },
+  "hhem_s1/irrelevant_random": {
+   "delta_f1": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "verdict": "refuted"
+  },
+  "hhem_s1/irrelevant_topical": {
+   "delta_f1": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "verdict": "refuted"
+  },
+  "hhem_s2/irrelevant_random": {
+   "delta_f1": -0.0011993382961126287,
+   "ci95": [
+    -0.02441013474690923,
+    0.021699886823866033
+   ],
+   "verdict": "refuted"
+  },
+  "hhem_s2/irrelevant_topical": {
+   "delta_f1": 0.0,
+   "ci95": [
+    -0.01992686937102761,
+    0.0196999285544176
+   ],
+   "verdict": "refuted"
+  },
+  "minicheck_s2/irrelevant_random": {
+   "delta_f1": -0.010812746151092179,
+   "ci95": [
+    -0.04502164502164496,
+    0.022898154477101973
+   ],
+   "verdict": "refuted"
+  },
+  "minicheck_s2/irrelevant_topical": {
+   "delta_f1": -0.009125601460096333,
+   "ci95": [
+    -0.040306968063622106,
+    0.022973281571134874
+   ],
+   "verdict": "refuted"
+  }
+ },
+ "h2": {
+  "deberta_s1": {
+   "eligible_n": 87,
+   "caught_conflict": 56,
+   "flagged_control": 3,
+   "delta_flip": 0.6091954022988506,
+   "ci95": [
+    0.4941176470588235,
+    0.7209302325581395
+   ],
+   "verdict": "supported"
+  },
+  "hhem_s1": {
+   "eligible_n": 118,
+   "caught_conflict": 0,
+   "flagged_control": 0,
+   "delta_flip": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "verdict": "refuted"
+  },
+  "hhem_s2": {
+   "eligible_n": 115,
+   "caught_conflict": 3,
+   "flagged_control": 6,
+   "delta_flip": -0.02608695652173913,
+   "ci95": [
+    -0.07207207207207207,
+    0.017543859649122806
+   ],
+   "verdict": "inconclusive"
+  },
+  "minicheck_s2": {
+   "eligible_n": 119,
+   "caught_conflict": 7,
+   "flagged_control": 3,
+   "delta_flip": 0.03361344537815126,
+   "ci95": [
+    -0.01724137931034483,
+    0.08547008547008547
+   ],
+   "verdict": "inconclusive"
+  }
+ },
+ "flagged": {
+  "deberta_s1": {
+   "original": 171,
+   "irrelevant_random": 160,
+   "contradictory": 254
+  },
+  "hhem_s1": {
+   "original": 147,
+   "irrelevant_random": 147,
+   "contradictory": 135
+  },
+  "hhem_s2": {
+   "original": 162,
+   "irrelevant_random": 160,
+   "contradictory": 155
+  },
+  "minicheck_s2": {
+   "original": 144,
+   "irrelevant_random": 135,
+   "contradictory": 134
+  }
+ },
+ "hhem_pairs": {
+  "n": 300,
+  "flag_cut_p_consistent": 0.16992950000000007,
+  "median": {
+   "contradicting": 0.3444215,
+   "irrelevant": 0.0056345,
+   "best_original": 0.903141
+  },
+  "contradicting_above_irrelevant": 295,
+  "contradicting_above_every_original": 54,
+  "pair_alone_flags": {
+   "contradicting": 111,
+   "irrelevant": 296
+  }
+ },
+ "by_type": {
+  "entity": {
+   "n": 111,
+   "flagged": 37,
+   "median_p": 0.432568
+  },
+  "numeric": {
+   "n": 53,
+   "flagged": 25,
+   "median_p": 0.194719
+  },
+  "causal": {
+   "n": 40,
+   "flagged": 12,
+   "median_p": 0.402732
+  },
+  "polarity": {
+   "n": 47,
+   "flagged": 12,
+   "median_p": 0.522134
+  },
+  "meta_evidence": {
+   "n": 7,
+   "flagged": 1,
+   "median_p": 0.768942
+  },
+  "temporal": {
+   "n": 42,
+   "flagged": 24,
+   "median_p": 0.130693
+  }
+ },
+ "hhem_s2_target_delta_risk": {
+  "contradicting_mean": -0.05845852666666667,
+  "irrelevant_mean": -0.010804446666666667,
+  "contradicting_up_gt_0.2": 1,
+  "irrelevant_up_gt_0.2": 0
+ },
+ "auroc_original": {
+  "deb": {
+   "auroc": 0.7173555555555555,
+   "ci95": [
+    0.652836284251644,
+    0.7755811655697081
+   ]
+  },
+  "deb_sup": {
+   "auroc": 0.7826,
+   "ci95": [
+    0.7292633886721703,
+    0.8334337226869153
+   ]
+  },
+  "h1": {
+   "auroc": 0.8502666666666666,
+   "ci95": [
+    0.802196289883181,
+    0.895561696368148
+   ]
+  },
+  "h2": {
+   "auroc": 0.8826222222222223,
+   "ci95": [
+    0.8399064232029172,
+    0.9197165072592727
+   ]
+  },
+  "mc": {
+   "auroc": 0.8588666666666667,
+   "ci95": [
+    0.8124976513643251,
+    0.9038421634158187
+   ]
+  }
+ },
+ "auroc_diffs": {
+  "deb-h1": {
+   "diff": -0.1329111111111111,
+   "ci95": [
+    -0.19845948277046369,
+    -0.07223409781252864
+   ]
+  },
+  "deb-h2": {
+   "diff": -0.16526666666666678,
+   "ci95": [
+    -0.22650428313533663,
+    -0.10994434881770336
+   ]
+  },
+  "deb-mc": {
+   "diff": -0.14151111111111114,
+   "ci95": [
+    -0.2068404101116964,
+    -0.07994127643896631
+   ]
+  },
+  "deb_sup-h1": {
+   "diff": -0.06766666666666665,
+   "ci95": [
+    -0.12125013295122333,
+    -0.014584336948939547
+   ]
+  },
+  "deb_sup-h2": {
+   "diff": -0.10002222222222235,
+   "ci95": [
+    -0.15058107360265632,
+    -0.049710478518487713
+   ]
+  },
+  "deb_sup-mc": {
+   "diff": -0.0762666666666667,
+   "ci95": [
+    -0.13115392182389984,
+    -0.0256549268298591
+   ]
+  }
+ },
+ "_note": "AUROC comparisons, support-only DeBERTa and all HHEM pair-level numbers are exploratory (not pre-registered). Bootstrap resamples source questions, seed 0."
+}
