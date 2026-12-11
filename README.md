@@ -100,7 +100,7 @@ detectors rather than the proposal's four, and no non-neural reference point.
 ## Running it
 
 ```bash
-python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
+python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements/requirements.txt
 bash scripts/download_ragtruth.sh          # pinned, checksum-verified
 
 ./.venv/bin/python src/prepare_base_data.py  --config configs/data_prep.yaml
@@ -110,7 +110,7 @@ bash scripts/download_ragtruth.sh          # pinned, checksum-verified
 ```
 
 Per detector (`--split dev` or `--split test`; detector dependencies are in
-`requirements-<detector>.txt`):
+`requirements/requirements-<detector>.txt`):
 
 ```bash
 bash scripts/run_deberta_pipeline.sh   --split test

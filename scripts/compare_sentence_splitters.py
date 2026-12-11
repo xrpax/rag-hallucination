@@ -12,7 +12,7 @@ different splitters are in the repo today:
 This measures how far apart they actually are, so the team can decide what to do with
 numbers rather than impressions. It changes nothing.
 
-Needs nltk (already in Minicheck/requirements.txt):
+Needs nltk (already in requirements/requirements-minicheck.txt):
     ./.venv/bin/python -m pip install nltk
 
 Run:

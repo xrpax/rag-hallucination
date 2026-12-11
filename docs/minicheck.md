@@ -27,7 +27,7 @@ only, so the committed scores, `frozen.json` and reports are the same ones. Olde
 ## Pipeline
 
 ```bash
-./.venv/bin/python -m pip install -r requirements-minicheck.txt
+./.venv/bin/python -m pip install -r requirements/requirements-minicheck.txt
 
 ./.venv/bin/python src/run_minicheck.py --readme-check   # reproduces the README example (0.9806 / 0.0071)
 ./scripts/run_minicheck_pipeline.sh                      # all model scoring, resumable (~4.5 h on an M5, fp32)

@@ -519,7 +519,7 @@ Week-2 item and a prerequisite for annotation starting.
 
 ```bash
 # 0. one-time environment (project-local, nothing installed system-wide)
-python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
+python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements/requirements.txt
 
 # 1. fetch the official dataset, pinned to the recorded commit, with checksum verification
 bash scripts/download_ragtruth.sh

@@ -20,7 +20,7 @@ Writes:
   reports/figures/test_h1_delta_f1.png
   reports/figures/test_h2_delta_flip.png
 
-Needs matplotlib (requirements-analysis.txt).
+Needs matplotlib (requirements/requirements-analysis.txt).
 """
 
 from __future__ import annotations

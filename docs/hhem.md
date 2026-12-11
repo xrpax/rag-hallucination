@@ -8,7 +8,7 @@ re-tuned from now on (analysis plan §7).
 ## Run it
 
 ```bash
-./.venv/bin/pip install -r requirements-detectors.txt          # torch, transformers (pinned)
+./.venv/bin/pip install -r requirements/requirements-detectors.txt          # torch, transformers (pinned)
 ./.venv/bin/python src/run_hhem.py --run smoke --splits dev --limit 10       # ~1 min
 ./.venv/bin/python src/run_hhem.py --run dev_s1 --splits dev --premise chunk # S1, ~22 min
 ./.venv/bin/python src/run_hhem.py --run dev_s2 --splits dev --premise full  # S2, ~23 min

@@ -1,6 +1,6 @@
 """Builds reports/contradictory_issues.pdf (one-page issues log for the team).
 
-Needs reportlab, which is not in requirements.txt (only this report uses it):
+Needs reportlab, which is not in requirements/requirements.txt (only this report uses it):
     python scripts/contradictory_issues_pdf.py reports/contradictory_issues.pdf
 """
 import sys

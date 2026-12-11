@@ -6,7 +6,7 @@ model was re-run.
 
 - Figures: `figures/`. Regenerate them with
   `./.venv/bin/python reports/reports_poster/make_figures.py`, which needs
-  `requirements-analysis.txt`.
+  `requirements/requirements-analysis.txt`.
 - Machine-readable numbers: `numbers.json`.
 - Code revision when generated: `320ffe0`.
 
